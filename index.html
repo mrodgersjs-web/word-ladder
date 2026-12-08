@@ -489,6 +489,86 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
   *{animation-duration:.001s !important;transition-duration:.001s !important}
   .confetti{display:none}
 }
+/* ---------- mobile app shell: menu + stripped game screen ---------- */
+.mbar{display:none}
+.mlist{display:flex;flex-direction:column;gap:8px}
+@media(max-width:640px){
+  header.top{display:none}
+  .tabs{display:none}
+  .mbar{display:none;flex:0 0 auto;align-items:center;gap:8px;padding:2px 4px 4px}
+  body[data-mscreen="game"] .mbar,body[data-mscreen="page"] .mbar{display:flex}
+  .mback{width:36px;height:36px;flex:0 0 auto;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);box-shadow:0 1px 2px rgba(10,13,18,.06)}
+  .mback:active{transform:scale(.96)}
+  .mback svg{width:18px;height:18px}
+  .mpill{font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.02em;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--ink)}
+  .mclock{margin-left:auto;font-variant-numeric:tabular-nums;font-family:var(--display);font-weight:700;font-size:12.5px;color:var(--ink-3)}
+  body[data-mscreen="page"] .mpill,body[data-mscreen="page"] .mclock{display:none}
+  body[data-mscreen="game"] .banner{display:none}
+  body[data-mscreen="game"] .slots{display:none}
+  body[data-mscreen="game"] #view-practice .h1,
+  body[data-mscreen="game"] #view-practice .lede,
+  body[data-mscreen="game"] #view-practice .opt{display:none}
+  body[data-mscreen="game"] #practice-stage{margin-top:0}
+  #view-menu .mmodesw{margin:0}
+  #view-menu.on{padding:2px 2px 6px;overflow-y:auto;display:flex;flex-direction:column}
+  .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .mh-l{display:flex;align-items:center;gap:8px;min-width:0}
+  .mh-t{display:flex;flex-direction:column;min-width:0}
+  .mh-name{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:-.02em;line-height:1.1}
+  .mh-sub{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:800}
+  .mmeta{font-size:11.5px;font-weight:700;color:var(--ink-3);margin:0 0 10px;display:flex;gap:10px;flex-wrap:wrap}
+  .mmeta b{color:var(--ink)}
+  .mrow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"t c" "s c";align-items:center;gap:1px 8px;text-align:left;
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 13px;box-shadow:0 1px 2px rgba(10,13,18,.05);font-family:inherit}
+  .mrow:active{background:var(--field)}
+  .mrow-t{grid-area:t;font-family:var(--display);font-weight:800;font-size:14.5px;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+  .mrow-s{grid-area:s;font-size:11.5px;font-weight:600;color:var(--ink-3)}
+  .mrow-c{grid-area:c;font-size:16px;font-weight:800;color:var(--ink-3)}
+  .mdone{font-style:normal;font-size:10px;font-weight:900;color:#0E8F5B;background:#E7F7EF;border-radius:999px;padding:2px 6px;letter-spacing:.04em}
+  .mrow.primary{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:0 6px 16px rgba(10,13,18,.18)}
+  .mrow.primary .mrow-t,.mrow.primary .mrow-c{color:#fff}
+  .mrow.primary .mrow-s{color:rgba(255,255,255,.72)}
+  .mfoot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
+  .mfoot-btn{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:10px;
+    padding:9px 4px;font-family:var(--display);font-weight:700;font-size:10.5px;color:var(--ink-2)}
+  .mfoot-btn svg{width:13px;height:13px}
+  .mfoot-btn:active{background:var(--field)}
+  .mfoot-btn.off{opacity:.45}
+}
+
+/* menu polish */
+@media(max-width:640px){
+  #view-menu.on{flex:1 1 auto}
+  .mfoot{margin-top:auto}
+  .mrow{padding:13px}
+  .mrow-t{font-size:15px}
+  .mrow-s{font-size:12px}
+  .mlist{gap:9px}
+}
+
+/* menu tiles */
+@media(max-width:640px){
+  .mgroup{display:grid;gap:9px;grid-template-columns:1fr 1fr}
+  .mcell{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;font-family:inherit;
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 13px;box-shadow:0 1px 2px rgba(10,13,18,.05)}
+  .mcell:active{background:var(--field)}
+  .mc-t{font-family:var(--display);font-weight:800;font-size:13.5px;letter-spacing:-.01em}
+  .mc-s{font-size:11px;font-weight:600;color:var(--ink-3)}
+}
+
+/* keep the phone shell from scrolling sideways */
+@media(max-width:640px){
+  html,body{overflow-x:hidden;max-width:100vw}
+  .card.play{max-width:100%}
+}
+
+/* no sideways growth on phones */
+@media(max-width:640px){
+  main{min-width:0;width:100%}
+  #view-menu,#view-daily,#view-practice,#view-archive,#view-stats,#view-mile,
+  #daily-stage,#daily-board,#practice-stage,#prac-board,.card.play,.card,.board,.cells{min-width:0;max-width:100%}
+}
+
 </style>
 </head>
 <body data-mode="classic">
@@ -524,6 +604,33 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
 </header>
 
 <main>
+  <div class="mbar" id="mbar">
+    <button class="mback" id="m-back" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="mpill" id="m-par">Par 5</span>
+    <span class="mclock" id="m-clock">--:--:--</span>
+  </div>
+
+  <section class="view" id="view-menu" role="region" aria-label="Main menu">
+    <div class="mh">
+      <div class="mh-l">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/></svg>
+        </span>
+        <div class="mh-t"><span class="mh-name">Word Ladder</span><span class="mh-sub">one letter at a time</span></div>
+      </div>
+      <div class="modesw mmodesw" role="group" aria-label="Game mode">
+        <button data-mode="classic" aria-pressed="true">Classic</button>
+        <button data-mode="kids" aria-pressed="false">Kids</button>
+      </div>
+    </div>
+    <div class="mmeta" id="m-meta"></div>
+    <div class="mlist" id="m-list"></div>
+    <div class="mfoot">
+      <button class="mfoot-btn" id="m-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1 1-1 1.7"/><path d="M12 17.2h.01"/></svg>How to play</button>
+      <button class="mfoot-btn" id="m-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9.5c1.1.9 1.1 3.1 0 4"/></svg>Sound</button>
+      <button class="mfoot-btn" id="m-player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1-3.6 3.8-5.6 7.2-5.6s6.2 2 7.2 5.6"/></svg>Player</button>
+    </div>
+  </section>
   <section class="view on" id="view-daily" role="tabpanel" aria-labelledby="tab-daily">
     <div class="banner">
       <div class="banner-l">
@@ -1197,6 +1304,7 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
     var ms = main ? getComputedStyle(main) : null;
     var chrome =
       box(document.querySelector(".top")) +
+      box(document.querySelector(".mbar")) +
       box(document.querySelector(".banner")) +
       box(document.querySelector(".slots")) +
       box(card.querySelector(".kb")) +
@@ -1214,6 +1322,13 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
     var h = Math.floor((avail - (rows - 1) * gap) / rows);
     h = Math.max(18, Math.min(maxH, h));
     var usableW = card.clientWidth - 26;
+    var mainEl = document.querySelector("main");
+    var msW2 = mainEl ? getComputedStyle(mainEl) : null;
+    var boardPad = parseFloat(getComputedStyle(board).paddingLeft || 0) + parseFloat(getComputedStyle(board).paddingRight || 0);
+    var mainW = (mainEl ? mainEl.clientWidth : window.innerWidth) -
+      (msW2 ? parseFloat(msW2.paddingLeft || 0) + parseFloat(msW2.paddingRight || 0) : 0);
+    var tightW = mainW - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0) - boardPad - 10;
+    if (tightW > 40 && tightW < usableW) usableW = tightW;
     var w = Math.floor((usableW - (len - 1) * gap) / len);
     w = Math.max(h, Math.min(w, Math.floor(h * 1.55)));
     card.style.setProperty("--tile", h + "px");
@@ -1453,7 +1568,9 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
       $("d-len").textContent = "4 letters";
       $("d-theme").textContent = p[2];
       $("d-par").textContent = "Fewest steps " + p[3];
+      if ($("m-par")) $("m-par").textContent = "Fewest " + p[3];
       stage.innerHTML = '<div id="daily-board"></div>';
+      if (kid()) stage.classList.add("mstage");
       var kg = new G({ len: 4, idx: idx, mode: "daily", slot: "k", key: E.dailyKey(4, idx) });
       kg.mount($("daily-board"));
       ui.cur = kg; window.setActiveGame(kg);
@@ -1468,6 +1585,7 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
     $("d-len").textContent = activeLen + " letters";
     $("d-theme").textContent = puz[2];
     $("d-par").textContent = "Par " + puz[3];
+    if ($("m-par")) $("m-par").textContent = "Par " + puz[3];
 
     var st = E.st(), today = E.ds(now), hist = (st.history || {})[today] || {};
     var wOk = hist.w && hist.w.ok, mOk = hist.m && hist.m.ok;
@@ -1498,6 +1616,7 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
     stage.innerHTML = (note ? '<p class="stage-note">' + note + "</p>" : "") + '<div id="prac-board"></div>';
     var g = new G({ len: len, idx: idx, mode: "practice", key: "p" + E.mode() + len + "-" + idx,
       onNext: function () { startPractice(len, Math.floor(Math.random() * 100)); } });
+    if ($("m-par")) $("m-par").textContent = puz ? "Par " + puz[3] : "Practice";
     g.mount($("prac-board"));
     ui.cur = g; ui.pracGame = g; window.setActiveGame(g);
     $("pr-rand-sub").textContent = puz ? ("Now playing: " + puz[0].toUpperCase() + " → " + puz[1].toUpperCase() + " · " + (kid() ? "fewest " : "par ") + puz[3]) : "";
@@ -1607,12 +1726,10 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
   // ---------- tabs ----------
   function switchTab(name) {
     ui.tab = name;
-    ["daily", "practice", "archive", "stats", "mile"].forEach(function (t) {
+    ["menu", "daily", "practice", "archive", "stats", "mile"].forEach(function (t) {
       var el = $("view-" + t), tab = $("tab-" + t);
-      if (!el) return;
-      var on = t === name;
-      el.classList.toggle("on", on);
-      tab.setAttribute("aria-selected", on ? "true" : "false");
+      if (el) el.classList.toggle("on", t === name);
+      if (tab) tab.setAttribute("aria-selected", t === name ? "true" : "false");
     });
     if (name === "daily") renderDaily();
     if (name === "practice") {
@@ -1622,7 +1739,75 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
     if (name === "archive") renderArchive();
     if (name === "stats") renderStats();
     if (name === "mile") renderMiles();
+    if (name === "menu") renderMenu();
     refreshHeader();
+  }
+
+  // ---------- mobile screens: menu <-> game ----------
+  function isPhone() { return window.matchMedia("(max-width:640px)").matches; }
+  function setScreen(kind) { document.body.setAttribute("data-mscreen", kind); }
+
+  function openMenu() {
+    setScreen("menu");
+    window.setActiveGame(null);
+    switchTab("menu");
+  }
+
+  function openDaily(slot) {
+    ui.slot = slot;
+    setScreen("game");
+    switchTab("daily");
+  }
+
+  function openPractice(len) {
+    ui.pracLen = len;
+    setScreen("game");
+    startPractice(len, Math.floor(Math.random() * 100));
+    ["menu", "daily", "practice", "archive", "stats", "mile"].forEach(function (t) {
+      var el = $("view-" + t); if (el) el.classList.toggle("on", t === "practice");
+    });
+    ui.tab = "practice";
+    refreshHeader();
+  }
+
+  function renderMenu() {
+    var st = E.st(), now = new Date(), idx = E.dayIndex(now), today = E.ds(now);
+    var hist = (st.history || {})[today] || {};
+    var daily = [], practice = [];
+    if (kid()) {
+      var pk = E.pick(4, idx);
+      daily.push({ act: "daily", t: "Daily ladder", s: "No. " + E.puzzleNo(idx) + " · " + pk[2] + " · fewest " + pk[3], ok: hist.k && hist.k.ok });
+      practice.push({ act: "practice4", t: "Practice", s: "Unlimited kid ladders" });
+    } else {
+      var p4 = E.pick(4, idx), p5 = E.pick(5, idx);
+      daily.push({ act: "daily4", t: "Daily 4", s: "No. " + E.puzzleNo(idx) + " · " + p4[2] + " · par " + p4[3], ok: hist.w && hist.w.ok });
+      daily.push({ act: "daily5", t: "Daily 5", s: "No. " + E.puzzleNo(idx) + " · " + p5[2] + " · par " + p5[3], ok: hist.m && hist.m.ok });
+      practice.push({ act: "practice4", t: "Practice 4", s: "Four letters" });
+      practice.push({ act: "practice5", t: "Practice 5", s: "Five letters" });
+    }
+    var firstOpen = -1;
+    daily.forEach(function (r, i) { if (firstOpen < 0 && !r.ok) firstOpen = i; });
+
+    var html = daily.map(function (r, i) {
+      return '<button class="mrow' + (i === firstOpen ? " primary" : "") + '" data-act="' + r.act + '">' +
+        '<span class="mrow-t">' + r.t + (r.ok ? '<i class="mdone">DONE</i>' : "") + "</span>" +
+        '<span class="mrow-s">' + r.s + "</span>" +
+        '<span class="mrow-c">›</span></button>';
+    }).join("");
+    html += '<div class="mgroup two">' + practice.map(function (r) {
+      return '<button class="mcell" data-act="' + r.act + '"><span class="mc-t">' + r.t + "</span>" +
+        '<span class="mc-s">' + r.s + "</span></button>";
+    }).join("") + "</div>";
+    html += '<div class="mgroup three">' +
+      '<button class="mcell" data-act="archive"><span class="mc-t">Archive</span><span class="mc-s">Last 60</span></button>' +
+      '<button class="mcell" data-act="stats"><span class="mc-t">Stats</span><span class="mc-s">Numbers</span></button>' +
+      '<button class="mcell" data-act="mile"><span class="mc-t">Badges</span><span class="mc-s">' + E.unlockedCount(st) + " unlocked</span></button>" +
+      "</div>";
+    $("m-list").innerHTML = html;
+    $("m-meta").innerHTML = "<span>Streak <b>" + (st.streak || 0) + "</b></span>" +
+      "<span>Points <b>" + num(st.points) + "</b></span>" +
+      "<span>Player <b>" + (E.profile().name || "You") + "</b></span>";
+    $("m-sound").classList.toggle("off", !H.soundOn());
   }
 
   // ---------- modal ----------
@@ -1869,6 +2054,8 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
     function p(n) { return (n < 10 ? "0" : "") + n; }
     var c = $("d-clock"), h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
     if (c) c.textContent = p(h) + ":" + p(m) + ":" + p(s);
+    var mc = $("m-clock");
+    if (mc) mc.textContent = p(h) + ":" + p(m) + ":" + p(s);
   }
 
   // ---------- boot ----------
@@ -1916,8 +2103,34 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
     if (kid()) { ui.pracLen = 4; }
 
     startPractice(kid() ? 4 : 4, Math.floor(Math.random() * 100));
-    switchTab("daily");
+
+    $("m-back").addEventListener("click", openMenu);
+    $("m-help").addEventListener("click", showHelp);
+    $("m-player").addEventListener("click", showProfiles);
+    $("m-sound").addEventListener("click", function () {
+      $("btn-sound").click();
+      $("m-sound").classList.toggle("off", !H.soundOn());
+    });
+    $("m-list").addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+      if (!b) return;
+      var act = b.getAttribute("data-act");
+      if (act === "daily" || act === "daily4") { openDaily("w"); return; }
+      if (act === "daily5") { openDaily("m"); return; }
+      if (act === "practice4") { openPractice(4); return; }
+      if (act === "practice5") { openPractice(5); return; }
+      if (act === "archive" || act === "stats" || act === "mile") { setScreen("page"); switchTab(act); return; }
+    });
+
+    if (isPhone()) openMenu();
+    else switchTab("daily");
     tick();
+
+    window.addEventListener("resize", function () {
+      var ph = isPhone();
+      if (ph && !document.body.getAttribute("data-mscreen")) openMenu();
+      else if (!ph && document.body.getAttribute("data-mscreen") === "menu") switchTab("daily");
+    });
     setInterval(tick, 1000);
 
     if (!E.lsGet("wl_seen_help_" + E.mode())) {
