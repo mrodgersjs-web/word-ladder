@@ -115,7 +115,7 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
 .rung{display:flex;align-items:center;position:relative}
 .rung-n{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);min-width:14px;text-align:right;font-size:11px;font-weight:700;color:#A6AEBA;font-variant-numeric:tabular-nums}
 .cells{display:flex;gap:var(--gap)}
-.cell{position:relative;width:var(--tile);height:var(--tile);border-radius:var(--radius-sm);border:1.5px solid var(--line-2);background:#fff;
+.cell{position:relative;width:var(--cell-w,var(--tile));height:var(--tile);border-radius:var(--radius-sm);border:1.5px solid var(--line-2);background:#fff;
   display:grid;place-items:center;font-family:var(--display);font-size:calc(var(--tile) * .44);font-weight:700;text-transform:uppercase;color:var(--ink)}
 .cell.empty{border-style:dashed;border-color:#DDE2E8}
 .cell.cur{border:2px solid var(--ink);border-color:var(--ink)}
@@ -163,7 +163,16 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
    ============================================================ */
 @media(max-width:640px){
   :root{ --gap:6px; }
-  body{ --tile:38px; }
+  /* full-height app shell so the board and keys fill the screen */
+  main{min-height:100dvh;display:flex;flex-direction:column;padding:6px 8px 8px}
+  .view.on{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+  #daily-stage,#practice-stage{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+  .card.play{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;justify-content:flex-start}
+  .board{flex:1 1 auto;justify-content:center;padding:2px 0}
+  .banner{margin-bottom:6px}
+  .kb{margin:8px auto 0}
+  body{ --tile:38px; display:flex; flex-direction:column; height:100dvh; overflow:hidden }
+  .top{flex:0 0 auto}
   body[data-mode="kids"]{ --tile:40px; }
   .top{position:sticky}
   .top-in{padding:7px 10px;gap:6px;flex-wrap:nowrap;justify-content:flex-start}
@@ -183,7 +192,15 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   .tabs{padding:0 10px 6px;gap:3px}
   .tab{padding:6px 10px;font-size:11.5px;border-radius:999px}
   .tab .badge{display:none}
-  main{padding:8px 10px 10px}
+  main{flex:1 1 auto; min-height:0; overflow-y:auto; display:flex; flex-direction:column; padding:6px 8px 8px}
+  .view.on{display:flex; flex-direction:column; flex:1 1 auto; min-height:0}
+  #daily-stage,#practice-stage{display:flex; flex-direction:column; flex:1 1 auto; min-height:0}
+  .card.play{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+  #daily-board,#prac-board{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+  .slots{margin-bottom:6px; gap:6px}
+  .slots-note{display:none}
+  .seg button{padding:5px 12px; font-size:11px}
+  .board{flex:1 1 auto; justify-content:center}
   .banner{flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:8px;padding:0}
   .banner-k{display:none}
   .banner-l{gap:3px}
@@ -204,7 +221,7 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   .btn.sm{padding:5px 9px;font-size:11px}
   .kb{margin:8px auto 0;gap:5px;width:100%;max-width:360px}
   .kb-row{gap:4px;width:100%}
-  .key{flex:1 1 0;min-width:0;height:32px;padding:0;border-radius:7px;font-size:11px}
+  .key{flex:1 1 0;min-width:0;height:44px;padding:0;border-radius:8px;font-size:12px}
   .key.wide{flex:0 0 44px;min-width:44px;font-size:8.5px;letter-spacing:.04em}
   .h1{font-size:22px}
   .lede{font-size:12.5px;margin-bottom:12px}
@@ -237,17 +254,27 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   :root{ --gap:7px }
 }
 @media(max-width:640px) and (max-height:719px){
+  .key{height:38px}
+  .top-in{padding:5px 8px}
+  .tab{padding:5px 8px;font-size:10.5px}
+  .tabs{padding-bottom:4px}
+  .slots{margin-bottom:4px}
+  .seg button{padding:4px 9px;font-size:10px}
+  .board-msg{min-height:12px;font-size:10.5px;margin-top:2px}
+  .controls{margin-top:3px}
+  .kb{margin-top:5px}
   body{ --tile:32px }
   body[data-mode="kids"]{ --tile:34px }
   :root{ --gap:5px }
-  .key{height:30px}
+  .key{height:38px}
   .brand-mark{width:24px;height:24px}
 }
 @media(max-width:640px) and (max-height:639px){
+  .key{height:34px}
   body{ --tile:27px }
   body[data-mode="kids"]{ --tile:29px }
   :root{ --gap:4px }
-  .key{height:28px}
+  .key{height:32px}
   .banner-n{font-size:16px}
   .countdown{display:none}
 }
@@ -452,7 +479,6 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
   *{animation-duration:.001s !important;transition-duration:.001s !important}
   .confetti{display:none}
 }
-
 </style>
 </head>
 <body data-mode="classic">
@@ -1128,25 +1154,46 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
 
     this.anim = [];
     this.fitTiles();
+    var self = this;
+    requestAnimationFrame(function () { self.fitTiles(); });
+    setTimeout(function () { self.fitTiles(); }, 80);
   };
 
-  // shrink the tiles on narrow screens until the board and keyboard fit one screen
+  // on phones: height from the space the board is given, width stretched to fill the row
   Game.prototype.fitTiles = function () {
     var card = this.el && this.el.querySelector(".card");
     if (!card) return;
-    if (window.innerWidth > 640) { card.style.removeProperty("--tile"); return; }
+    if (window.innerWidth > 640) {
+      card.style.removeProperty("--tile");
+      card.style.removeProperty("--cell-w");
+      return;
+    }
+    var board = card.querySelector(".board");
     var rows = card.querySelectorAll(".rung").length;
-    if (!rows) return;
-    var max = this.kid() ? 48 : 46;
-    var tile = max;
-    card.style.setProperty("--tile", tile + "px");
-    for (var i = 0; i < 6; i++) {
-      var over = document.documentElement.scrollHeight - window.innerHeight;
-      if (over <= 0) break;
-      var step = Math.max(1, Math.ceil(over / rows));
-      tile = Math.max(20, tile - step);
-      card.style.setProperty("--tile", tile + "px");
-      if (tile === 20) break;
+    if (!board || !rows) return;
+    var len = this.len;
+    var st = getComputedStyle(board);
+    var gap = parseFloat(st.rowGap || st.gap) || 6;
+    var usableW = card.clientWidth - 26;
+    var tileH = (board.clientHeight - 4 - (rows - 1) * gap) / rows;
+    var tileW = (usableW - (len - 1) * gap) / len;
+    var maxH = this.kid() ? 70 : 66;
+    var h = Math.max(18, Math.floor(Math.min(tileH, maxH)));
+    var w = Math.max(h, Math.floor(Math.min(tileW, h * 1.55)));
+    var apply = function () {
+      card.style.setProperty("--tile", h + "px");
+      card.style.setProperty("--cell-w", w + "px");
+    };
+    apply();
+    // keep the keyboard inside the viewport on the shortest screens
+    for (var i = 0; i < 12; i++) {
+      var kb = card.querySelector(".kb");
+      if (!kb) break;
+      if (kb.getBoundingClientRect().bottom <= window.innerHeight - 2) break;
+      h = Math.max(18, h - 1);
+      w = Math.max(h, Math.floor(Math.min(tileW, h * 1.55)));
+      apply();
+      if (h === 18) break;
     }
   };
 
@@ -1292,6 +1339,10 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
   };
 
   Game.prototype.share = function () { if (window.WLUI) window.WLUI.showWin(this); };
+
+  window.addEventListener('resize', function () {
+    if (active && active.fitTiles) active.fitTiles();
+  });
 
   window.WLGame = Game;
 
