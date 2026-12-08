@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Word Ladder — daily word ladders</title>
-<meta name="description" content="Daily word ladders: change one letter at a time, match par, keep your streak. Classic and kids modes.">
+<title>Rung Word — a daily word ladder game</title>
+<meta name="description" content="Rung Word: change one letter at a time, match par, keep your streak. A four-letter and a five-letter ladder every day, plus a kids mode.">
 <meta name="theme-color" content="#EEF0F3">
-<meta property="og:title" content="Word Ladder - a daily word ladder game">
-<meta property="og:description" content="Change one letter at a time. A four-letter and a five-letter ladder every day, plus a kids mode.">
+<meta property="og:title" content="Rung Word - a daily word ladder game">
+<meta property="og:description" content="Change one letter at a time. A four-letter and a five-letter rung every day, plus a kids mode.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Word Ladder">
+<meta name="apple-mobile-web-app-title" content="Rung Word">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -579,7 +579,7 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/></svg>
       </span>
       <div class="brand-txt">
-        <span class="brand-name">Word Ladder</span>
+        <span class="brand-name">Rung Word</span>
         <span class="brand-sub">one letter at a time</span>
       </div>
     </div>
@@ -616,7 +616,7 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/></svg>
         </span>
-        <div class="mh-t"><span class="mh-name">Word Ladder</span><span class="mh-sub">one letter at a time</span></div>
+        <div class="mh-t"><span class="mh-name">Rung Word</span><span class="mh-sub">one letter at a time</span></div>
       </div>
       <div class="modesw mmodesw" role="group" aria-label="Game mode">
         <button data-mode="classic" aria-pressed="true">Classic</button>
@@ -1847,7 +1847,7 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
   function shareText(g) {
     var now = new Date(), idx = E.dayIndex(now);
     var s = E.st();
-    var lines = [(kid() ? "Word Ladder for Kids" : "Word Ladder") + " No. " + E.puzzleNo(idx) + " · " + E.prettyDate(now)];
+    var lines = [(kid() ? "Rung Word Kids" : "Rung Word") + " No. " + E.puzzleNo(idx) + " · " + E.prettyDate(now)];
     if (kid()) {
       var hk = (s.history || {})[E.ds(now)] || {};
       if (hk.k) {
