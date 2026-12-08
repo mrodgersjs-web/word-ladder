@@ -713,6 +713,31 @@ body:not([data-mode="kids"]) .mrow.primary .mrow-c{color:#FFF9EC}
 body:not([data-mode="kids"]) .mrow.primary .mrow-s{color:rgba(255,249,236,.82)}
 body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
 
+/* share sheet */
+.share-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 12px}
+.share-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+  border:1.5px solid var(--line-2);border-radius:12px;padding:10px 4px;background:#FFFBF0;color:var(--ink);
+  font-size:10.5px;font-weight:800;font-family:var(--display);letter-spacing:0;text-align:center;line-height:1.2;min-height:64px}
+.share-btn:active{background:var(--field)}
+.share-ic{display:grid;place-items:center;width:22px;height:22px;color:var(--ink)}
+.share-ic svg{width:20px;height:20px}
+.share-btn[data-share="whatsapp"] .share-ic{color:#1FA855}
+.share-btn[data-share="linkedin"] .share-ic{color:#0A66C2}
+.share-btn[data-share="facebook"] .share-ic{color:#1877F2}
+.share-btn[data-share="x"] .share-ic{color:#0A0D12}
+.share-btn[data-share="reddit"] .share-ic{color:#FF4500}
+.share-btn[data-share="email"] .share-ic{color:var(--accent)}
+.share-btn[data-share="threads"] .share-ic{color:#0A0D12}
+.share-preview{background:#F6E9D3;border:1px dashed var(--line-2);border-radius:10px;padding:10px 12px;
+  font-size:11.5px;line-height:1.6;color:var(--ink-2);font-weight:600;word-break:break-word;margin-bottom:12px}
+@media(max-width:640px){
+  .share-grid{grid-template-columns:repeat(3,1fr);gap:7px}
+  .share-btn{min-height:62px;padding:9px 3px;font-size:10px}
+  .share-preview{font-size:11px;padding:9px 10px}
+}
+body[data-mode="kids"] .share-btn{border-width:2px;border-radius:14px;font-family:var(--display)}
+body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;border-radius:14px}
+
 </style>
 </head>
 <body data-mode="classic">
@@ -2016,30 +2041,31 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
     }).join("") + '<div class="score-row total"><span>Total</span><b>+' + b.total + "</b></div></div>";
   }
 
+  var SHARE_URL = "https://www.rungword.com/";
+
   function shareText(g) {
-    var now = new Date(), idx = E.dayIndex(now);
-    var s = E.st();
-    var lines = [(kid() ? "Rung Word Kids" : "Rung Word") + " No. " + E.puzzleNo(idx) + " · " + E.prettyDate(now)];
-    if (kid()) {
-      var hk = (s.history || {})[E.ds(now)] || {};
-      if (hk.k) {
-        var sq = "";
-        for (var i = 0; i < hk.k.m; i++) sq += (hk.k.m <= hk.k.par ? "\uD83D\uDFE6" : "\uD83D\uDFE7");
-        lines.push("4 letters  " + sq + "  " + hk.k.m + "/" + hk.k.par + (hk.k.ok ? "" : " ✕"));
-      }
+    var now = new Date(), idx = E.dayIndex(now), s = E.st();
+    var lines = [];
+    var mode = g && g.o ? g.o.mode : "daily";
+    if (mode === "practice" && g) {
+      lines.push("Rung Word \u00b7 practice ladder");
+      lines.push(g.len + " letters: " + g.start.toUpperCase() + " to " + g.target.toUpperCase() +
+        " in " + g.moves.length + " step" + (g.moves.length === 1 ? "" : "s") + " (par " + g.par + ")");
     } else {
+      lines.push((kid() ? "Rung Word Kids" : "Rung Word") + " \u00b7 No. " + E.puzzleNo(idx) + " \u00b7 " + E.prettyDate(now));
       var h = (s.history || {})[E.ds(now)] || {};
-      ["w", "m"].forEach(function (slot) {
-        var r = h[slot];
-        if (!r) return;
-        var squares = "";
-        if (r.ok) { for (var j = 0; j < r.m; j++) squares += (r.m <= r.par ? "\uD83D\uDFE9" : "\uD83D\uDFE8"); }
-        else squares = "\u2B1C\u2B1C\u2B1C";
-        lines.push((slot === "w" ? "4 letters" : "5 letters") + "  " + squares + "  " + r.m + "/" + r.par + (r.ok ? "" : " ✕"));
-      });
+      if (kid()) {
+        if (h.k) lines.push("4 letters: " + h.k.m + " steps, par " + h.k.par + (h.k.ok ? "" : " \u00b7 closed"));
+      } else {
+        ["w", "m"].forEach(function (slot) {
+          var r = h[slot];
+          if (r) lines.push((slot === "w" ? "4 letters: " : "5 letters: ") + r.m + " steps, par " + r.par + (r.ok ? "" : " \u00b7 closed"));
+        });
+      }
+      if (s.streak > 1) lines.push(s.streak + "-day streak");
+      lines.push(num(s.points) + " points \u00b7 " + E.unlockedCount(s) + "/" + E.totalMilestones() + " badges");
     }
-    if (s.streak) lines.push("\uD83D\uDD25 " + s.streak + "-day streak");
-    lines.push(num(s.points) + " points · " + E.unlockedCount(s) + "/" + E.totalMilestones() + " badges");
+    lines.push(SHARE_URL);
     return lines.join("\n");
   }
 
@@ -2057,6 +2083,77 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
   }
 
   var UI = {};
+
+  // ---------- sharing ----------
+  var SHARE_ICONS = {
+    whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.6a8.6 8.6 0 0 1-12.9 7.5L3 21l1.9-5A8.6 8.6 0 1 1 21 11.6z"/><path d="M8.6 9.2c.5 2.6 3.6 5.7 6.2 6.2"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg>',
+    email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6 8.5-6"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2.5" y="9" width="4.2" height="12"/><circle cx="4.6" cy="4.6" r="2.3"/><path d="M10 21V9h4v1.6c.7-1.2 2-1.9 3.4-1.9 3 0 4.6 1.9 4.6 5.3V21h-4v-6c0-1.4-.6-2.2-1.8-2.2-1.2 0-1.9.8-1.9 2.2V21z"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 21v-7h2.6l.5-3H14v-1.8c0-.9.3-1.5 1.6-1.5h1.6V5.1C16.9 5 16 4.9 15 4.9c-2.2 0-3.7 1.3-3.7 3.8V11H9v3h2.3V21z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h4.2l4 5.6L17 3h3l-5.8 7 6.3 11h-4.2l-4.2-6L7 21H4l6.1-7.4z"/></svg>',
+    threads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.4 8.6c1-1.6 2.4-2.3 4-2.3 2.8 0 4.4 1.9 4.6 4.9"/><path d="M5.6 14.6c0 3.6 2.4 6 5.8 6 2.6 0 4.3-1.2 4.3-2.8 0-1.9-1.8-2.7-3.7-2.7-1.7 0-3 1-3 2.6 0 1.4 1.2 2.2 2.8 2.2"/></svg>',
+    reddit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="15" r="6.4"/><circle cx="9" cy="14" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r=".9" fill="currentColor" stroke="none"/><path d="M9.4 17.4c1.6.9 3.6.9 5.2 0"/><path d="M12 8.6V4.5M12 4.5l4.3 1.2"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5H6.5A2 2 0 0 0 4.5 7.5V16"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v11"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6.5A1.5 1.5 0 0 0 6.5 21h11A1.5 1.5 0 0 0 19 19.5V13"/></svg>'
+  };
+
+  function enc(t) { return encodeURIComponent(t); }
+
+  function shareLinks(text) {
+    var u = SHARE_URL, body = text;
+    return [
+      { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/?text=" + enc(body) },
+      { id: "sms", label: "Text message", href: "sms:?&body=" + enc(body) },
+      { id: "email", label: "Email", href: "mailto:?subject=" + enc("Rung Word result") + "&body=" + enc(body) },
+      { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(u) },
+      { id: "facebook", label: "Facebook", href: "https://www.facebook.com/sharer/sharer.php?u=" + enc(u) },
+      { id: "x", label: "X", href: "https://twitter.com/intent/tweet?text=" + enc(body) + "&url=" + enc(u) },
+      { id: "threads", label: "Threads", href: "https://www.threads.net/intent/post?text=" + enc(body) },
+      { id: "reddit", label: "Reddit", href: "https://www.reddit.com/submit?url=" + enc(u) + "&title=" + enc("Rung Word \u00b7 No. " + E.puzzleNo(E.dayIndex(new Date()))) }
+    ];
+  }
+
+  function openShare(g) {
+    var text = shareText(g);
+    if (navigator.share && isPhone()) {
+      navigator.share({ title: "Rung Word", text: text.replace(SHARE_URL, "").trim(), url: SHARE_URL })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          showShareSheet(g, text);
+        });
+      return;
+    }
+    showShareSheet(g, text);
+  }
+
+  function showShareSheet(g, text) {
+    var links = shareLinks(text);
+    var html = "<h2>Share your ladder</h2>" +
+      '<p class="sub">Post it, text it, or mail it. The result text goes with the link.</p>' +
+      '<div class="share-grid">' +
+      links.map(function (l) {
+        return '<a class="share-btn" data-share="' + l.id + '" href="' + l.href + '" target="_blank" rel="noopener">' +
+          '<span class="share-ic">' + SHARE_ICONS[l.id] + "</span><span>" + l.label + "</span></a>";
+      }).join("") +
+      "</div>" +
+      '<div class="share-preview">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>") + "</div>" +
+      '<div class="modal-actions">' +
+      '<button class="btn ghost" id="s-copy">Copy text</button>' +
+      (navigator.share && !isPhone() ? '<button class="btn" id="s-native">Device share</button>' : '<button class="btn" id="s-close">Done</button>') +
+      "</div>";
+    openModal(html);
+    $("s-copy").addEventListener("click", function () {
+      var ok = copyText(text);
+      H.toast(ok ? "Result copied." : "Copy failed — select the text manually.");
+    });
+    if ($("s-native")) {
+      $("s-native").addEventListener("click", function () {
+        navigator.share({ title: "Rung Word", text: text.replace(SHARE_URL, "").trim(), url: SHARE_URL }).catch(function () {});
+      });
+    }
+    if ($("s-close")) $("s-close").addEventListener("click", closeModal);
+  }
 
   UI.showWin = function (g) {
     refreshHeader();
@@ -2095,10 +2192,7 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
       '<button class="btn" id="m-next">' + nextLabel + "</button></div>";
 
     openModal(html);
-    $("m-share").addEventListener("click", function () {
-      var ok = copyText(shareText(g));
-      H.toast(ok ? "Result copied." : "Copy failed — select the text manually.");
-    });
+    $("m-share").addEventListener("click", function () { openShare(g); });
     $("m-next").addEventListener("click", function () {
       closeModal();
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
@@ -2118,9 +2212,11 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
     if (path) html += '<p class="note-line">Shortest route</p>' + ladderRecap(path);
     html += '<div class="modal-actions">' +
       '<button class="btn ghost" id="l-back">Close</button>' +
+      '<button class="btn ghost" id="l-share">Share</button>' +
       '<button class="btn" id="l-again">' + (g.o.mode === "practice" ? "New ladder" : "Practice instead") + "</button></div>";
     openModal(html);
     $("l-back").addEventListener("click", closeModal);
+    $("l-share").addEventListener("click", function () { openShare(g); });
     $("l-again").addEventListener("click", function () {
       closeModal();
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
