@@ -714,8 +714,6 @@ body:not([data-mode="kids"]) .mrow.primary .mrow-s{color:rgba(255,249,236,.82)}
 body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
 
 </style>
-<link rel="canonical" href="https://www.rungword.com/">
-<meta property="og:url" content="https://www.rungword.com/">
 </head>
 <body data-mode="classic">
 <header class="top">
@@ -837,7 +835,7 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
     <p class="lede" id="stats-lede">Everything you have played, stored on this device under your player name.</p>
     <div class="stat-grid" id="stat-grid"></div>
     <div class="card" style="margin-top:14px">
-      <div class="card-h"><h3>How you finish</h3><span class="note">ladders by result</span></div>
+      <div class="card-h"><h3>How you finish</h3><span class="note">steps against par</span></div>
       <div class="bars" id="bar-move"></div>
     </div>
     <div class="grid2" style="margin-top:14px">
@@ -1018,7 +1016,7 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
       played: 0, solved: 0, failed: 0, points: 0, streak: 0, bestStreak: 0, lastDaily: "",
       exactPar: 0, underPar: 0, overPar: 0, fourSolved: 0, fiveSolved: 0, noHintSolves: 0,
       words: 0, hintsUsed: 0, undos: 0, practiceSolved: 0, dailyDoubles: 0,
-      moveSum: 0, parSum: 0, timeSum: 0, timeCount: 0, fastest: 0, history: {}, boards: {}
+      moveSum: 0, parSum: 0, timeSum: 0, timeCount: 0, fastest: 0, deltas: {}, history: {}, boards: {}
     };
   }
 
@@ -1028,6 +1026,8 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
     else if (typeof p.stats.solved === "number") p.stats = { classic: p.stats, kids: defaultStats() };
     if (!p.stats.kids) p.stats.kids = defaultStats();
     if (!p.stats.classic) p.stats.classic = defaultStats();
+    if (!p.stats.classic.deltas) p.stats.classic.deltas = {};
+    if (!p.stats.kids.deltas) p.stats.kids.deltas = {};
     return p;
   }
 
@@ -1131,6 +1131,9 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
       else if (res.moves === res.par) s.exactPar = (s.exactPar || 0) + 1;
       else s.overPar = (s.overPar || 0) + 1;
       if ((res.hints || 0) === 0) s.noHintSolves = (s.noHintSolves || 0) + 1; else s.hintsUsed = (s.hintsUsed || 0) + res.hints;
+      if (!s.deltas) s.deltas = {};
+      var delta = res.moves - res.par;
+      s.deltas[delta] = (s.deltas[delta] || 0) + 1;
       s.undos = (s.undos || 0) + (res.undos || 0);
       s.moveSum = (s.moveSum || 0) + res.moves;
       s.parSum = (s.parSum || 0) + res.par;
@@ -1819,13 +1822,36 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
       stat(s.fastest ? s.fastest + "s" : "—", "fastest solve") +
       stat(avgTime ? avgTime + "s" : "—", "avg solve time");
 
-    var u = s.underPar || 0, eq = s.exactPar || 0, ov = s.overPar || 0, fa = s.failed || 0;
-    var mx2 = Math.max(u, eq, ov, fa, 1);
+    var kidMode = kid();
+    var dmap = s.deltas || {};
+    var neg2 = 0, neg1 = 0, p0 = 0, p1 = 0, p2 = 0, p3 = 0, extra = 0;
+    Object.keys(dmap).forEach(function (k) {
+      var n = parseInt(k, 10), c = dmap[k] || 0;
+      if (n <= -2) neg2 += c;
+      else if (n === -1) neg1 += c;
+      else if (n === 0) p0 += c;
+      else if (n === 1) p1 += c;
+      else if (n === 2) p2 += c;
+      else if (n === 3) p3 += c;
+      else extra += c;
+    });
+    var fa = s.failed || 0;
+    var mxD = Math.max(neg2, neg1, p0, p1, p2, p3, extra, fa, 1);
+    function barRow(lab, n, best) {
+      return '<div class="bar' + (best ? " best" : "") + '"><span class="lab">' + lab + '</span>' +
+        '<span class="track"><i class="fill" style="width:' + (n / mxD * 100) + '%"></i></span>' +
+        '<span class="num">' + n + '</span></div>';
+    }
+    var bw = kidMode ? "Fewest" : "Par";
     $("bar-move").innerHTML =
-      '<div class="bar best"><span class="lab">Under par</span><span class="track"><i class="fill" style="width:' + (u / mx2 * 100) + '%"></i></span><span class="num">' + u + "</span></div>" +
-      '<div class="bar"><span class="lab">At par</span><span class="track"><i class="fill" style="width:' + (eq / mx2 * 100) + '%"></i></span><span class="num">' + eq + "</span></div>" +
-      '<div class="bar"><span class="lab">Spare steps</span><span class="track"><i class="fill" style="width:' + (ov / mx2 * 100) + '%"></i></span><span class="num">' + ov + "</span></div>" +
-      '<div class="bar"><span class="lab">Closed</span><span class="track"><i class="fill" style="width:' + (fa / mx2 * 100) + '%"></i></span><span class="num">' + fa + "</span></div>";
+      barRow("−2 or better", neg2, true) +
+      barRow("−1 step", neg1) +
+      barRow(bw, p0, true) +
+      barRow(bw + " +1", p1) +
+      barRow(bw + " +2", p2) +
+      barRow(bw + " +3", p3) +
+      (extra ? barRow(bw + " +4", extra) : "") +
+      barRow("Closed", fa);
 
     $("bar-len").innerHTML =
       '<div class="bar best"><span class="lab">4 letters</span><span class="track"><i class="fill" style="width:' + (((s.fourSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fourSolved || 0) + "</span></div>" +
@@ -1965,7 +1991,7 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
   $("scrim").addEventListener("click", function (e) { if (e.target.id === "scrim") closeModal(); });
 
-  function ladderRecap(words) {
+  function ladderRecap(words, noLegend) {
     var targ = words[words.length - 1];
     return '<div class="recap">' + words.map(function (w, i) {
       var rowCls = i === 0 ? "lock" : (i === words.length - 1 ? "goal" : "");
@@ -1975,7 +2001,7 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
       }).join("");
       return '<div class="recap-row">' + letters + "</div>";
     }).join("") + "</div>" +
-      '<p class="note-line" style="text-align:center">Blue letters already sat in the target spot</p>';
+      (noLegend ? "" : '<p class="note-line" style="text-align:center">Blue letters already sat in the target spot</p>');
   }
 
   function scoreRows(b) {
@@ -2045,6 +2071,13 @@ body:not([data-mode="kids"]) .mdone{background:var(--gold);color:#2C2513}
       '<p class="sub">' + g.theme + " · " + g.len + " letters · " + (kidMode ? "fewest steps " : "par ") + g.par + "</p>" +
       ladderRecap(words) +
       (g.breakdown ? scoreRows(g.breakdown) : "");
+
+    if (over) {
+      var bestRoute = E.optimalPath(g.start, g.target, g.len);
+      if (bestRoute && bestRoute.length > 1) {
+        html += '<p class="note-line">' + (kidMode ? "Fewest steps" : "Par route") + ' · ' + g.par + ' steps</p>' + ladderRecap(bestRoute, true);
+      }
+    }
 
     if (g.o.mode === "daily" && g.o.slot !== "w") {
       html += '<p class="note-line center">' +
