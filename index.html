@@ -263,11 +263,21 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   .board-msg{min-height:12px;font-size:10.5px;margin-top:2px}
   .controls{margin-top:3px}
   .kb{margin-top:5px}
+  .top-in{padding:4px 8px}
+  .tabs{padding-bottom:3px}
+  .tab{padding:4px 7px;font-size:10px}
+  .banner-l{flex-direction:row;align-items:center;gap:6px}
+  .banner-meta{margin-top:0}
+  .banner-n{font-size:15px}
   body{ --tile:32px }
   body[data-mode="kids"]{ --tile:34px }
   :root{ --gap:5px }
   .key{height:38px}
   .brand-mark{width:24px;height:24px}
+  .icon-btn{width:27px;height:27px}
+  .chip{padding:4px 8px}
+  .banner{margin-bottom:5px}
+  .card{padding:8px 7px}
 }
 @media(max-width:640px) and (max-height:639px){
   .key{height:34px}
@@ -1159,7 +1169,7 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
     setTimeout(function () { self.fitTiles(); }, 80);
   };
 
-  // on phones: height from the space the board is given, width stretched to fill the row
+  // on phones: work out the exact vertical budget, then fill the width with wider cells
   Game.prototype.fitTiles = function () {
     var card = this.el && this.el.querySelector(".card");
     if (!card) return;
@@ -1172,29 +1182,37 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
     var rows = card.querySelectorAll(".rung").length;
     if (!board || !rows) return;
     var len = this.len;
-    var st = getComputedStyle(board);
-    var gap = parseFloat(st.rowGap || st.gap) || 6;
-    var usableW = card.clientWidth - 26;
-    var tileH = (board.clientHeight - 4 - (rows - 1) * gap) / rows;
-    var tileW = (usableW - (len - 1) * gap) / len;
-    var maxH = this.kid() ? 70 : 66;
-    var h = Math.max(18, Math.floor(Math.min(tileH, maxH)));
-    var w = Math.max(h, Math.floor(Math.min(tileW, h * 1.55)));
-    var apply = function () {
-      card.style.setProperty("--tile", h + "px");
-      card.style.setProperty("--cell-w", w + "px");
+    var cs = getComputedStyle(card);
+    var gap = window.innerHeight >= 820 ? 7 : (rows >= 7 ? 5 : 6);
+    board.style.rowGap = gap + "px";
+    var cellRows = card.querySelectorAll(".cells");
+    for (var ci = 0; ci < cellRows.length; ci++) cellRows[ci].style.columnGap = gap + "px";
+    var box = function (el) {
+      if (!el) return 0;
+      var s = getComputedStyle(el);
+      return el.getBoundingClientRect().height + parseFloat(s.marginTop || 0) + parseFloat(s.marginBottom || 0);
     };
-    apply();
-    // keep the keyboard inside the viewport on the shortest screens
-    for (var i = 0; i < 12; i++) {
-      var kb = card.querySelector(".kb");
-      if (!kb) break;
-      if (kb.getBoundingClientRect().bottom <= window.innerHeight - 2) break;
-      h = Math.max(18, h - 1);
-      w = Math.max(h, Math.floor(Math.min(tileW, h * 1.55)));
-      apply();
-      if (h === 18) break;
-    }
+    var main = document.querySelector("main");
+    var ms = main ? getComputedStyle(main) : null;
+    var chrome =
+      box(document.querySelector(".top")) +
+      box(document.querySelector(".banner")) +
+      box(document.querySelector(".slots")) +
+      box(card.querySelector(".kb")) +
+      box(card.querySelector(".controls")) +
+      box(card.querySelector(".board-msg")) +
+      parseFloat(cs.paddingTop || 0) + parseFloat(cs.paddingBottom || 0) +
+      (ms ? parseFloat(ms.paddingTop || 0) + parseFloat(ms.paddingBottom || 0) : 0) +
+      6;
+    var avail = window.innerHeight - chrome;
+    var maxH = this.kid() ? 70 : 66;
+    var h = Math.floor((avail - (rows - 1) * gap) / rows);
+    h = Math.max(18, Math.min(maxH, h));
+    var usableW = card.clientWidth - 26;
+    var w = Math.floor((usableW - (len - 1) * gap) / len);
+    w = Math.max(h, Math.min(w, Math.floor(h * 1.55)));
+    card.style.setProperty("--tile", h + "px");
+    card.style.setProperty("--cell-w", w + "px");
   };
 
   var active = null;
