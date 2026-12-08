@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Ladder — daily word ladders</title>
+<meta name="description" content="Daily word ladders: change one letter at a time, match par, keep your streak. Classic and kids modes.">
+<meta name="theme-color" content="#EEF0F3">
+<meta property="og:title" content="Word Ladder - a daily word ladder game">
+<meta property="og:description" content="Change one letter at a time. A four-letter and a five-letter ladder every day, plus a kids mode.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Word Ladder">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%225%22 fill=%22%230A0D12%22/%3E%3Cpath d=%22M7 5v14M17 5v14M7 9h10M7 13h10M7 17h10%22 stroke=%22%23fff%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   Word Ladder — classic (modern studio) + kids (crayon) themes
+   ============================================================ */
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --ink:#0A0D12; --ink-2:#39414D; --ink-3:#5B6472;
+  --line:#DFE3E8; --line-2:#C9D0D9; --field:#F6F7F9;
+  --accent:#E4551B; --accent-soft:#FDEDE6; --accent-strong:#B23A0C;
+  --blue:#2C5CFF; --blue-soft:#E8EDFF;
+  --green:#1F9D55; --green-soft:#E4F6EC;
+  --amber:#B26A00; --amber-soft:#FFF3E0;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 1px 2px rgba(10,13,18,.05), 0 24px 48px -40px rgba(10,13,18,.28);
+  --tile:clamp(46px, 11.5vw, 58px);
+  --gap:10px;
+  --display:"Space Grotesk","Inter Tight",system-ui,sans-serif;
+  --ui:"Inter","Segoe UI",system-ui,sans-serif;
+  --kid-display:"Baloo 2","Nunito",system-ui,sans-serif;
+  --kid-ui:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--ui); background:var(--bg); color:var(--ink);
+  -webkit-font-smoothing:antialiased; min-height:100vh;
+  background-image:radial-gradient(90% 60% at 50% -10%, #FFFFFF 0%, rgba(255,255,255,0) 60%);
+  background-repeat:no-repeat;
+}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:900px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.brand-mark svg{width:17px;height:17px}
+.brand-txt{display:flex;flex-direction:column;line-height:1}
+.brand-name{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.02em}
+.brand-sub{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-top:4px}
+.modesw{display:inline-flex;background:#E7EAEF;border-radius:999px;padding:3px;margin-left:4px}
+.modesw button{border:0;background:transparent;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;color:var(--ink-3)}
+.modesw button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(10,13,18,.12)}
+.top-spacer{flex:1 1 auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;white-space:nowrap;background:#fff;border:1px solid var(--line)}
+.chip svg{width:13px;height:13px}
+.chip b{font-variant-numeric:tabular-nums;font-family:var(--display)}
+.chip.streak{color:var(--accent-strong);border-color:#F6D3C4}
+.chip.pts{color:var(--blue);border-color:#D3DCFF}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink-2)}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn:hover{background:var(--field)}
+.icon-btn.off{opacity:.45}
+.avatar{width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;background:var(--blue);font-family:var(--display)}
+.tabs{max-width:900px;margin:0 auto;padding:0 20px 12px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;border:0;background:transparent;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink-3);white-space:nowrap;font-family:var(--display);letter-spacing:-.01em}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff}
+.tab .badge{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;color:inherit;opacity:.75;vertical-align:1px}
+main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- type ---------- */
+.h1{font-family:var(--display);font-size:clamp(24px,4vw,30px);line-height:1.1;margin:0 0 6px;font-weight:700;letter-spacing:-.03em}
+.lede{color:var(--ink-2);font-size:14px;margin:0 0 18px;line-height:1.55;max-width:62ch}
+.note-line{color:var(--ink-3);font-size:12px;font-weight:600;margin:10px 0 0}
+.note-line.center{text-align:center;font-weight:700}
+.muted{color:var(--ink-3);font-size:12px;font-weight:600}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card + .card{margin-top:14px}
+.card-h{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}
+.card-h h3{margin:0;font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.01em}
+.card-h .note{font-size:11.5px;color:var(--ink-3);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+
+/* ---------- banner ---------- */
+.banner{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;padding:0 2px}
+.banner-l{display:flex;flex-direction:column;gap:6px;min-width:0}
+.banner-k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);font-weight:800}
+.banner-n{font-family:var(--display);font-size:clamp(26px,5vw,34px);font-weight:700;line-height:1;letter-spacing:-.03em}
+.banner-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.pill.par{background:var(--ink);color:#fff;border-color:var(--ink)}
+.countdown{text-align:right;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.countdown .big{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.01em}
+.countdown .sm{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:800;margin-top:3px}
+
+/* ---------- board ---------- */
+.board{display:flex;flex-direction:column;align-items:center;gap:var(--gap);padding:2px 26px 2px}
+.rung{display:flex;align-items:center;position:relative}
+.rung-n{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);min-width:14px;text-align:right;font-size:11px;font-weight:700;color:#A6AEBA;font-variant-numeric:tabular-nums}
+.cells{display:flex;gap:var(--gap)}
+.cell{position:relative;width:var(--tile);height:var(--tile);border-radius:var(--radius-sm);border:1.5px solid var(--line-2);background:#fff;
+  display:grid;place-items:center;font-family:var(--display);font-size:calc(var(--tile) * .44);font-weight:700;text-transform:uppercase;color:var(--ink)}
+.cell.empty{border-style:dashed;border-color:#DDE2E8}
+.cell.cur{border:2px solid var(--ink);border-color:var(--ink)}
+.cell.lock{background:var(--ink);border-color:var(--ink);color:#fff}
+.cell.lock.goal{background:var(--blue-soft);border:2px solid var(--blue);color:var(--blue)}
+.cell.hit{background:var(--blue);border-color:var(--blue);color:#fff}
+.cell.amber{border-color:#E0A64A;background:#FFFCF4}
+.cell.hint{border:2px dashed var(--green);background:var(--green-soft);color:var(--green)}
+.cell.filled{background:var(--green);border-color:var(--green);color:#fff}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+.rung.err .cell{border-color:#D93B2B;color:#D93B2B;animation:shake .45s ease-in-out}
+.board-msg{min-height:20px;text-align:center;font-size:12.5px;font-weight:700;color:#D93B2B;margin:8px 0 0}
+.board-msg.ok{color:var(--green)}
+.board-msg.info{color:var(--ink-3)}
+.mark-note{text-align:center;font-size:11.5px;font-weight:600;color:var(--ink-3);margin:6px 0 0}
+.hud{justify-content:center;margin-bottom:12px;gap:6px}
+.slots{justify-content:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.slots-note{font-size:11.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.seg{display:inline-flex;background:#E7EAEF;border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:700;color:var(--ink-3);font-family:var(--display)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(10,13,18,.12)}
+.stage{margin-top:18px}
+.stage-note{text-align:center;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+
+/* ---------- controls ---------- */
+.controls{display:flex;justify-content:center;gap:8px;margin:14px 0 2px;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;font-family:var(--display);letter-spacing:-.01em}
+.btn:hover{background:#1B2029}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line-2)}
+.btn.ghost:hover{background:var(--field)}
+.btn.sm{padding:7px 12px;font-size:12px;border-radius:9px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn .soft{opacity:.55;font-weight:600}
+.kb{margin:16px auto 0;display:flex;flex-direction:column;gap:6px;align-items:center}
+.kb-row{display:flex;gap:6px}
+.key{min-width:32px;height:42px;padding:0 7px;border-radius:8px;border:1px solid var(--line-2);background:#fff;
+  font-size:13px;font-weight:700;color:var(--ink);text-transform:uppercase;font-family:var(--display)}
+.key:hover{background:var(--field)}
+.key.wide{min-width:60px;font-size:10.5px;letter-spacing:.08em;font-family:var(--ui);font-weight:800;text-transform:uppercase}
+@media(max-width:520px){.key{min-width:26px;height:38px;font-size:12px}.key.wide{min-width:50px;font-size:9.5px}}
+
+/* narrow phones: keep the header inside the viewport */
+@media(max-width:640px){
+  .top-in{flex-wrap:wrap;row-gap:6px;padding:10px 14px;gap:8px;justify-content:center}
+  .brand{flex:0 1 auto}
+  .brand-sub{display:none}
+  .top-spacer{display:none}
+  .chip.pts{display:none}
+  .modesw{order:6;flex:0 0 auto;margin:0}
+  .tabs{padding:0 12px 10px;justify-content:flex-start}
+  main{padding:18px 14px 96px}
+  .banner{flex-wrap:wrap;row-gap:8px}
+}
+
+/* ---------- stats ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px}
+.stat .v{font-family:var(--display);font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat .k{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:800;margin-top:7px}
+.stat.hot{background:var(--ink);border-color:var(--ink)}
+.stat.hot .v{color:#fff}
+.stat.hot .k{color:rgba(255,255,255,.66)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:84px 1fr 34px;align-items:center;gap:10px}
+.bar .lab{font-size:11.5px;font-weight:700;color:var(--ink-2)}
+.bar .track{height:12px;background:#EAEDF1;border-radius:6px;overflow:hidden}
+.bar .fill{display:block;height:100%;background:var(--blue);border-radius:6px}
+.bar.best .fill{background:var(--ink)}
+.bar .num{font-size:12px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);gap:4px;overflow-x:auto;padding:2px 2px 6px}
+.heat i{width:11px;height:11px;border-radius:3px;background:#EAEDF1;display:block}
+.heat i.w{background:#F7C792}
+.heat i.o{background:var(--green)}
+.heat i.f{background:#8E97A5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;font-weight:700;color:var(--ink-3);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;background:#EAEDF1}
+.legend .lg-solved{background:var(--green)}
+.legend .lg-today{box-shadow:0 0 0 2px var(--accent);background:#fff}
+.legend .lg-open{background:#EAEDF1}
+.legend .lg-played{background:#F7C792}
+
+/* ---------- milestones ---------- */
+.mile-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.prog{height:7px;background:#EAEDF1;border-radius:6px;overflow:hidden}
+.prog.wide{flex:1;max-width:280px}
+.prog i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.mile{display:grid;grid-template-columns:48px 1fr;gap:13px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px}
+.mile + .mile{margin-top:10px}
+.mile-ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--field);color:var(--ink-3)}
+.mile-ic svg{width:23px;height:23px}
+.mile.done .mile-ic{background:var(--green);color:#fff}
+.mile.done.gold .mile-ic{background:var(--accent);color:#fff}
+.mile-t{font-size:14px;font-weight:800;margin:0 0 3px;font-family:var(--display)}
+.mile-d{font-size:12.5px;color:var(--ink-3);font-weight:600;margin:0 0 9px;line-height:1.45}
+.mile-meta{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:800;color:var(--ink-3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.mile-meta .mile-done{color:var(--green)}
+.mile .prog i{background:var(--ink)}
+.mile.done .prog i{background:var(--green)}
+
+/* ---------- practice ---------- */
+.opt{display:flex;gap:14px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px}
+.opt-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+.opt-t{font-size:14px;font-weight:800;font-family:var(--display)}
+.opt-s{font-size:12px;color:var(--ink-3);font-weight:600}
+
+/* ---------- archive ---------- */
+.arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.arch button{border:1px solid var(--line-2);background:#fff;border-radius:9px;padding:9px 4px;font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;font-family:var(--display)}
+.arch button:hover{background:var(--field)}
+.arch button.done{background:var(--green-soft);border-color:#A9DCC0;color:#1A7A45}
+.arch button.today{box-shadow:0 0 0 2px var(--accent);border-color:transparent}
+
+/* ---------- profiles ---------- */
+.prof{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px}
+.prof + .prof{margin-top:8px}
+.prof.active{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.prof-info{flex:1 1 auto;min-width:0}
+.prof-n{font-size:14px;font-weight:800;font-family:var(--display)}
+.prof-m{font-size:11.5px;color:var(--ink-3);font-weight:600;margin-top:2px}
+.field{display:flex;flex-direction:column;gap:5px;margin:14px 0}
+.field label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--ink-3)}
+.field input{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;background:#fff;color:var(--ink);width:100%}
+.field input:focus{outline:2px solid var(--ink);border-color:var(--ink)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid transparent}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+
+/* ---------- modal ---------- */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(10,13,18,.42);display:none;align-items:center;justify-content:center;padding:16px}
+.scrim.on{display:flex}
+.modal{background:var(--surface);border-radius:20px;border:1px solid var(--line);max-width:450px;width:100%;padding:24px;
+  box-shadow:0 40px 80px -40px rgba(10,13,18,.5);max-height:88vh;overflow-y:auto}
+.modal h2{font-family:var(--display);font-size:22px;margin:0 0 4px;font-weight:700;letter-spacing:-.02em}
+.modal p.sub{margin:0 0 16px;color:var(--ink-3);font-size:12.5px;font-weight:600}
+.modal-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.recap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 10px}
+.recap-row{display:flex;gap:4px}
+.recap-row b{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;
+  font-family:var(--display);text-transform:uppercase;background:#fff;border:1.5px solid var(--line-2);color:var(--ink)}
+.recap-row b.hit{background:var(--blue);border-color:var(--blue);color:#fff}
+.recap-row b.lock{background:var(--ink);border-color:var(--ink);color:#fff}
+.recap-row b.goal{background:var(--blue-soft);border:2px solid var(--blue);color:var(--blue)}
+.score-table{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0 12px}
+.score-row{display:flex;justify-content:space-between;padding:8px 13px;font-size:12.5px;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.score-row:last-child{border-bottom:0}
+.score-row b{font-family:var(--display);font-variant-numeric:tabular-nums}
+.score-row.total{background:var(--field);color:var(--ink);font-size:13.5px}
+.score-row.total b{color:var(--blue)}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--blue);color:#fff;margin-bottom:10px}
+.tag.over{background:var(--amber)}
+.unlock{border:1px solid #F3D2A4;background:var(--amber-soft);border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;gap:10px;align-items:center}
+.unlock svg{width:20px;height:20px;color:var(--amber);flex:0 0 auto}
+.unlock b{font-size:12.5px;font-family:var(--display)}
+.unlock span{font-size:11.5px;color:var(--ink-2);display:block;font-weight:600}
+.how dt{font-weight:800;font-size:13px;margin-top:14px;font-family:var(--display)}
+.how dd{margin:5px 0 0;font-size:13px;color:var(--ink-2);line-height:1.55}
+
+/* ---------- toast / confetti ---------- */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;
+  font-size:12.5px;font-weight:700;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+  max-width:min(92vw,420px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{0%{transform:translateY(-14vh) rotate(0deg)}100%{transform:translateY(112vh) rotate(620deg)}}
+
+/* ============================================================
+   KIDS THEME
+   ============================================================ */
+body[data-mode="kids"]{
+  --bg:#FFF6E6; --surface:#FFFDF7; --ink:#2B2117; --ink-2:#4A3A29; --ink-3:#7A6550;
+  --line:#F2DEC0; --line-2:#E4C9A4; --field:#FFF3DE;
+  --accent:#FF7A3D; --accent-soft:#FFE3CE;
+  --blue:#2F6BFF; --blue-soft:#DCE8FF;
+  --green:#2FA45C; --green-soft:#DFF5E7;
+  --amber:#C77900; --amber-soft:#FFEFD3;
+  --radius:22px; --radius-sm:18px;
+  --shadow:0 3px 0 #F0DCC0, 0 18px 30px -26px rgba(80,50,10,.4);
+  --display:var(--kid-display); --ui:var(--kid-ui);
+  --tile:clamp(48px, 12vw, 62px); --gap:12px;
+  background-color:#FFF6E6;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255,183,94,.22) 0 12%, transparent 13%),
+    radial-gradient(circle at 82% 12%, rgba(140,190,255,.2) 0 10%, transparent 11%),
+    radial-gradient(circle at 68% 78%, rgba(140,220,170,.18) 0 9%, transparent 10%),
+    radial-gradient(circle at 24% 84%, rgba(255,140,180,.16) 0 8%, transparent 9%);
+  background-repeat:no-repeat;
+}
+body[data-mode="kids"] .top{background:rgba(255,253,247,.92);border-bottom:3px dashed var(--line)}
+body[data-mode="kids"] .brand-mark{background:var(--accent);border-radius:12px;color:#fff;transform:rotate(-4deg)}
+body[data-mode="kids"] .brand-name{font-size:19px}
+body[data-mode="kids"] .brand-sub{letter-spacing:.08em}
+body[data-mode="kids"] .modesw{background:#FFE9CF;border-radius:16px}
+body[data-mode="kids"] .modesw button{border-radius:14px;font-family:var(--display);font-size:12.5px}
+body[data-mode="kids"] .chip{border-width:2px;border-radius:14px;font-family:var(--display)}
+body[data-mode="kids"] .icon-btn{border-width:2px;border-radius:12px}
+body[data-mode="kids"] .avatar{box-shadow:0 3px 0 #EAD2AF}
+body[data-mode="kids"] .tab{border-radius:14px;font-size:13.5px;padding:8px 14px}
+body[data-mode="kids"] .tab[aria-selected="true"]{background:var(--accent);color:#2B2117;box-shadow:0 3px 0 #D95F27}
+body[data-mode="kids"] .card{border-width:3px;border-style:dashed;border-color:#FFD8A8;border-radius:24px;transform:rotate(-.25deg)}
+body[data-mode="kids"] .card.play{transform:none}
+body[data-mode="kids"] .card-h h3{font-size:17px}
+body[data-mode="kids"] .banner-n{font-size:clamp(26px,5vw,32px)}
+body[data-mode="kids"] .pill{border-width:2px;border-radius:12px;font-family:var(--display);font-size:11.5px}
+body[data-mode="kids"] .pill.par{background:var(--accent);border-color:var(--accent);color:#2B2117}
+body[data-mode="kids"] .seg{background:#FFE9CF;border-radius:18px}
+body[data-mode="kids"] .seg button{border-radius:16px;font-size:13px}
+body[data-mode="kids"] .seg button[aria-pressed="true"]{background:var(--accent);color:#2B2117}
+body[data-mode="kids"] .slots-note{text-transform:none;letter-spacing:0;font-size:12.5px}
+body[data-mode="kids"] .cell{border-width:3px;border-radius:20px;border-color:#F2D6AE;background:#FFFDF7;
+  font-family:var(--kid-display);font-weight:800;font-size:calc(var(--tile) * .48);box-shadow:0 3px 0 #F2E1C7}
+body[data-mode="kids"] .cell.empty{border-style:dashed;border-color:#EFD9BA;box-shadow:none;background:#FFFBF2}
+body[data-mode="kids"] .cell.cur{border-color:var(--accent);border-style:dashed;box-shadow:0 3px 0 #FFD6BC}
+body[data-mode="kids"] .cell.lock{background:#FFE2C7;border-color:#F0BE8A;color:#6B3F12;box-shadow:0 3px 0 #EFD1B4}
+body[data-mode="kids"] .cell.lock.goal{background:#DFF5E7;border-color:#9CDCB4;color:#1F7040;box-shadow:0 3px 0 #C6E8D2}
+body[data-mode="kids"] .cell.hit{background:#2F6BFF;border-color:#2149C8;color:#fff;box-shadow:0 3px 0 #1C3FB0}
+body[data-mode="kids"] .cell.hit .ch{position:relative;z-index:3;color:#fff;text-shadow:0 1px 0 rgba(12,26,70,.35)}
+body[data-mode="kids"] .cell.amber{border-color:#F2B65C;background:#FFF6E8}
+body[data-mode="kids"] .cell.hint{border-style:dashed;border-color:#7FCB9C;background:#E9FBF0;color:#1F7040}
+body[data-mode="kids"] .cell.lock .mark,
+body[data-mode="kids"] .cell.lock.goal .mark{display:none}
+body[data-mode="kids"] .cell .mark{position:absolute;left:-3%;top:-2%;width:106%;height:104%;pointer-events:none;z-index:2}
+body[data-mode="kids"] .cell .mark path{fill:none;stroke:#FFFFFF;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:270;stroke-dashoffset:0;opacity:.5}
+body[data-mode="kids"] .cell .mark .m2{stroke-width:3.5;opacity:.26}
+body[data-mode="kids"] .cell.anim .mark path{animation:crayon .55s ease-out both}
+@keyframes crayon{from{stroke-dashoffset:270}to{stroke-dashoffset:0}}
+body[data-mode="kids"] .key{border-width:2.5px;border-color:#EBCFA6;border-radius:12px;font-family:var(--kid-display);font-weight:800;
+  box-shadow:0 3px 0 #F0DCBF;background:#FFFDF7}
+body[data-mode="kids"] .key:hover{background:#FFF3E0}
+body[data-mode="kids"] .btn{border-radius:14px;border-width:2.5px;font-family:var(--display);font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.16)}
+body[data-mode="kids"] .btn:active{transform:translateY(3px);box-shadow:none}
+body[data-mode="kids"] .btn:not(.ghost){background:var(--accent);border-color:var(--accent);color:#2B2117}
+body[data-mode="kids"] .btn.ghost{background:#FFFDF7;border-color:#EFD2AC;color:var(--ink);box-shadow:0 3px 0 #F3E2CA}
+body[data-mode="kids"] .stat{border-width:2.5px;border-color:#F7E1C0;border-radius:18px}
+body[data-mode="kids"] .stat.hot{background:var(--accent);border-color:var(--accent)}
+body[data-mode="kids"] .stat.hot .v{color:#2B2117}
+body[data-mode="kids"] .stat.hot .k{color:#6B4326}
+body[data-mode="kids"] .arch button{border-width:2px;border-color:#EFD6B2;border-radius:12px;font-family:var(--kid-display);font-size:13.5px}
+body[data-mode="kids"] .mile{border-width:2.5px;border-color:#F7E1C0;border-radius:18px}
+body[data-mode="kids"] .mile-ic{border-radius:14px}
+body[data-mode="kids"] .modal{border-radius:26px;border-width:3px;border-style:dashed;border-color:#FFD8A8}
+body[data-mode="kids"] .recap-row b{border-radius:10px;font-family:var(--kid-display);width:28px;height:28px;font-size:14px}
+body[data-mode="kids"] .tag{background:var(--accent);border-radius:14px;color:#2B2117}
+body[data-mode="kids"] .how dt{font-size:13.5px}
+body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001s !important;transition-duration:.001s !important}
+  .confetti{display:none}
+}
+
+</style>
+</head>
+<body data-mode="classic">
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3v18M18 3v18M6 7h12M6 12h12M6 17h12"/></svg>
+      </span>
+      <div class="brand-txt">
+        <span class="brand-name">Word Ladder</span>
+        <span class="brand-sub">one letter at a time</span>
+      </div>
+    </div>
+    <div class="modesw" role="group" aria-label="Game mode">
+      <button data-mode="classic" aria-pressed="true">Classic</button>
+      <button data-mode="kids" aria-pressed="false">Kids</button>
+    </div>
+    <div class="top-spacer"></div>
+    <span class="chip streak" title="Current streak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3s4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.6-2.8 1.4-3.8C10 5.6 12 3 12 3z"/></svg><b id="streak-n">0</b></span>
+    <span class="chip pts" title="Points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6L20.5 9l-4.3 4.2 1 6-5.2-2.8L6.8 19.2l1-6L3.5 9l5.9-.4z"/></svg><b id="pts-n">0</b></span>
+    <button class="icon-btn" id="btn-sound" aria-label="Toggle sound" title="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9.5c1.1.9 1.1 3.1 0 4"/><path d="M18.5 7c2 1.7 2 5.6 0 7.3"/></svg></button>
+    <button class="icon-btn" id="btn-help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1 1-1 1.7"/><path d="M12 17.2h.01"/></svg></button>
+    <button class="avatar" id="btn-avatar" aria-label="Switch player" title="Switch player">Y</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-daily" aria-selected="true" aria-controls="view-daily"><span>Daily</span></button>
+    <button class="tab" role="tab" id="tab-practice" aria-selected="false" aria-controls="view-practice"><span>Practice</span></button>
+    <button class="tab" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive"><span>Archive</span></button>
+    <button class="tab" role="tab" id="tab-stats" aria-selected="false" aria-controls="view-stats"><span>Stats</span></button>
+    <button class="tab" role="tab" id="tab-mile" aria-selected="false" aria-controls="view-mile"><span>Badges</span><b class="badge" id="mile-badge">0</b></button>
+  </nav>
+</header>
+
+<main>
+  <section class="view on" id="view-daily" role="tabpanel" aria-labelledby="tab-daily">
+    <div class="banner">
+      <div class="banner-l">
+        <span class="banner-k" id="d-kicker">Daily ladder</span>
+        <span class="banner-n" id="d-num">No. 1</span>
+        <div class="banner-meta">
+          <span class="pill" id="d-len">4 letters</span>
+          <span class="pill" id="d-theme">Theme</span>
+          <span class="pill par" id="d-par">Par 4</span>
+        </div>
+      </div>
+      <div class="countdown">
+        <div class="big" id="d-clock">--:--:--</div>
+        <div class="sm">next ladder</div>
+      </div>
+    </div>
+    <div id="daily-stage"></div>
+  </section>
+
+  <section class="view" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
+    <h1 class="h1">Free play</h1>
+    <p class="lede" id="practice-lede">Unlimited ladders. Practice counts toward badges and totals, but not toward the daily streak.</p>
+    <div class="opt">
+      <div class="opt-l"><span class="opt-t">Random ladder</span><span class="opt-s" id="pr-rand-sub">Draw from the bank</span></div>
+      <button class="btn" id="pr-rand">New ladder</button>
+    </div>
+    <div class="opt" id="opt-len">
+      <div class="opt-l"><span class="opt-t">Pick the size</span><span class="opt-s">Four-letter ladders are quicker; five-letter ladders run longer</span></div>
+      <div class="rowline">
+        <button class="btn ghost sm" id="pr-4">4 letters</button>
+        <button class="btn ghost sm" id="pr-5">5 letters</button>
+      </div>
+    </div>
+    <div class="opt">
+      <div class="opt-l"><span class="opt-t">By theme</span><span class="opt-s">Replay a themed ladder from the bank</span></div>
+      <button class="btn ghost sm" id="pr-theme">Pick theme</button>
+    </div>
+    <div id="practice-stage" class="stage"></div>
+  </section>
+
+  <section class="view" id="view-archive" role="tabpanel" aria-labelledby="tab-archive">
+    <h1 class="h1">Archive</h1>
+    <p class="lede" id="arch-sub">The last 60 daily ladders. Green means solved on the day, the amber ring is today.</p>
+    <div class="card">
+      <div class="card-h"><h3>Recent ladders</h3><span class="note">60 days back</span></div>
+      <div class="arch" id="arch-a"></div>
+      <div class="arch" id="arch-b" style="margin-top:10px"></div>
+      <div class="legend">
+        <span><i class="lg-solved"></i>solved</span>
+        <span><i class="lg-today"></i>today</span>
+        <span><i class="lg-open"></i>unplayed</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-stats" role="tabpanel" aria-labelledby="tab-stats">
+    <h1 class="h1">Your numbers</h1>
+    <p class="lede" id="stats-lede">Everything you have played, stored on this device under your player name.</p>
+    <div class="stat-grid" id="stat-grid"></div>
+    <div class="card" style="margin-top:14px">
+      <div class="card-h"><h3>How you finish</h3><span class="note">ladders by result</span></div>
+      <div class="bars" id="bar-move"></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card" style="margin-top:0">
+        <div class="card-h"><h3>Steps against par</h3><span class="note">all solves</span></div>
+        <div class="bars" id="bar-len"></div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-h"><h3>Daily streak</h3><span class="note">last 12 weeks</span></div>
+        <div class="heat" id="heat"></div>
+        <div class="legend">
+          <span><i class="lg-open"></i>missed</span>
+          <span><i class="lg-played"></i>played</span>
+          <span><i class="lg-solved"></i>under par</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-mile" role="tabpanel" aria-labelledby="tab-mile">
+    <h1 class="h1" id="mile-title">Badges</h1>
+    <p class="lede" id="mile-lede">Twelve badges for the habits that make a good ladder player. Each opens as you hit the number.</p>
+    <div class="mile-top">
+      <span class="pill par" id="mile-count">0 / 12</span>
+      <div class="prog wide"><i id="mile-bar" style="width:0%"></i></div>
+    </div>
+    <div id="mile-list"></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>window.WL_DATA={"c4":"0abba,2le,1ces,2id,2me,2ne,2re,2ta,3s,1dds,1ero,1ged,3s,1ide,3s,2ms,1kin,1las,2ba,2ec,2fa,2ly,2ma,2oe,2ps,2to,1men,2id,2mo,2ps,1nal,2na,2on,2te,3i,3s,1pex,1qua,1rch,2ea,3s,2ia,3d,2ms,3y,2ts,1sks,1tom,1unt,2ra,2to,1vid,1way,1xel,3s,2is,2le,0babe,3y,2ch,3k,2gs,2ht,2il,3t,2ke,2ld,3l,3m,2nd,3g,3k,3s,2rb,3d,3e,3k,3n,3s,2se,3h,3s,2th,3s,2ys,1ead,3m,3n,3r,3t,3u,2ck,2ds,2ef,3r,3s,2ll,3t,2nd,3t,2rg,2st,2ta,3h,3s,1ias,2ds,2ke,2ll,2nd,3s,2os,2rd,2te,3s,1lah,2ew,2oc,3w,2ue,3r,1oat,2dy,2il,2ld,3t,2mb,2nd,3e,2ok,3m,3t,2re,3n,2ss,2ts,2ut,2wl,3s,2ys,1rad,3s,2ed,3w,2it,2os,1uck,2ds,2ff,2gs,2lb,3k,3l,2mp,2nk,2rn,3r,3y,2sh,3t,3y,2ys,2zz,0cafe,2ge,2in,2ke,2lf,3l,3m,2me,3p,3s,2ne,3s,3t,2pe,3s,2rb,3d,3e,3l,3p,3r,3s,3t,2sa,3h,3t,2ts,2ve,1ell,2nt,1had,3p,3r,3t,2ef,3w,2ic,3n,3p,3t,2op,3w,1iao,2te,3y,1lad,3m,3n,3w,3y,2ip,2ub,3e,1oal,3t,2bb,2ca,3o,2ed,2il,3n,2ke,2la,3d,3e,3t,2ma,3b,3e,3p,2ne,3n,3s,2ok,3l,3p,2pe,3s,3y,2rd,3e,3k,3n,3y,2st,2te,2up,2ve,2ws,2zy,1rab,2ew,2ib,2op,3w,1ube,3s,2es,2ff,2lt,2ps,2rb,3e,3l,2te,3s,1yan,0dads,2le,2me,3p,3s,2re,3k,3n,3t,2sh,2te,2wn,2ys,1ead,3f,3l,3n,3r,2bt,2ck,3o,2ed,3p,3r,2li,2mo,2nt,3y,2sk,1ial,2ce,2ed,3s,3t,2me,2ne,3g,2re,3k,3t,2sc,3h,3k,2va,3e,1ock,3s,2gs,2ll,2me,2ng,2om,3r,2rm,2se,2ts,2ve,2wn,1rag,3m,3w,2ew,2ip,2op,2ug,3m,1ual,2ck,3t,2de,2el,3s,2ff,2ke,2ll,3y,2mb,3p,2ne,2sk,3t,2ty,1yer,3s,0earl,3n,3s,2se,3t,3y,2ts,1cho,1ddy,2ge,2it,1ggs,1nds,2vy,1pic,1uro,1ver,2il,1xam,2ec,2it,2po,1yed,3s,0face,3t,2de,2il,3r,2ke,2ll,2me,2ns,2re,3m,2st,2te,3s,2ux,2ve,1ear,3t,2ed,3l,3s,3t,2ll,3t,2rn,1iat,2fe,2gs,2ll,3m,2nd,3e,3s,2re,3m,2sh,3t,2ts,2ve,1lag,3p,3t,3w,2ea,3d,3e,3w,3x,2ip,2op,3w,2ux,1oam,2il,2ld,3k,2nd,3t,2od,3l,3t,2rd,3e,3k,3m,3t,2ul,3r,1ree,2og,1uel,2ji,2ll,2nd,3k,2ry,2se,0gage,2in,2la,3e,3s,2me,2ng,2ps,2te,2ve,2ys,2ze,1ear,2ek,2ms,2ne,2ts,1ift,2gs,2ll,2mp,2rl,2ve,1lad,2en,2ow,2ue,1oal,3t,2ds,2ld,3f,2ne,3g,2od,2re,2wn,1rab,3d,3m,3n,3y,2ew,3y,2id,3m,3n,3p,2ow,1ulf,3l,2ns,2ru,2ts,2ys,1yms,0hack,2ha,2il,3r,2le,3f,3l,3o,3t,2nd,3g,3k,2rd,3e,3m,3p,3t,2st,2te,3h,3s,2ul,2wk,2ys,2ze,1ead,3l,3p,3r,3t,2ck,2el,2ld,3m,3p,2mp,2rb,3d,3e,3o,3s,1ide,2gh,2ke,2ll,2nt,2ps,2re,2st,2ts,1old,3e,3t,3y,2me,3o,2ng,2od,3k,3p,2pe,2rn,2se,3t,2ur,2we,1ubs,2ge,3s,2lk,3l,2ng,3k,3s,3t,2rt,2sh,1ymn,2pe,0ibis,1con,1dea,2le,2ol,1nch,2fo,2ks,2ns,1ons,1ris,2on,1sle,0jack,2de,2il,2ke,2ms,2rs,2va,2ws,2ys,2zz,1ean,2ep,2ss,2ts,2ux,2ws,1ill,2ve,1obs,2ey,2hn,2in,2ke,2sh,1ump,2nk,2ry,0kane,2rt,1een,3p,2no,3t,2pt,2rn,2ys,1han,1ick,2ds,2ll,2nd,3g,2rk,2ss,2te,3s,2wi,1nee,3w,2it,2ob,3t,3w,1ris,0labs,2ce,3k,2dy,2id,2ke,2mb,3e,3p,2nd,3e,3g,2ps,2rs,2st,2te,2va,2wn,3s,2ys,2zy,1ead,3f,3k,3n,3p,2ft,2gs,2nd,3s,3t,2ss,3t,2ts,2vy,1iar,2bs,2ck,2ed,3n,3s,3u,2fe,3t,2ke,2ly,2ma,3b,3e,3o,3p,2ne,3g,3n,2on,2ps,2ra,2sp,3t,2te,2ve,1oad,3n,2ch,3k,2ft,2go,3s,2ne,3g,2ok,3p,2rd,3e,2se,3s,3t,2ts,2ud,2ve,2we,3s,1uck,2lu,2mp,2na,3g,2re,2sh,3t,1ynx,0mach,3s,2de,2ge,3s,2id,3l,3n,2ke,2le,3l,2ma,2na,3s,2ps,2rc,3e,3k,3s,3t,2sk,3s,3t,2te,3h,3s,3t,2xi,2ya,3o,2ze,1ead,3l,3n,3t,2et,2lt,2mo,2nu,2re,2sa,3h,3s,2ta,3h,1ice,2di,2ke,2ld,3e,3k,3l,2me,2nd,3e,3i,3t,2ss,3t,1ock,2ds,2jo,2ld,3e,2ms,2nk,3o,2od,3n,2ss,2ve,1ugs,2le,2se,2te,1yth,0nail,2vy,1ear,3t,2ck,2ed,2on,2rd,2ss,3t,2ts,2ws,2xt,1ice,3k,2ne,2te,1oel,2ir,2ne,2on,2pe,2rm,2se,2te,2un,3s,2va,1uke,2ts,0oaks,2th,1bey,1dds,2or,1ffs,1ils,1kay,1lds,1mit,1nce,2es,2to,2yx,1ops,1pal,2en,2us,1ral,2gy,1tto,1urs,2ts,1val,2en,3r,1wed,2ls,2ns,0pace,3k,3t,2ds,2ge,2id,3n,3r,2le,3m,3s,2ne,3s,3t,2pa,2ra,3k,3t,2ss,3t,2th,2ys,1eak,3r,3s,2ck,2ek,3l,3r,2ns,2so,3t,2ts,1hat,1ick,3s,2er,3s,2gs,2ke,2le,3l,2mp,2ne,3g,3s,3t,2pe,2ts,3y,1lan,3t,3y,2ea,2ot,2ug,3m,3s,1oem,3t,2le,3l,3o,3y,2nd,3g,3y,2oh,3l,3r,2pe,3s,2rk,3t,2se,3t,2ts,2ur,1ray,2ep,3y,2od,3f,3g,3m,3p,3s,1ubs,2ff,2ll,3p,2ma,2nk,3t,2re,2sh,2ts,0quad,3y,2it,3z,0race,3k,2ge,2id,3l,3n,2ke,2mp,3s,2nd,3g,3k,3t,2re,2sh,2ts,2ve,2ys,1ead,3l,3p,3r,2ds,2ed,3f,3l,2gs,2ly,2nt,2ps,2st,1ibs,2ce,3h,3k,2de,2ms,2ng,2ot,2pe,2se,3k,2te,3z,1oad,2be,2ck,2de,3s,2ll,2ms,2of,3m,3t,2pe,2se,2ve,2ws,1uby,2de,2gs,2in,2le,2ns,2sh,3t,2th,0sack,2fe,2ga,3e,2id,3l,2ke,2le,3t,2me,2nd,3e,3g,3s,2ul,2ve,2ws,2ys,1cam,3n,3r,3t,1eal,3m,3s,3t,2cs,3t,2ed,3k,3m,3n,3s,2lf,3l,2mi,2nd,3t,2pt,2ts,1hah,3w,2ea,3d,2in,3p,2oe,3p,3t,3w,2ut,1ick,2de,2gh,3n,2lk,2ms,2ng,3k,3s,2re,2te,3h,3s,2ze,1kin,3p,3s,1lab,3m,3p,2im,3p,2ot,3w,2ug,1nap,2ow,1oak,3p,3r,2ck,2da,2fa,3t,2il,2ld,3e,3o,2ma,2ng,3s,2on,2re,3t,2ul,3p,3r,1pan,3s,2ec,2in,3t,2ot,2un,3r,1tab,3g,3r,3y,2em,3p,3w,2ir,2op,2ub,3d,1ubs,2ed,2it,2ms,2ng,3s,2re,3f,1wan,3p,2im,1ync,0tabs,2ck,3o,2gs,2il,2ke,2le,3k,3l,2ng,3k,2pe,3s,2sk,2te,2xi,1eak,3l,3m,3r,3s,2en,3s,2le,3l,2mp,2nd,3s,3t,2rm,2xt,1hee,2in,2ou,2ru,2ug,3s,1ick,2de,3y,2ed,3r,3s,2ff,2ki,2le,3l,3t,2me,2ny,2ps,2re,2ts,1oby,2es,2ld,3l,2mb,3e,2ne,3s,3y,2ok,3l,3n,2ps,2ri,3n,3t,3y,2ss,2te,2ur,3t,2wn,2ys,1rap,3y,2ee,3k,2im,3o,3p,2oy,1ube,3s,2ck,2na,3e,2rf,3n,1win,1yne,2po,2re,0ugly,1ndo,2it,2to,1pon,1rge,0vail,3n,2le,2ns,2ry,2se,3t,1eil,3n,2nt,2ra,3b,2st,2to,3s,1ibe,2ce,2ew,2ne,2sa,2ta,2va,1olt,2te,2ws,0wade,2ge,2it,2ke,2lk,3l,2nd,3t,2rd,3e,3m,3n,3p,3s,2sh,2tt,2ve,2ys,1eak,3r,2bs,2ed,3k,2ir,2ld,3l,2nt,2st,1hip,2om,1ide,2fe,2gs,2ld,2nd,3e,3g,3k,3s,2pe,2re,2se,3h,1oes,2ke,2lf,2nt,2od,3l,2rd,3e,3k,3m,3n,1rap,2it,0yang,2rd,3n,1eah,3r,2ll,1oga,1uan,0zeta,1inc,1one,2om","v4Extra":"0aahs,2ls,1bas,2be,2ed,3t,2ly,2os,2ri,2ut,2ye,3s,1ced,2he,3y,2yl,1dit,2os,2ze,1eon,2ry,1far,1gar,3s,2ee,3r,2ha,2in,3o,2ly,2ma,2og,3n,2ue,1hem,2oy,1ils,2ns,2rn,3s,3t,3y,2ts,1jar,2ee,1kee,1lae,3r,2bs,2ee,3f,3s,2ga,2if,3t,2ky,2ls,2me,3s,2ow,2ts,2um,1mah,3s,2bo,2ia,3e,3n,3r,3s,2ok,2us,2yl,1nas,2ds,2es,3w,2ga,2il,3s,2kh,2oa,2sa,2ta,1ped,3r,3s,2od,2se,1rak,2bs,2co,3s,2fs,2il,2ks,2se,2ty,2um,2vo,2yl,1sci,2ea,2hy,2ps,1tap,2es,2ma,2op,1uks,2ld,1ver,3s,2os,3w,1wed,3e,3s,2ls,2ns,3y,2ol,2ry,1xal,2ed,2il,2on,1yah,2es,2in,1zan,2on,0baal,3s,2ba,3u,2de,3s,2ff,2le,3k,3s,2ms,2ne,3i,2ps,2rf,3m,2sk,3t,2te,3t,2ud,2wd,3l,1eak,2du,2ep,3t,2gs,2ls,2ma,2ne,3s,2rm,2vy,2ys,1hut,1ibb,3s,2ce,2de,2er,2ff,2gs,2le,3k,2ma,2ne,3t,2rk,3l,3r,2se,3k,2tt,2ze,1lab,3e,3m,3t,3w,2eb,3d,3t,2in,3p,2ob,3t,2ub,1oar,3s,2bs,2ck,2de,3s,2ff,2gs,3y,2la,3e,3l,3o,2ng,3k,3y,2on,3r,3s,2ps,2ra,3t,2sh,3k,2ta,3t,2xy,2yo,2zo,1rae,3g,3n,3t,3w,3y,2ee,3n,2ie,3g,3m,3n,3o,3s,2oo,3w,2rr,2ut,1ubo,3s,2hl,3r,2mf,3s,2nd,3g,3n,3s,3t,2oy,2ra,3d,3g,3l,3p,3s,2sk,3s,2te,3s,1yes,2re,3l,0cabs,2ca,2de,3i,3s,2ff,2gy,2id,2ky,2lk,3o,3x,2ph,3o,2rk,3n,2sk,2te,2ul,2vy,2ws,2ys,1eca,2de,3i,2es,2il,2ls,3t,2pe,3s,2re,3o,2ss,2te,1ham,3o,3w,3y,2ez,2ia,3d,3s,2on,2ub,3g,3m,1ine,2on,2re,2st,1lag,3p,2ef,3w,2od,3g,3n,3p,3t,3y,1oax,2bs,2da,3s,2ff,3t,2gs,2ho,2if,3r,2ls,3y,2ni,3k,3y,2of,3n,3s,3t,2rf,3m,2sh,3s,3y,2ts,2wl,3y,2xa,2ys,1rag,3m,3w,2is,2oc,2ud,3s,3x,1uds,2ed,2if,2ke,2ll,3m,2rd,3f,3n,3r,3s,3t,2sk,3p,3s,1wms,1yma,3e,2st,1zar,0dabs,2ce,2da,3o,2ff,3t,2go,3s,2hl,3s,2is,2ks,2ls,2ng,3k,2ps,2rb,2to,2ub,3t,2vy,2wk,3s,3t,2ze,1ebs,2em,3s,3t,2fi,3t,3y,2il,2ke,2le,3f,3s,2me,3y,2ne,3s,2re,3m,2va,3s,2ws,3y,2xy,2ys,1hak,3l,2ow,1ibs,2do,3y,2el,2gs,2ke,2ll,2ms,2nk,3s,3t,2ol,2ps,3t,2rl,2ss,2ta,3e,3s,3z,1jin,1oat,2by,2do,2er,2ff,2ge,3y,2it,2jo,2le,3s,3t,2ms,2na,3s,2pa,3e,3y,2re,3p,3r,3s,3y,2ss,3t,2te,3h,3y,2um,3r,3x,2ws,2xy,2ze,3y,1rab,3t,3y,2ee,3g,3k,2ib,2ub,2ys,1uad,2bs,2ce,3i,2ds,2et,2gs,2it,2ma,2ng,3k,3s,3t,2os,2pe,3s,2ra,3e,3n,3o,3r,1yad,2ed,2ne,0eath,2ux,2ve,1bbs,2on,1che,2ru,2us,1ddo,2gy,2hs,1els,3y,2ry,1ffs,2ts,1gad,3l,2er,2gy,2is,2os,1ide,1ked,3s,1lan,2ds,2hi,2ks,2ls,2ms,3y,1mes,3u,2fs,2ic,3r,3t,2us,2yd,1ngs,2ol,3w,1ons,1pee,2ha,2os,1ras,2go,3s,2ne,3s,2os,2rs,2st,1ses,2py,1tas,2ch,2hs,2ic,2na,2ui,1ves,1wer,3s,1xes,2on,1yas,2en,3r,2ne,2ra,3e,3y,0fado,3s,2gs,2in,2lx,2ne,3g,3o,2rd,3l,3o,2sh,2un,2va,2wn,2ys,2ze,1eal,2ck,2ds,2hs,2me,3s,2nd,3s,2od,2re,2ss,2ta,3e,3s,2ud,3s,1iar,2bs,2ce,3o,2do,3s,2ef,2la,3o,3s,2nk,3o,2rn,3s,2sc,2xt,2zz,1lab,3k,3m,3n,3x,3y,2ey,2ic,3t,2oc,3e,3g,2ub,3e,3s,1oal,2bs,2ci,2es,2gs,3y,2hn,2in,2ns,2ps,2ra,3b,2ss,2wl,2xy,2ys,2zy,1rae,3g,3p,3t,3y,2et,2ig,3t,3z,2oe,3w,2ug,1ubs,2ci,2ds,2gs,3u,2me,3y,2ns,2rl,3s,2ss,2tz,2ze,3z,1yce,2ke,0gabs,3y,2di,3s,2ed,3n,3s,2ff,2ga,3s,2it,2ll,2ma,3b,3p,3s,3y,2ne,2ol,2pe,3y,2rb,3s,2sh,3p,3t,2ts,2ud,3m,3n,3r,2wk,3p,1eck,2ds,2ed,3s,3z,2ld,3s,3t,2ns,3t,3u,2rm,2st,2ta,2um,1hat,2ee,2is,1ibe,3s,2ds,2ed,3n,3s,2ga,2ld,3t,2nk,3s,2ps,2rd,3n,3o,3t,2st,2ts,1led,3e,3g,3y,2ia,3b,3m,2ob,3m,3p,2ug,3m,3t,1nar,3t,3w,2us,1oad,3s,2bo,3s,3y,2er,2go,2of,3k,3n,3p,3s,2rp,3y,2sh,2ut,2wd,3k,2ys,1rat,2ee,2ig,3t,2og,3t,2ub,3e,3m,1uan,3r,2ck,2de,2ff,2id,2lp,3s,2ms,2nk,2sh,3t,2vs,1ybe,2ps,2re,3i,3o,2ve,0haaf,3r,2bu,2de,3j,2ed,3m,3n,3s,3t,2ft,2gs,2hs,2ik,2ji,3j,2ke,2lm,2me,3s,2nt,2ps,2rk,3l,2sp,2ut,2ws,2zy,1ebe,2ed,2ft,2hs,2il,3r,2lo,2me,3s,2ns,3t,2rl,3m,3n,2st,2th,3s,2wn,3s,1ick,2ed,3s,2la,3i,3t,2nd,3s,2sn,3s,2ve,1oar,3x,2bo,3s,2ck,2ds,2ed,3r,3s,2gg,3s,2ke,2lk,3m,3p,3s,2my,2ne,3k,3s,2of,3t,2ps,2ra,2ts,2ve,2wf,3k,3l,3s,2ya,3s,1uck,2ed,3s,2ff,2ic,2la,2mp,3s,2nh,2rl,2sk,2ts,1wan,1yla,2po,3s,2te,0iamb,1bex,1ced,3s,2hs,2ky,1dem,3s,2ly,2yl,1ffy,1glu,1kat,2on,1lea,3x,2ia,2ka,3s,2ls,3y,1mam,2id,2my,2pi,3s,1nby,2ia,2ky,2ly,2ro,2ti,1ota,1red,3s,2id,2ks,1sba,2ms,1tch,1wis,1xia,1zar,0jabs,2gg,3s,2mb,2pe,2rl,2to,2uk,3p,1eed,3r,3s,3z,2fe,2hu,2ll,2on,2st,2te,1iao,2bb,3e,3s,2ff,2gs,2lt,2mp,2nk,3n,3s,3x,2sm,1ock,2es,2gs,2ky,2le,3t,2ss,2ta,3s,2uk,2wl,3s,2ys,1uba,3e,2do,2ga,3s,2ju,2ke,2pe,2ra,2te,3s,0kaas,2bs,2di,2es,2fs,2gu,2if,3l,3n,2ka,3i,2le,2me,3i,2na,2on,2pa,3h,2rn,2ta,3s,2va,2yo,3s,1bar,1eas,2ck,2ef,3k,3l,3t,2fs,2gs,2ir,2lp,2mp,2ns,2pi,3s,2rb,3f,2to,1haf,3t,2et,2is,1ibe,2ef,3r,2fs,2ln,3o,3t,2na,3e,3k,3o,3s,2ps,2rn,3s,2st,2th,2va,1nap,3r,2op,2ur,1oan,3s,2bo,3s,2el,2hl,2la,3o,2nk,2ok,2ph,3s,2re,3s,2ss,2to,1udo,3u,2es,2ru,1vas,1yak,3r,3t,2te,0lacs,3y,2de,3s,2gs,2ic,3n,3r,2kh,3y,2ll,2ms,2nk,2rd,3i,3k,2se,3h,3s,2th,3i,3s,2ud,2ve,3s,2ze,1eal,3r,3s,2ch,2ek,3r,3s,3t,2hr,2is,2ke,3s,3u,2no,2pt,2ud,2va,3o,2wd,2ys,1ice,3h,2do,3s,2ef,3r,2lt,2mn,3y,2no,3s,3t,3y,2re,3i,2ts,3u,1oaf,3m,2be,3o,3s,2ca,3i,3o,2de,2ge,3y,2in,2ll,2of,3m,3n,3s,3t,2pe,3s,2rn,3y,2ta,3h,3i,2up,3r,3t,2wn,1uau,2be,2ce,2de,2es,2ff,2ge,3s,2ll,2ms,2ne,3k,3t,3y,2rk,2te,3z,2vs,2xe,1wei,1yes,2re,2se,0maar,2be,2ce,2ds,2es,2gi,2im,3r,2ko,2lm,3t,2ne,3o,2rl,2sh,2ud,3l,3n,3t,2wn,3s,2ys,2zy,1eed,3k,2ld,3l,3s,2ms,2nd,3o,2ou,3w,2rk,3l,2te,2wl,3s,2ze,1hos,1ibs,2ca,2ds,2en,2ff,2gg,3s,2lo,3s,3t,2na,3k,3x,2re,3i,3k,3s,3y,2se,3o,2te,3t,3y,2xt,1oan,3s,3t,2bs,2cs,2di,2gs,2il,2ke,2la,3l,3s,3t,3y,2me,3i,2ns,3y,2ol,3r,3s,3t,2pe,3s,3y,2ra,3n,3s,3t,2sk,2te,3h,3s,3t,2ue,2wn,3s,2xa,2zo,1uck,2ds,2ff,2gg,2ll,2mm,3p,3s,3u,2ni,3s,2on,2ra,3e,3k,3r,2sh,3k,3s,2ts,3t,1yna,0naan,2be,3s,2da,2gs,2if,2na,3s,2oi,3s,2pe,3s,2rc,3d,3k,3y,2ve,2ys,1eap,2bs,2em,3p,2if,2ma,2ne,2tt,2uk,3m,2ve,3i,2wt,1ibs,2de,3i,2gh,2ll,3s,2ms,2pa,3s,2si,2ts,2xe,3y,1obs,2ck,2di,3s,2es,2gg,3s,2il,2lo,2ma,3e,3s,2na,2ok,2ri,2sh,3y,2ta,2ws,3t,1ubs,2mb,2ns,2rd,3l,0oafs,2rs,2st,2ts,1bes,2ia,3s,3t,2oe,3l,1cas,1dea,3s,2ic,2yl,1fay,1gam,2ee,2le,2re,1hed,2ia,2ms,1ily,2nk,1kas,2eh,3s,2ra,1ldy,2ea,3o,3s,2io,2la,1men,3r,1nus,1ohs,2ts,2ze,3y,1pah,2ed,3s,2ts,1rad,2bs,3y,2ca,3s,2do,2es,2le,2ra,2ts,2yx,2zo,1sar,2es,2sa,1tic,1uch,2ds,2ph,2st,2zo,1vum,1wes,2se,1xen,3s,2id,3m,1yer,3s,3z,0paca,3s,2di,2ik,3l,2ll,3p,3y,2ms,2ng,2ps,2rd,3e,3r,3s,2se,3h,2te,3s,3y,2ve,2wl,3n,3s,1eag,3l,3n,3t,2ch,3s,2ds,2ed,3n,3p,3s,2gs,2hs,2in,2ke,2le,3f,3t,2nd,3t,2on,2po,3s,2ri,3k,3m,3t,2ws,1fft,2ui,1hew,2is,3z,2on,3t,2ut,1ial,3n,3s,2ca,3e,2ed,2ka,3i,2li,3y,2ma,2na,3y,2on,2ps,3y,2rn,2sh,3o,2ta,3h,2xy,1leb,3d,3w,2ie,2od,3p,3w,3y,1ock,3o,2ds,2gy,2is,2ke,3y,2ls,2me,3p,3s,2ne,3s,2od,3f,3n,3p,2re,2sh,3y,2uf,3t,2ws,1ram,3o,3t,3u,2ee,3x,3z,2ig,3m,2oa,3w,1sis,2st,1uce,3k,2ds,2gh,3s,2ja,2ke,2la,3e,3i,3s,2na,3g,3s,3y,2pa,3s,2ri,3l,3r,3s,2tt,3z,1yas,2es,2ic,3n,2re,0qaid,2ts,1oph,1uag,3i,2ey,2id,3n,3p,2od,0racy,2ds,2ff,3t,2ga,3i,3s,2ia,2ja,2ki,2le,2mi,2ni,2ps,3t,2se,3p,2th,3o,2ws,2ya,2ze,3z,1eam,2bs,2ck,3s,2dd,3e,3o,2ek,3s,2fs,3t,2if,3n,3s,2ms,2nd,2po,3p,2sh,2te,3s,2vs,1hea,2os,2us,1ial,3s,2ds,2el,2fe,3f,3s,3t,2gs,2le,3l,2me,3y,2nd,3k,3s,2ps,2ve,1oam,3n,3r,2bs,2cs,2es,2il,2lf,2mp,2od,3k,2py,2sy,2ta,3e,3i,3l,3o,3s,2ue,3p,3t,3x,1ube,3s,2ck,2dd,2ed,3r,3s,2ff,2ga,2ly,2mp,3s,2ne,3g,3t,2se,3k,2ts,1yas,2es,2ke,2nd,2ot,0sabe,3s,2cs,2de,3i,2go,3s,3y,2in,2ki,2ll,3p,3s,2mp,2nk,2ps,2rd,3i,3k,2sh,3s,2te,3i,2wn,1cab,3d,3g,2op,3t,3w,2ry,2ud,3m,3p,3t,1ear,2el,3p,3r,2go,3s,2if,3s,2ls,2me,2ne,2ra,3e,3f,3s,2ta,3t,2wn,3s,2xt,1had,3g,3m,3t,3y,2es,3w,2im,3v,2mo,2od,3g,3o,2ri,2ul,3n,1ial,2bb,3s,2ce,3s,2ft,2ke,2ld,3l,3o,3t,2ma,3p,2ne,3h,2pe,3s,2rs,2zy,1kag,3s,3t,2ee,3g,3p,3w,2id,3m,3t,2ua,1lag,3t,3w,3y,2ed,3w,2id,3t,2ob,3e,3g,3p,2ub,3e,3m,3r,1mew,2it,2og,2ug,1nag,3w,2ed,2ib,3p,3t,2ob,3g,3t,2ub,3g,2ye,1obs,2ds,2ja,2ke,2la,3i,3s,2ne,2ok,3t,2ph,3s,2ra,3b,3d,3i,3n,2th,3s,2uk,3s,2wn,3s,2ya,3s,1pae,3r,3t,3y,3z,2ed,3w,2ik,3v,2ry,2ud,3e,1ris,1taw,2et,3y,2oa,3b,3w,2um,3n,2ye,1uba,2dd,3s,2er,3s,3t,2gh,2lk,3u,2mo,3p,2nk,3n,2pe,3s,2qs,2ra,3d,2ss,1wab,3g,3m,3t,3y,2ig,2ob,3p,3t,2um,1ybo,2ce,2ke,2li,2ne,2ph,0tabu,2ce,3h,3t,2ds,2el,2hr,2in,2ka,2la,3c,3i,2me,3p,3s,2ns,2os,2pa,2re,3n,3o,3p,3s,3t,2ss,2ts,2us,3t,2vs,2ws,2xa,1eat,2ds,2ed,3l,3m,2ff,2gs,2la,3s,2pa,2rn,2th,3s,2ws,1hae,3w,2ew,2io,3r,2ro,2ud,1ics,2ke,2ls,2ne,3g,3s,3t,2pi,2rl,3o,2ti,2vy,1oad,2ds,3y,2ea,3d,2ff,3t,3u,2ga,3s,2il,3t,2ke,2la,3e,3u,2ms,2ng,2om,3t,2pe,3h,3i,2ra,3c,3e,3o,3r,3s,2sh,3t,2ts,2ws,3y,2yo,1rad,3m,2ef,3t,3y,2ig,2od,3p,3t,3w,2ug,1sar,2ks,1uba,2fa,3f,3t,2gs,2is,2le,2mp,2ng,3s,2ps,2rk,2sh,3k,2ts,3u,1wae,3s,3t,2ee,2ig,3t,2os,1yee,3r,3s,2ke,2pp,3y,2ro,1zar,0udos,1ghs,1kes,1lan,2na,2us,2va,1mbo,2ps,1nai,3u,2be,2ci,3o,2de,3y,1pas,2by,2do,1rbs,2ds,2ea,2ic,2ns,2sa,2us,1tas,1vea,0vacs,2gi,2ir,2mp,2ne,3g,2ra,3s,2sa,2ts,3u,2us,2vs,2ws,1eal,2ep,3r,3s,2la,3d,2na,3d,2rt,2xt,1ial,2de,2ed,3r,3s,2ga,3s,2le,3l,2ms,2na,3o,3y,2ol,2rl,2se,2ve,1oes,2le,1row,1ugg,3h,3s,0wabs,2ck,2di,3s,3y,2es,2ff,3t,2gs,2if,3l,3n,3r,2le,3y,2me,2ne,3s,3y,2ps,2rk,3t,3y,2sp,3t,2ts,2uk,3l,3r,2vy,2wl,3s,2xy,1eal,3n,2ds,2el,3n,3p,3r,3s,3t,2ft,2ka,2lt,2nd,3s,2pt,2rt,2ts,1ham,3p,2ee,3t,3w,3y,2id,3g,3m,3n,3r,3t,3z,2oa,3p,2ys,1ich,3k,2le,3t,3y,2mp,2no,3y,2ry,2sp,3s,3t,2te,3s,2ve,1oad,2gs,2ks,2ld,2mb,2nk,3s,2of,3s,2ps,2rt,2st,2ts,2ve,2ws,1ren,1uss,1ych,2es,2le,2nd,3n,3s,2te,0xyst,0yack,2ff,2gi,2ks,2ld,2ms,2nk,2ps,2re,2ud,3p,2wl,3n,3p,3s,2ys,1ean,3s,2ch,2gg,2ld,3k,3p,2ns,2rk,2ti,3t,2uk,2ws,1ids,2ll,2ns,2pe,3s,2rd,3r,1lem,1obs,2ck,2dh,3s,2gh,3i,2ke,3s,2lk,2nd,3i,2re,2we,3l,3s,1uca,3h,3k,2ga,2ks,2le,2ps,2rt,1wis,0zags,2ny,2ps,2rf,1eal,2bu,2ds,2es,2in,2ks,2rk,2st,1igs,2ll,2ng,3s,2ps,2ti,3s,1oea,2ic,2nk,2on,3s,2ri,1yme","c5":"0aback,3se,3te,2bey,3ot,2hor,2ide,2led,2ode,3rt,2use,1cids,2orn,2res,3id,2ted,3or,2ute,1dage,3pt,2ded,2ept,2min,4t,2obe,3pt,3re,4n,2ult,1ffix,2ire,2oot,3ul,1gape,3te,2ent,2ile,3ng,2low,2ony,3ra,2ree,1head,1ided,4r,4s,2med,2red,2sle,1lamo,3rm,2bum,2ert,2gae,2ias,3bi,3en,3gn,3ke,3ve,2lay,3ey,3ot,4w,4y,2oft,3ha,3ne,4g,3of,3ud,2pha,2tar,3er,1maze,2ber,3le,2end,2iga,3no,3ty,2ong,2ple,4y,2use,1ngel,4r,3le,3ry,3st,2ime,2kle,2nex,3oy,3ul,2ode,2tic,2vil,1orta,1part,2hid,2ing,2nea,2ple,4y,2ron,2tly,1rbor,2dor,2eas,3na,2gue,4s,2iel,3se,2med,3or,2oma,3se,2ray,3ow,2son,2tsy,1scot,2hen,4s,2ide,2ked,4w,2pen,2say,3es,4t,1tlas,2oll,3ms,3ne,2tic,1udio,4t,2gur,2nty,2tos,1vail,3nt,2ert,2ian,2oid,1wait,3ke,3rd,4e,3sh,2ful,2oke,1xial,3om,4n,1zure,0babes,2cks,3on,2dge,3ly,2gel,3gy,2ked,4r,2ler,3ls,3my,2nal,3ds,3jo,3ks,2rge,3on,3re,2sal,3ed,4s,3ic,4l,4n,4s,3te,2tch,3es,3he,4s,3on,2wdy,2you,1each,3ds,4y,3ms,3ns,3rd,4s,3st,3ts,2ech,3fy,3rs,2fit,2gan,4t,3et,3in,3un,2ige,2lch,3ie,3le,4s,4y,3ow,3ts,2nch,3ny,2ret,3ry,3th,2set,2tel,2vel,2zel,1ible,2cep,2ddy,2got,2ker,4s,2lge,3ls,2nds,3ge,4o,2ome,2rch,3ds,3th,2son,2tes,3ty,1lack,3de,3me,3nd,4k,3re,3st,3ze,2eak,4t,3ed,4p,3nd,3ss,2imp,3nd,4k,3ss,3tz,2oat,3ck,3ke,3nd,3od,4m,3wn,4s,2uer,4s,3ff,3nt,3rb,4t,3sh,1oard,3st,3ts,2bby,2gus,2ing,2lts,2mbs,2nds,3es,4y,3go,3us,2obs,4y,3ks,3st,3th,4s,4y,3ze,4y,2rax,3ed,3ne,2som,3sy,2tch,2ugh,3le,3nd,2wel,3ls,2xed,4r,4s,1race,3id,4n,3ke,3nd,3sh,4s,3ve,4o,3wl,4n,2ead,4k,3ed,3nt,2iar,3be,3ck,3de,3ef,3ne,4g,4k,4y,3sk,2oad,3ck,3il,3ke,3od,4k,4m,3th,3wn,2unt,3sh,3te,1ucks,2ddy,3ge,2ffy,2ggy,3le,2ild,4t,2lbs,3ge,3ky,3ls,4y,2nch,3ny,2rke,3ly,3ns,4t,3st,2sed,4s,3hy,3ty,2tch,3te,4s,2xom,2yer,1ylaw,2tes,0cabal,3by,3in,3le,2cao,3he,3ti,2ddy,3et,2fes,2ges,4y,2irn,2kes,2lls,2mel,4o,3ps,2nal,3dy,3ny,3oe,4n,2per,3ut,2rat,3bs,3ds,3ed,4s,3go,3ol,3ry,3te,4s,3ve,2ses,3te,4s,2tch,3er,3ty,2ulk,3se,2ves,3il,1ease,2dar,2leb,3lo,4s,2nts,1hafe,4f,3in,4r,3lk,3mp,3ng,4t,3os,3rd,4m,4s,4t,3se,4m,3ts,2eap,4t,3ck,3ek,4r,3fs,3ss,4t,3vy,2ick,4o,3de,3ef,3ld,4e,4i,4l,3me,3na,3ps,3rp,2ock,3ir,3ke,3rd,4e,3se,2uck,3mp,3nk,3rn,3te,1ider,2gar,2nch,2rca,2sco,2ted,4s,2vic,4l,1lack,3im,3mp,3ng,4k,3sh,4p,4s,2ean,4r,4t,3ft,3rk,2ick,3ff,3mb,3ng,4k,3ps,2oak,3ck,3ne,3se,3th,3ud,4t,3ve,3wn,2ubs,3ck,3ed,4s,3mp,3ng,1oach,3st,3ts,2bra,2cks,3oa,4s,2dec,4d,4s,2ins,2lin,3on,4r,3ts,2mbo,3et,3fy,3ic,3ma,2nch,3do,3go,3ic,2oks,2pse,2ral,3ds,3er,4s,3ny,3ps,2sta,4s,2uch,3gh,3nt,3pe,3rt,2ven,4r,4t,4y,2wer,2yly,1rack,3ft,3mp,3ne,4k,3ps,3sh,3te,3ve,3wl,3ze,4y,2eak,4m,3do,3ed,4k,4p,3me,3pe,4t,3st,3ws,2ick,3ed,4r,4s,3me,4p,3sp,2oak,3ck,3ne,4y,3ok,3ps,3ss,3up,3wd,4n,2ude,3el,3mb,4p,3sh,4t,2ypt,1ubes,3ic,2min,2red,3io,3ly,3ry,3se,3ve,4y,2tie,1yber,2cle,2nic,0daddy,2ily,3ry,3sy,2nce,2rts,2ted,4s,3um,2unt,1eals,4t,3th,2bar,3it,3ts,3ug,4t,2cal,4y,3ks,3or,4y,3ry,2eds,2fer,2ign,3ty,2lay,3ta,3ve,2mon,4s,3ur,2nim,3se,2pot,3th,2rby,2sks,2ter,3ox,2uce,2vel,3il,3on,1iary,2cey,3ks,2ets,2git,2ldo,2mly,2nar,3er,3go,4y,2ode,2rge,3ty,2sco,4s,3ks,2tch,3to,2ver,2zzy,1odge,4y,2gma,2ing,2lce,3ls,4y,2nna,3or,3ut,2ors,2pey,2ses,2ubt,3gh,2wdy,3el,3ns,4y,3ry,2zen,1raft,3in,3ke,3ma,3nk,3wl,4n,4s,2ead,4m,3ss,2ied,4r,3ft,3ll,3nk,3ve,2oit,3ll,3ne,3ol,4p,3ps,3ve,3wn,2ugs,3id,3ms,3nk,2yer,3ly,1uchy,3ks,2kes,2mmy,3py,2nce,3es,2sky,3ty,2tch,2vet,1warf,2ell,4t,1ying,0eager,3le,2rly,3ns,3th,2sel,2ten,1bony,1clat,1dges,2ict,3fy,3ts,1erie,1gret,1ight,1ject,1king,1late,2bow,2der,2ect,3gy,2fin,2ide,3te,2ope,2ude,1mail,2bed,4r,2cee,2pty,1nact,2ded,3ow,2ema,4y,2joy,2nui,2sue,2ter,3ry,2voy,1poch,3xy,1qual,3ip,1rase,2ect,2ica,2ode,2ror,2upt,1ssay,2ter,1ther,3ic,2ude,1uros,1vade,2ent,3ry,2ict,3te,2oke,1xact,3lt,3ms,2cel,2ert,2ile,3st,3ts,2pat,3el,2tol,3ra,2ult,0fable,2ced,4s,4t,3ts,2ded,2ils,3nt,3rs,4y,3th,2kes,2lls,2ncy,3ny,2rce,3es,3ms,2tal,3ty,2ult,3na,2vor,2xes,1ears,3st,2cal,2eds,2ign,2lla,3on,2mme,3ur,2nce,2ral,2tch,3id,3us,2ver,2wer,1iber,3re,2eld,3nd,3ry,2fth,4y,2ght,2led,4r,4s,4t,3ls,3ms,4y,3th,2nal,3ch,3ds,3ed,4r,4s,2red,4s,3ms,3st,2shy,2xed,4s,2zzy,1jord,1lack,3gs,3il,4r,3ke,4y,3me,3nk,3re,3sh,4k,3ts,3ws,2eck,3et,3sh,2ick,3er,4s,3ng,4t,3rt,2oat,3ck,3od,4r,3ra,3ur,4t,3wn,4s,2uff,3id,3ke,3me,3ng,4k,3sh,3te,2yer,1oamy,2cal,3us,2ggy,2ist,2lds,3io,3ks,3ly,2nts,2ods,3ls,2ray,3ce,3ge,4o,3ks,3ms,3te,4h,4y,3um,2und,2yer,1rail,3me,3nc,4k,3ud,2eak,3ed,4r,3sh,2iar,3ed,4s,3ll,3sk,3tz,2ock,3gs,3nd,4t,3st,3th,3wn,3ze,2uit,1udge,2els,2gue,2lly,2nds,3gi,3ky,3ny,2ror,3ry,2ssy,2zzy,0gaffe,2ily,3ns,2mer,4s,3ma,3ut,2ngs,2rth,2ses,3sy,2tes,2udy,3ge,3nt,3ze,2vel,2wky,2yer,3ly,2zer,1ears,2cko,2eks,4y,3se,2nes,3ie,3re,3us,1host,3ul,1iant,2ddy,2fts,2psy,2rls,4y,3th,2ven,4r,1lade,3nd,3re,3ss,3ze,2eam,4n,2ide,3nt,2oat,3be,3om,3ry,3ss,3ve,2yph,1nash,2ome,1oals,3ts,2dly,2ing,2lem,2nad,3er,2ods,3ey,3fy,3se,2rge,2uge,3rd,2wns,1rabs,3ce,3de,3ft,3il,4n,3ms,3nd,4t,3ph,3sp,4s,3te,3ve,4y,3ze,2eat,3ed,4k,4n,4t,2ief,3ll,3me,4y,3nd,3pe,4s,2oan,3in,3om,3pe,3ss,3up,4t,3ve,3wl,4n,4s,2uel,3ff,3nt,1uard,3va,2ess,4t,2ide,3ld,4e,4t,3se,2lch,3ly,2mbo,3my,2ppy,2sto,4y,1ypsy,0habit,2cks,2iry,2lls,3ve,2nds,3gs,2ppy,2rdy,3em,3py,3sh,2ste,4y,2tch,3ed,4r,4s,2unt,3te,2ven,3oc,2wks,2zel,1eads,4y,3rd,4s,4t,3th,3ve,4y,2dge,2els,2fty,2ist,2lix,3lo,3ps,2nce,3ry,2rbs,3on,3tz,1icks,2des,2ghs,2lls,2nge,3ts,2ppo,4y,2red,4s,2tch,1oard,2bby,2gan,2ist,2lds,3es,3ly,2mer,4s,2nda,3ey,3or,2ods,3ks,3ps,2ped,4s,2rde,3ns,4y,3se,2sts,2tel,3ly,2und,3rs,3se,2vel,4r,2wdy,1uman,3id,3or,3ph,2nch,3ks,4y,2rry,3ts,2sky,3sy,2tch,1ydro,2ena,2men,2per,0icily,3ng,2ons,1deal,4s,2iom,4t,2ler,2yll,1gloo,1liac,1mage,2bue,2pel,3ly,1nane,2box,2cur,2dex,3ie,2ept,3rt,2fer,3os,2got,2lay,3et,2ner,2put,2ter,3ro,1onic,1rate,2ons,4y,1sles,4t,2sue,1tchy,2ems,1vory,0jacks,2pan,2unt,2zzy,1eans,2lly,2nny,2rky,3ry,2sse,2tty,2wel,1iffy,2had,2mmy,1ohns,2ins,4t,3st,2ker,4s,2lly,2nes,2ust,1udge,2ice,4y,2mbo,3ps,4y,2nta,4o,2ror,0kappa,2rma,2yak,1ebab,2lly,2rry,1haki,1icks,2lls,2nds,3gs,3ky,2osk,2tty,1nack,3ve,2ead,3ed,4l,4s,3lt,2ife,2obs,3ck,3ll,3ts,3wn,4s,1oala,1raft,2ill,0label,3or,2cks,2den,3le,2ger,2kes,2mps,2nce,3ds,3es,3ky,2pel,3se,2rge,4o,3va,2ser,3so,3ts,2tch,3er,4x,3he,3te,2ugh,3ra,2yer,3up,1each,3ds,3fy,3ks,4y,3nt,3pt,3rn,3se,4h,4t,3ve,2dge,2ech,3ry,2fty,2gal,3gy,2mma,3on,3ur,2one,2per,2vel,4r,3in,2wis,1ibel,2ege,3ns,2fts,2ght,2ked,4n,2lac,2mbo,4s,3it,2ned,4n,4r,4s,3go,3ks,2ons,2pid,2sts,2ter,3he,3re,2ved,4s,3id,1lama,1oads,3my,3ns,3th,2bby,2cal,3ks,3us,2dge,2fty,2gan,3ic,4n,3os,2ops,4y,3se,2rds,3ry,2ser,4s,2tto,3us,2uis,3se,4y,2ved,4r,4s,2wer,3ly,2yal,1ucid,3ky,2men,3py,2nar,3ch,3ge,4s,2rch,3id,2sty,1ying,2mph,2nch,2ric,0macaw,3ho,3on,3ro,2dam,3ly,2fia,2gic,3ma,2ils,3ns,3ze,2jor,2ker,2les,3ls,2mbo,3ma,4y,2nga,4e,4o,4y,3ia,4c,3ly,3or,2ple,2rch,3ia,3ks,3ry,3sh,2sks,3on,3se,2tch,3es,4y,3hs,3te,2uve,2ven,2xim,2ybe,3or,1eals,4y,3nt,3ts,4y,2cca,2dal,3ia,4c,2ets,2lee,3on,2nus,2rcy,3ge,3it,2ssy,2tal,3er,3re,4o,1icro,2dge,3st,2ght,2kes,2les,3ky,3ls,2mic,2nce,3ds,3er,4s,3im,3or,3ty,3us,2rth,2ser,3sy,3ty,2xed,4r,4s,1ocha,2dal,3el,4m,4s,2gul,2ist,2lar,3dy,3ly,2mma,4y,2nde,4o,3ey,3ks,3te,4h,2ody,3se,2ral,3on,3ph,3se,2ssy,2tel,3if,3or,3to,2ult,3nd,4t,3rn,3se,3th,2ved,4s,3ie,2wer,1ucky,2ddy,2lch,2mmy,2nch,2ral,3ky,2shy,3ic,3ky,3ty,1yrrh,2ths,0nadir,2ils,3ve,2ked,2med,2ncy,3ny,2sal,3ty,2tal,2val,3el,1eeds,4y,2igh,2lly,2rdy,3ve,2ver,2wer,3ly,2xus,1icer,3he,2ece,2fty,2ght,2nja,3ny,3th,2tro,1oble,4y,2des,2ise,4y,2mad,2ose,2rms,3th,2sey,2tch,3ed,4s,2vel,1udes,3ge,2rse,2tty,1ylon,2mph,0oaken,2sis,1bese,1ccur,2ean,2tal,3et,1dder,3ly,1ffal,3er,2ten,1lden,4r,2ive,1mbre,2ega,1nion,2set,1pens,3ra,2ine,3um,2ted,3ic,1rbit,2der,2gan,2tho,1tter,1ught,2nce,2tdo,3er,3go,1vary,3te,2ens,3rt,2ine,2oid,1wing,2ned,4r,1xide,1zone,0paced,3ks,2ddy,2gan,3er,4s,2ins,4t,3rs,2ler,3ms,3sy,2nda,3el,3ic,3sy,3ts,4y,2pal,3er,2rer,3is,3ka,4s,3ry,3se,3ts,4y,2sta,4e,4y,2tch,3hs,3io,3sy,3ty,2use,2ved,2yee,4r,1eace,4h,3ks,3rl,2can,2dal,3ro,2ers,2nal,3ce,3is,3ne,4y,2rch,3il,3ky,3ry,2sky,3os,3to,4s,2tal,3er,3it,3ty,1hase,2one,4y,3to,1iano,2cks,4y,2ece,3ty,2ggy,2les,3ls,3ot,2nch,3es,4y,3ky,3to,2per,4s,2que,2tch,3hy,2vot,2xel,3ie,2zza,1lace,3id,4n,4t,3ne,4k,4s,4t,3te,3ya,4s,3za,2ead,4t,2ied,4r,2ots,2uck,3gs,3mb,4e,4p,3nk,3sh,1oems,3sy,3ts,2int,3se,2ker,2lar,3es,3ka,3ls,3yp,2nds,2och,3ls,2ppy,2rch,3ts,2sed,4s,3it,3se,3ts,2uch,3nd,3ty,2wer,1rank,3wn,2een,3ss,2ice,4k,3de,3ed,3ma,4e,4o,3nt,3or,3sm,3vy,3ze,2obe,3mo,3ne,4g,3of,3ps,3se,3ud,3ve,3wl,3xy,2ude,3ne,1salm,1ubic,2dgy,2ffy,2lls,3py,3se,2mps,2nch,2pal,3il,3py,2ree,4r,3ge,3se,2shy,2tty,1ygmy,0quack,3il,3ke,3lm,3rk,4t,3sh,4i,2een,4r,3ll,3ry,3st,3ue,2ick,3et,3ll,4t,3rk,3te,2ota,4e,4h,0rabbi,3id,2cer,4s,3ks,2dar,3ii,4o,2ils,3ns,4y,3se,2jah,2lly,3ph,2men,3ps,2nch,3dy,3ge,3ks,3ts,2pid,2rer,2spy,2ted,4s,3io,3ty,2ven,2yon,2zor,1each,4t,3ds,4y,3lm,3rm,2bar,3el,3ut,2cap,3on,3ur,4t,2edy,3ls,2fer,3it,2gal,2hab,2ign,2lax,4y,3ic,2mit,4x,2nal,3ew,3ts,2pay,3el,3ly,2run,2set,3in,3ts,2tch,3ro,4y,2use,2vel,3ue,1hino,2yme,1ider,4s,3ge,2fle,2ght,3id,3or,2ley,2ngs,3se,2pen,4r,2sen,4r,4s,3ks,4y,2val,3er,4t,1oach,3ds,3st,2bin,3ot,2cks,4y,2deo,2ger,3ue,2les,3ls,2man,3eo,2oms,4y,3st,3ts,2pes,2ses,2tor,2uge,4h,3nd,3se,3te,2ver,2wan,3dy,3er,2yal,1uddy,3er,2gby,2ins,2led,4r,4s,2mba,3or,2pee,2ral,2sty,0sacks,2dly,2fer,2int,2lad,3es,3ly,3on,3sa,3ts,4y,3ve,4o,2mba,2nds,3er,3to,2ppy,2ssy,2tin,3yr,2uce,4y,3na,3te,2ved,4r,4s,3or,4y,3vy,1cald,4e,4p,4y,3mp,4s,3ns,4t,3re,4f,4s,4y,2ene,4t,2ion,2off,3ld,3ne,3op,3pe,3re,4n,3ts,3ur,4t,3wl,2ram,4p,3ee,4w,3ub,4m,2uba,1eals,3rs,3ts,2dan,2eds,4y,3ks,2gue,2ize,2lls,2men,2nds,3se,2pia,2rif,3um,3ve,2tup,2ven,4r,2wer,2xes,1hack,3de,4y,3ft,3ke,4y,3le,4l,4t,3me,3nk,3pe,3rd,4e,4k,4p,3ve,3wl,4n,2ear,3ds,3en,4p,4r,4t,3ik,3lf,4l,2ied,3ft,3ne,4y,3ps,3re,4k,4t,2oal,3ck,3es,3ok,4t,3ps,3re,4n,4t,3ts,3ut,3ve,3wn,4s,4y,2rew,3ub,4g,2uck,3nt,3sh,2yly,1ided,4s,2ege,3ve,2ght,3ma,3ns,2lky,3va,2nce,3ew,3ge,4s,3ks,3us,2ren,2ssy,2tes,2xth,4y,2zed,4s,1kate,2ier,4s,3ff,3ll,3mp,3ns,3rt,2ulk,4l,3nk,1lack,3in,3ng,4t,3sh,3te,3ve,2eek,4p,4t,3pt,2ice,4k,3de,3me,4y,3ng,4k,3ps,2oop,3pe,3sh,3th,4s,2ump,3ng,4k,3rp,3sh,2yly,1mack,3ll,3rt,3sh,2ear,3ll,4t,2ile,3rk,3te,4h,2ock,3ke,4y,3te,1nack,3il,3ke,4y,3re,4l,2eak,3er,2ide,3ff,3pe,2oop,3re,4t,3ut,3wy,2uck,3ff,1oaps,4y,2ber,2cks,2fas,2ggy,2ils,2lar,3id,3ve,2nar,3gs,3ic,3ny,2oth,4y,2rry,3ts,2uls,3nd,3ps,3th,2wer,1pace,3de,3nk,4s,3re,4k,3sm,3wn,2eak,4r,3ck,4s,3ed,3ll,4t,3nd,4t,3rm,2ice,4y,3ed,4l,4s,3ke,4y,3ll,4t,3ne,4y,3re,3te,2lat,3it,2oil,3ke,3of,4k,4l,4n,3re,4t,3ts,3ut,2ray,3ee,3ig,2unk,3rn,4s,4t,1quad,4t,3ib,4d,1tack,3ff,3ge,3id,4n,4r,3ke,3le,4k,4l,3mp,3nd,4k,3re,4k,4s,4t,3sh,3te,4s,3ve,3ys,2ead,4k,4l,4m,3ed,4l,4p,4r,3in,3ms,3ps,3rn,2ick,3ff,3ll,4t,3ng,4k,4t,2ock,3ic,3ke,3le,3mp,3ne,4y,3od,4l,4p,3ps,3re,4k,4m,4y,3ut,3ve,2rap,4w,4y,3ip,3ut,2uck,3ds,4y,3ff,3mp,3ng,4k,4t,2yle,1uave,2cks,2ede,2gar,2ing,3te,4s,2lky,3ly,2mac,2nny,2per,3ra,2rer,3ge,3ly,2shi,1wami,4p,3rm,3sh,3th,2ear,4t,3ep,4t,3ll,3pt,2ift,3ll,3ne,4g,3rl,3sh,4s,2oon,4p,3rd,4e,4n,2ung,1ynod,3th,2rup,0tabby,3le,3oo,2cit,3ky,2ffy,2ils,3nt,2ken,2les,3ks,3ly,3on,2mer,3my,2ngo,4y,3ks,2per,4s,3ir,2rdy,3ot,2sks,3te,4y,2tty,2unt,2wny,2xes,3is,1each,3ms,3rs,4y,3se,2ddy,2ens,3th,2lls,2mpo,4s,2nds,3et,3or,3se,3th,4s,2pee,3id,2rms,3ra,4y,3se,2sts,4y,2xas,3ts,1hank,2eft,3me,3ta,2ick,3ef,3gh,3ng,4k,3rd,2ong,3rn,2ree,4w,3ob,4w,3um,2umb,4p,2yme,1iara,2bia,2dal,3es,2ger,3ht,2lde,3es,2med,4r,4s,3id,2psy,2red,4s,2tan,3he,3le,1oast,2day,3dy,2ken,2mmy,2nal,3er,4s,3ga,3ic,2ols,3ns,3th,2paz,3ic,2rah,3ch,3so,2tal,3em,2uch,3gh,3rs,2wel,4r,3ns,2xic,4n,1race,4k,4t,3de,3il,4n,4t,3mp,3ns,3ps,3sh,3wl,3ys,2ead,4t,3es,3nd,2iad,4l,3be,3ce,4k,3ed,4s,3ps,2oll,3op,3pe,3ut,3ve,2uce,4k,3er,3ly,3mp,3nk,3st,3th,2yst,1ubal,3er,4s,2lip,3le,2mmy,3or,2ned,4r,4s,3ic,2rbo,3ks,3ns,2tor,1wain,3ng,2eak,3ed,4t,2ice,3ne,4s,3rl,3st,3xt,1ying,2ped,4s,2res,0udder,1lcer,2tra,1mbra,1ncle,3ut,2der,3id,3ue,2fed,3it,2ify,3on,3te,4s,4y,2lit,2met,2set,2tie,4l,2wed,2zip,1pper,2set,1rban,2ged,4s,2ine,1sage,2ers,2her,2ing,2ual,3rp,1tile,2ter,0vague,2let,3id,3or,3ue,3ve,2pid,3or,2ses,2ult,3nt,1egan,2ins,2nom,3ue,2rbs,3ge,3se,4o,3ve,2sts,1icar,2deo,2ews,2gil,3or,2lla,2nes,3yl,2ola,2per,2ral,3us,2sas,3it,3or,3ta,2tae,4l,2vid,2xen,1ocal,2dka,2gue,2ice,3la,2lts,2mit,2ted,4r,4s,2uch,2wel,1ying,0wacky,2fer,2ger,4s,3on,2ist,3ts,3ve,2les,3ks,3ls,3tz,2nts,2rds,3ns,3ty,2ste,2tch,3er,3ts,2ver,4s,2xen,1ears,4y,3ve,2ber,2dge,2eds,4y,3ks,2igh,3rd,2lch,3ls,3sh,2nch,1hack,3le,3rf,3ts,2eat,3el,3lp,3re,2iff,3ne,4y,3rl,3sk,3te,2ole,3op,3se,1iden,4r,3ow,3th,2eld,2gan,3ht,2lls,2mpy,2nce,4h,3ds,4y,3es,3gs,2red,4s,2ser,3py,2tch,3ty,2ves,1oken,2man,3en,2ods,3er,3ly,3zy,2rds,4y,3ks,3ld,3ms,3ry,3se,4t,3th,2und,2ven,1rack,3ps,3th,2eak,3ck,3st,2ing,3st,3te,2ong,3te,2ung,2yly,0xerox,0yacht,2hoo,2rds,1earn,4s,3st,1ield,1oung,3th,1ummy,0zaire,1ebra,2sty,1onal,3es","v5Extra":"0aahed,2lii,2pas,2rgh,3ti,1baca,4i,4s,3ft,3ht,3ka,3mp,3nd,3sh,4k,3ya,2bas,3ed,4s,2cee,2eam,4r,4t,3er,3le,3ng,3rs,3ts,3ys,2ies,3us,2jad,3ud,2ler,4s,4t,3ow,2mho,2net,2ohm,3il,3ma,3on,3rd,4e,4n,2ram,4y,3im,4n,4s,2sey,3it,2una,4e,3ra,4n,3ts,3zz,2yes,3sm,4s,1cais,3ra,4i,2cas,3ha,3oy,3ra,2edy,3ne,3rb,4s,3ta,2har,3ed,4r,4s,4y,3oo,2idy,3es,3ng,4i,2kee,4r,2mes,3ic,2ned,4s,2ock,3el,3ld,3ne,2ral,3ed,3on,4s,3yl,2tas,3in,3on,3us,2yls,1dats,3wn,4s,3ys,2bot,2das,4x,3er,3in,4o,3le,3ra,2ead,3em,2han,3oc,2ieu,3os,3ts,2lib,2man,3en,3ix,2nex,2obo,3on,3rb,3wn,3ze,2rad,4w,3ed,4t,3ip,2sum,2uki,3nc,3st,2vew,3ts,2yta,4s,2zed,4s,1ecia,2des,2ger,3is,2ons,2rie,3os,2sir,2vum,1fald,3nc,3ra,4s,2ear,2fly,2ion,3zz,2laj,4p,3ow,2oam,3re,2ret,3it,3os,2tos,1gals,3ma,4i,4y,3rs,3sp,4t,3ty,3ve,3ze,2bas,2ene,3rs,2gag,3er,3ie,3ri,4o,4y,2has,2idi,3la,3os,3sm,4t,3ta,2lee,4t,4y,3oo,3us,2mas,2oge,4o,3ne,4s,3od,2ria,4n,3os,3um,2ued,4s,4y,3na,3sh,3ti,1heap,3nt,2igh,3nd,4g,4t,2old,4e,2ull,3ru,1idas,3oi,4s,2ery,2gas,3ht,2led,2mag,4k,3er,2nee,3ga,2oli,2rer,3ns,3th,4s,2tch,3us,2ver,2xes,2yah,3ee,3oh,4o,2zle,1jies,3va,2uga,3pa,2wan,1kara,2ees,3la,3ne,2ing,3ta,2kas,3er,2oia,3ja,3ya,2sed,4s,1laap,3ck,3la,3nd,4e,4g,4s,4t,3pa,4s,3ry,3ta,4e,3ys,2bas,3ee,3id,2cea,4s,3id,3os,2dea,4r,3ol,2eak,3ck,4s,3em,3fs,4t,3ph,3ws,3ye,2fas,2gal,4s,3id,4n,3or,4s,3um,2ick,3fs,3ms,3ne,3os,3st,3ya,2kie,4n,3os,3yd,4l,2lan,3ee,4l,4n,4r,3in,4s,3od,3us,3yl,2mah,4s,3eh,4s,3ud,4g,2ods,3ed,4s,3in,3os,3se,3we,2tho,3os,2ula,3ms,4y,3re,4k,2var,2way,1mahs,3in,3ri,4o,3ss,3te,3ut,2ban,3it,3os,3ry,2eba,3er,3ne,4s,4t,2ias,3ce,4i,3de,4o,4s,3es,3go,3ne,4s,3rs,3ss,2las,2man,4s,3on,4s,2nia,4c,4o,2oks,3le,3re,4t,3ur,3ve,3wt,2ped,3ul,2rit,2uck,2yls,1nana,3ta,2cho,3le,3on,2dic,3ro,2ear,3le,3nt,2gas,3lo,2igh,3le,4s,3ma,4i,3on,3se,2ker,3hs,3us,2las,2nal,4n,4s,4t,3um,4s,2oas,3le,3my,2sae,4s,2tae,4r,4s,3ed,4s,3is,3ra,4e,3sy,2ura,2yon,1pace,3ge,3id,3yd,4s,2eak,3ek,3rs,4t,4y,2gar,2his,2ian,3ol,3sh,4m,2ode,4s,3ls,3op,3rt,2pal,4m,4y,3el,3ro,3ts,3ui,4y,2res,2ses,3is,3os,2ted,4r,1quae,4s,1raba,3ks,3me,3rs,2bah,4s,2ced,3hi,3os,3us,2deb,3ri,2ead,4e,4l,4r,3ca,3dd,4e,3fy,3ic,3ne,3pa,3re,3te,4s,4t,2gal,4n,3il,3le,3ol,4n,4t,2hat,2ias,3ki,3ls,3ot,3sh,3th,2ked,2led,4s,2mer,4t,3il,2nas,3is,3ut,2oba,3ha,3id,2pas,3en,2rah,4s,3et,3is,3oz,2sed,4s,4y,3is,2tal,3el,4r,3ic,4s,3ly,2uhe,3ms,2val,3ee,3os,2yls,1sada,3na,2con,3us,2dic,2hed,4t,2ity,2kar,3er,3oi,4s,2per,3ic,4e,4s,3ro,2sai,4m,3ed,4z,3ot,2ter,3ir,3un,2ura,2way,3im,2yla,1taps,3xy,2igi,3lt,3my,2man,4s,3os,2ocs,3ke,4s,3my,3ny,3py,2ria,4p,2tap,4r,4s,3er,2uas,1ucht,2dad,4x,2gen,4r,4s,3ht,2las,3ic,3oi,4s,2mil,2nes,3ts,2rae,4l,4r,4s,3ei,4s,3ic,4s,3um,2xin,1vale,3st,2els,3ns,3rs,2gas,2ine,3on,3se,4o,3ze,2ows,2yze,1wari,4n,3to,3ve,3ys,2dls,2eel,3to,2ing,2kin,2mry,2ned,4r,2ols,3rk,1xels,2ile,4s,3ng,3te,2led,4s,2man,3en,2oid,3ne,4s,1yahs,3ya,2elp,2gre,2ins,2mag,2ont,2res,3ie,1zans,2ide,4o,3ne,2lon,2oic,3le,3ns,3te,4h,2uki,3rn,4y,2ygy,3me,4s,0baaed,3ls,3ps,2bas,3by,3el,3ka,3oo,3ul,4s,2cca,4o,4y,3ha,4s,3ky,3ne,2dam,3dy,2els,2ffs,4y,3ta,4s,2ghs,3ie,3sy,3ua,2hts,3us,4t,2iks,3le,4s,3rn,3sa,3th,4s,3za,4e,2jan,3ra,4i,3us,2ken,4s,3ra,2las,3ds,4y,3ed,4s,3ks,4y,3lo,4y,3ms,3oi,4n,4o,4t,3sa,3ti,3un,4s,4t,2mas,3bi,3ma,4y,2nak,3co,4s,3da,4h,4y,3ed,4s,3gs,3ia,3ky,3ns,3ts,4u,4y,4z,3ya,2ons,3zi,2ppu,3us,2rbe,4s,4y,3ca,3de,4o,4s,4y,3ed,4r,4s,3fi,4s,4y,3ic,3ks,4y,3ms,4y,3ns,4y,3ps,3ra,4o,4y,3ye,2san,4s,3en,4r,3ha,4o,3ij,3ks,3on,3se,4i,4o,4y,3ta,4i,4o,4s,2ted,3ik,3os,3ta,4s,4u,2uds,3ks,3lk,3rs,2vin,2wds,3ks,3ls,3ns,3rs,3ty,2yas,3ed,4r,4s,3le,3ts,2zar,4s,3oo,1ball,1days,1eaks,4y,3ls,3my,3no,4y,3re,3th,4y,3us,4t,4x,2bop,2cap,3ke,4s,2dad,3el,4s,4w,3im,3ye,2edi,3fs,3ps,3ry,3ts,2fog,2gad,4r,3em,3ob,4t,3um,2igy,3ns,3ra,3sa,2kah,2lah,4r,4y,3ee,3ga,3it,3li,4o,3on,3ve,2mad,4s,3ix,3ud,2nds,4y,3es,4t,3ga,3is,3ji,3ne,4i,3to,4s,4y,2pat,2ray,3es,3gs,3ko,4s,3me,4s,3ob,3yl,2sat,4w,3ee,4s,3it,3om,4t,3ti,4s,2tas,3ed,4s,3hs,3id,3on,3ta,4y,2van,3er,3or,3ue,3vy,2wdy,3et,3ig,2zes,3il,3zy,1hais,3ji,3ng,3ts,3va,2els,2oot,2una,3ts,1iach,3li,4y,2bbs,3es,3is,2ccy,3es,3ky,2ded,4r,4s,4t,3is,3on,3ri,2eld,3rs,2ffo,4s,4y,3id,2gae,3gs,4y,3ha,4t,3ly,3os,2hon,2jou,2ked,3ie,3ky,2lal,4t,3bo,4y,3ed,4s,3gy,3ks,2mah,4s,3bo,2nal,3di,3er,4s,3gs,4y,3it,3ks,4y,3ts,2ogs,3ns,4t,3se,3ta,2ped,3od,3py,2rdo,3is,3ks,3le,4s,3os,3rs,3se,4y,3ze,4z,2ses,3ks,3om,2ter,4y,3os,4u,3sy,3te,4s,2via,3vy,2zes,3zo,4y,1labs,3ds,4y,3er,4s,3ff,3gs,3hs,3in,3ms,3nc,3rt,3se,4h,3te,4s,4t,3ud,3wn,4s,3ys,2eah,4r,3bs,3ch,3es,3nt,3rt,3st,3ts,3ys,2imy,3ng,4i,4s,4y,3ps,3st,3te,4s,3ve,2obs,3cs,3gs,3nx,3ok,4p,3re,3ts,3wy,2ubs,3de,4s,4y,3ed,4t,4y,3id,3me,3nk,3rs,2ype,1oabs,3ks,3rs,4t,3ty,2bac,4k,4s,3ol,4s,2cca,4e,4i,3he,3ks,2ded,4s,3ge,4y,3hi,3le,3oh,2eps,3rs,3ti,4s,3uf,2ffo,4s,2gan,3ey,3gy,3ie,3le,3ue,2hea,3os,2ils,3nk,3te,2ked,4h,4s,3os,2lar,4s,3do,4s,3es,4t,3ix,3ks,3ls,3os,3us,2mas,3be,4o,3oh,4r,2nce,3ed,4r,3gs,3ie,3ks,3ne,4y,3um,3za,4e,2oai,4y,3dy,3ed,3fy,3gy,3hs,3ky,3ls,3ms,4y,3ng,4s,3rd,4s,3se,2ppy,2rak,4l,4s,3de,4s,3ee,4k,4l,4r,4s,3go,3ic,3ks,3ms,3na,3on,3ts,4y,4z,2sey,3ie,3ks,4y,3on,3sa,3un,2tas,3eh,4l,4s,4w,3hy,3os,3te,4s,4y,2uge,3ks,3lt,3ns,3rd,4g,4n,3se,4y,3ts,4u,2vid,2wat,3ed,4r,4s,4t,3ie,3ne,3rs,3se,2xen,3la,3ty,2yar,4u,3ed,4y,3fs,3gs,3la,4y,3os,3sy,2zos,1raai,3ch,4k,4t,3ds,3es,3gs,3hs,3il,3ks,4y,3me,3ne,4k,4s,4t,3st,3ts,3va,4i,3ws,3xy,3ys,3za,4e,2eam,3de,4s,3em,4r,4s,3id,4s,3me,3ns,3re,4s,3ve,3ws,3ys,2ier,4s,3gs,3ki,4s,3ll,3ms,3ns,3os,3se,4s,3th,4s,4t,3ze,2och,3ds,3gh,4s,3me,4o,3nc,4d,3ol,4s,3se,4y,3ws,2uck,3gh,3hs,3in,4t,3ja,4o,3le,3me,3ng,3sk,4t,3ts,3vs,1uats,3ze,2bal,4s,3ba,4e,4y,3us,2chu,3ko,4u,2das,3ed,4s,3is,3os,2ena,2ffa,4e,4i,4o,4s,3os,3ty,2gan,2hls,3rs,2iks,3st,2kes,3os,2lgy,3ks,3la,3se,2mbo,3fs,3ph,4s,4y,2nas,3ce,4o,3de,4h,4s,4t,4u,4y,3gs,4y,3ia,3je,4y,3ko,4s,3ns,3ts,4y,3ya,2oys,2ppy,2ran,4s,3bs,3ds,3et,3fi,3gh,4s,3in,3ka,4s,3ls,3oo,3ps,3qa,3ra,4o,4s,4y,3sa,4e,2sby,3ks,4y,3su,3ti,4s,2teo,4s,3le,3oh,3ty,3ut,3yl,2yin,2zzy,1wana,3zi,1yded,4s,2ked,4s,2res,3ls,2ssi,2way,0caaed,2bas,3er,3ob,4c,3re,2cas,3ks,4y,2dee,4s,3ge,4y,3ie,4s,3re,2eca,3se,2ffe,4s,2ged,4r,3ot,2how,2ids,3ns,3rd,2jon,3un,2ked,4y,2lfs,3id,4f,4x,3ks,3la,4e,3ms,4y,3os,3pa,4s,3ve,3yx,2man,4s,3es,3is,3os,3pi,4o,4y,3us,2ndo,3ed,4h,4r,4s,3gs,3id,3na,4s,3so,4t,3ti,4o,4s,4y,2pas,4x,3ed,4s,4x,3hs,3iz,3le,3on,4s,4t,3ri,3ul,2rap,3bo,4y,3di,4y,3er,4t,4x,3ks,3le,4s,3ne,4s,4y,3ob,4m,4n,3pe,4i,4s,3rs,3se,3ta,3vy,2sas,3co,3ed,4r,3ks,4y,3us,2tes,2uda,3ks,3ld,4s,3ms,3ps,3ri,3sa,2vas,3ed,4l,4r,3ie,3us,2wed,3ks,2xon,1eaze,2bid,2cal,3um,2ded,4r,4s,3is,2iba,3li,4s,2lla,4i,4y,3om,3ts,2nse,3to,4u,2orl,2pes,2rci,3ed,4s,3ge,3ia,4c,3ne,3oc,4s,3ts,4y,2sse,3ta,4i,2tes,3yl,2zve,1haap,4t,3ce,4k,4o,3do,4s,3ft,3is,3ls,3ms,3na,4k,3pe,4s,4t,3ra,4e,4k,4r,4y,3va,4e,4s,3wk,4l,4s,3ya,4s,2eba,3di,3eb,4p,4t,3ka,3la,4p,3mo,4s,3re,4t,3th,3ws,4y,2iao,4s,3ba,4s,3ca,4h,4s,3el,3ko,4s,3mb,4o,4p,3ne,4g,4o,4s,3rk,4l,4m,4o,4r,4t,4u,3ti,4s,3va,4e,4s,4y,3zz,2oco,4s,3de,3gs,3il,3ko,4y,3la,4i,4o,3mp,3ns,3of,4k,4m,4n,3ps,3ss,3ta,4t,3ut,4x,3wk,4s,2ubs,3fa,4f,3gs,3ms,3rl,4r,3se,3ts,2yle,3me,3nd,1ibol,2ded,4s,2els,2ggy,2lia,3ls,2mar,3ex,2nct,3es,3qs,2ons,2ppi,2rcs,3es,3ls,3ri,2ssy,3ts,2tal,3ee,4r,2ves,4t,3ie,3vy,1lach,3de,4s,3es,3gs,3ir,3me,4s,3ns,3ps,4t,3ro,4t,4y,3st,3ts,3ut,3ve,4i,3ws,3ys,2eck,3ek,4p,3fs,3gs,3ik,3ms,3pe,4t,3ve,3ws,2ied,4s,3ft,3me,3ne,4t,3pe,4t,3ts,2oam,3ds,3ff,3gs,3ke,3mb,4p,3nk,4s,3op,4t,3ps,3te,4s,3ur,4s,3ws,3ye,4s,3ze,2uey,3nk,2ype,1nida,1oact,3dy,3la,4s,4y,3pt,3rb,3te,4i,2bbs,4y,3ia,3le,3ot,3za,2cas,3ci,4o,3ky,3us,2das,3en,4r,4x,3on,2eds,2ffs,2gie,3on,3ue,2hab,3en,3oe,4g,4s,2ifs,3gn,3ls,3rs,3ts,2ked,4s,4y,2las,3by,3ds,3ed,4s,4y,3ic,3le,4s,4y,3og,3za,2mae,4l,4s,3be,4i,4s,4y,3er,3ix,3me,4o,4s,4y,3po,4s,4t,3te,3us,2ned,4s,4x,4y,3fs,3ga,4e,3ia,4n,3ks,4y,3ne,4s,3te,4o,3us,3vo,2och,3ed,4e,4r,4y,3fs,3ky,3ls,4y,3mb,4s,4y,3ns,3ps,4t,3st,3ts,4y,3ze,2pal,4y,3ed,4n,4r,4s,3ha,3py,3ra,3sy,2qui,2ram,3be,4y,3da,3ed,4y,3gi,3ia,3ks,4y,3ms,3ni,4o,4s,4u,3se,4o,2sec,4d,4s,4t,4y,3ie,3te,2tan,3ch,3ed,4s,3hs,3ta,4s,2ude,3ps,3rb,4d,4e,4s,3ta,4h,2ved,4s,3in,2wal,4n,3ed,3ks,3ls,3ps,3ry,2xae,4l,3ed,4s,3ib,2yau,3ed,4r,3pu,2zed,4n,4s,4y,3ie,1raal,3bs,3gs,3ic,4g,3ke,3me,4s,3ns,3py,3re,3ss,3ws,3ys,2eds,3el,4s,3in,3ma,4s,3na,3ps,4y,3ss,3we,2ias,3bo,4s,3ms,3ne,4k,4s,3os,3pe,4s,3se,4s,3th,4s,2oci,4s,3ft,3gs,3mb,4e,3nk,4s,3ol,4n,3re,3st,3ut,3wl,4s,3ze,2uck,3do,4s,4y,3es,4t,3ft,3nk,3or,3ra,3se,4y,3ve,2wth,2yer,3ne,1tene,1ubby,3eb,4d,4r,3it,2cks,2dda,4y,2eca,2ffo,4s,2ifs,3ng,3sh,3ts,2kes,2lch,3et,4x,3ls,4y,3ms,3pa,3ti,4s,4y,2mec,2ndy,3ei,3it,3ny,2pel,3id,3pa,4y,3ro,2rat,3bs,3ch,3ds,4y,3er,4s,4t,3fs,3ia,4e,3li,4s,3ns,4y,3rs,3si,4t,2sec,3hy,3ks,3ps,4y,3so,3um,2tch,3er,4s,4y,3in,4s,3to,4y,3up,2vee,2zes,1wtch,1yano,4s,2cad,4s,3lo,2der,2lix,2mae,4r,4s,3es,3ol,2sts,2tes,3on,1zars,0daals,2bba,2ces,3ha,3ks,2dah,4s,3is,3la,3os,2ffs,4y,2gga,4y,3os,2his,3ls,2iko,3ne,4t,2ker,2led,4k,4s,3is,3le,3ts,2man,4r,3es,3me,3na,4s,3ps,4y,2ncy,3da,3gs,3io,3ks,3ny,3se,3ts,2ppy,2raf,3bs,3cy,3ed,4r,4s,3ga,4s,3ic,4s,3ks,4y,3ls,3ns,3re,3zi,2shi,4y,2tal,3er,3il,3os,3to,2ube,4s,4y,3ds,3lt,3rs,3ts,2ven,3it,2wah,3ds,3ed,4n,3gs,3ks,3ns,3ts,2yal,4n,3ch,3nt,2zed,4r,4s,1bags,1eads,3ir,3ns,3re,4n,4s,4y,3sh,3ve,3ws,4y,2bag,3by,3el,4s,3ud,4r,4s,3ye,2cad,4f,4n,3im,3ko,3os,3yl,2dal,2edy,3ly,3ms,3ns,3ps,3re,4s,3ts,3ve,4s,2fat,3fo,3is,3og,2gas,3um,4s,2ice,3ds,3fy,3ls,3nk,3sm,4t,2ked,4s,3ko,2led,4s,3fs,4t,3is,3la,4s,4y,3os,3ph,3ts,2man,3es,3ic,4t,3ob,4i,4t,3pt,2nar,4y,3ch,3es,4t,3is,3te,4s,2och,3xy,2rat,4y,3ed,4s,3ig,3ma,4s,3ns,4y,3os,3py,3ro,4y,3th,3vs,2sex,3hi,3is,3se,2tag,2vas,3is,3os,4t,2wan,4r,4x,3ed,2xes,3ie,3ys,1haba,3ks,3ls,2ikr,2obi,3le,4l,4s,3ni,3ti,3ws,2uti,1iact,3ls,3na,4e,3zo,2bbs,2ced,4r,4s,3ht,3ky,3ot,3ta,4o,4s,4u,4y,2ddy,3ie,4s,3os,3st,2ebs,3ls,3ne,2ffs,2ght,2kas,3ed,4r,4s,4y,2lli,4s,2mbo,3er,4s,3ps,2ned,4s,3ge,4s,3ic,3ks,4y,3lo,3na,3os,3ts,2och,3ls,3ta,2ppy,3so,2ram,3er,3ke,4s,3ls,3ts,2sas,3ci,3hy,3me,2tal,4s,3ed,4s,3sy,3ts,3zy,2van,4s,3ed,4s,4y,3is,3na,3os,4t,3vy,2wan,2xie,4t,2yas,2zen,1jinn,4s,1oabs,3ts,2bby,3es,3ie,3la,4e,3ra,4o,2cht,3ks,3os,3us,2ddy,3os,2eks,3rs,3st,3th,2ffs,2gal,4n,3es,4y,3go,4y,3ie,3ly,2hyo,2ilt,4y,3ts,2jos,2lci,3ed,4e,4s,4y,3ia,4e,3ma,3or,4s,3ts,2mal,3ed,4s,3ic,2nah,4s,3ee,4r,3ga,4s,3ko,3ne,4y,3sy,2obs,3ce,3dy,3fs,3ks,4y,3le,4s,4y,3ms,4y,3na,3rn,3zy,2pas,3ed,4r,4s,3pe,2rad,3ba,4s,3ee,4s,3ic,4s,3je,3ks,4y,3ms,4y,3ps,3rs,3sa,4e,3ts,4y,2sai,4s,3ed,4h,4r,3ha,2tal,3ed,4r,4s,3ty,2uar,3ce,4s,3ks,3la,3ma,4s,3ps,3ra,3se,3ts,2ved,4n,4r,4s,3ie,2wak,4r,3ds,3ed,4r,3fs,3ie,3le,4s,4y,3na,3ps,3se,3ts,2xed,4s,3ie,2yen,3ly,2zed,4r,4s,1rabs,3ck,4o,3ff,3gs,3il,3ms,3nt,3ps,4y,3ts,3ve,3ys,2ear,3ck,3ed,4r,4s,3gs,3ks,3nt,3re,3st,3ys,2ibs,3ce,3es,3ly,3ps,4t,2ock,3id,4l,3ke,3le,3me,3ny,3ob,4g,4k,3pt,3ss,3uk,3ws,2ubs,3pe,3se,4y,3xy,2yad,4s,1sobo,3mo,1uads,3ls,3ns,3rs,2bbo,4y,2cal,4t,3es,3ky,3ti,4s,2ddy,3ed,4s,2els,3ts,4t,2ffs,3us,2ing,3ts,2kas,3ed,3ka,3un,2lce,3es,3ia,3ls,3se,2mas,3bo,4s,3ka,4y,3ps,2nam,3ch,3gs,4y,3ks,3no,4y,3sh,3ts,2omi,4o,2ped,4r,4s,3le,4y,3py,2ral,4s,3ed,4s,3gy,3ns,3oc,4s,4y,3ra,4s,4y,3st,3um,3zi,2sks,3ts,2xes,1waal,3le,4m,3ms,4y,3ng,3um,2eeb,2ile,3ne,1yads,2ers,2ked,4s,4y,3on,2nel,4s,3os,1zhos,0eagly,3re,2led,4s,2ned,2rds,3ed,3ls,3nt,3st,2sed,4r,4s,3le,3ts,2the,3in,2ved,4r,4s,1bank,2bed,4t,2ena,4e,2ike,2ons,3ok,1cads,3rd,3sh,2hed,4s,3os,2igs,2ole,2rus,1dema,2ged,4r,2ile,2uce,4t,1ejit,2nsy,2ven,4r,3ns,1ffed,4r,2its,1gads,2ers,3st,2gar,3ed,4r,2mas,1hing,1ider,3os,2gne,2ked,3on,2lds,2ron,2sel,1jido,1kdam,2kas,1lain,3nd,4s,2chi,2din,2eet,3mi,2fed,2iad,3nt,2men,2oge,4y,3in,3ps,2pee,2sin,2ute,2van,3en,4r,4s,1macs,2bar,4y,3og,4w,4x,3us,2eer,3nd,3rg,4y,3us,2ics,3rs,3ts,2mas,3er,4t,4w,3ys,2oji,3ng,3te,3ve,2pts,2ule,3re,2yde,4s,1narm,3te,2der,4w,3ue,2ews,2fix,2iac,2lit,2mew,2nog,2oki,3ls,3rm,3ws,2rol,2sew,3ky,2tia,3re,2ure,4n,2voi,2zym,1olid,2rls,2sin,1pact,2ees,3na,4e,2hah,4s,3od,4r,2ics,2ode,3pt,2pie,2ris,1ques,3id,1rbia,2evs,2gon,4s,4t,2hus,2ick,4s,3ng,2ned,4s,2ose,2red,2ses,2uct,3go,3vs,2ven,3il,1scar,3ot,2ile,2kar,3er,2nes,2rog,2ses,2toc,4p,3ro,1tage,3pe,3ts,2ens,2hal,3ne,3os,3yl,2ics,2nas,2rog,2tin,3le,2uis,2wee,2yma,1ughs,2ked,2pad,2sol,1vegs,3ns,3rt,3ts,2hoe,2ils,2ohe,1wers,3st,2how,2ked,1xeat,3cs,3em,3me,2fil,2ier,4s,3ne,4g,3te,2ode,3me,3ns,2pos,2ude,3ls,3rb,1yass,2ers,2ots,2ras,3es,3ie,4r,1zine,0fabbo,4y,2cer,4y,3ia,4e,3ta,4o,4y,2ddy,3er,4s,3ge,3os,2ena,3ry,2ffs,4y,2gin,3ot,2iks,3ne,4s,3re,2ked,4r,4y,3ie,4r,2laj,3es,3sy,2med,4s,2nal,3ds,3es,3ga,4o,4s,3ks,3on,4s,3um,2qir,2rad,3ci,4y,3ds,3ed,4r,3le,4s,3os,3ro,3se,3ts,2sci,3ti,4s,2ted,4s,3ly,3so,3wa,2uch,3gh,3ld,3ns,3rd,3te,4s,3ve,2vas,3el,4r,4s,3us,2wns,4y,2xed,2yed,4r,3ne,3re,2zed,4s,1eals,3rd,4e,4t,3se,3ts,3ze,2ces,3ht,3it,3ks,2dai,3ex,2ebs,3ly,3ns,3rs,3se,3ze,2hme,2int,3st,2lch,3id,4x,3ls,4y,3ts,4y,2mal,3es,3ic,3my,2nds,4y,3is,3ks,3ny,3ts,2ods,3ff,2rer,4s,3ia,3ly,3mi,4s,3ns,4y,3ox,2sse,3ta,4s,4y,2tas,3ed,4s,3or,3ta,4s,3wa,2uar,3ds,3ed,2yed,4r,3ly,2zes,3zy,1iars,3ts,2bro,2ces,3he,4u,3in,3os,3ta,3us,2des,3ge,3os,3us,2efs,3nt,3re,4i,4s,3st,2fed,4r,4s,3is,2ggy,3os,2ked,4s,2lar,3ch,3ii,3ks,3le,4o,3mi,3on,4s,3um,2nca,3is,3ks,3ny,3os,2ord,2qhs,3ue,2rer,3ie,3ks,3ma,3ni,4s,3ry,3th,2scs,3ho,3ks,3ts,4y,2tch,3ly,3na,3te,4s,2ver,4s,2xie,4t,1jeld,1labs,3ff,3ks,3mm,4s,4y,3ne,4s,3ps,3ry,3va,3wn,4y,3xy,3ys,2eam,4s,3ek,4r,4s,3gs,3me,3ur,3ws,3xi,4o,3ys,2ics,3ed,3mp,4s,3ps,3rs,3sk,3te,4s,4t,2obs,3cs,3es,3gs,3ng,3ps,3re,4s,4y,3sh,4s,3ta,4e,3wy,2ubs,3ed,4s,4y,3ky,3mp,3or,3rr,3ty,3yt,2yby,3in,3pe,3te,1narr,1oals,3ms,2ehn,2gey,3ie,3le,3os,4u,2hns,2ids,3ls,3ns,2ley,3ia,4c,4e,3ky,2mes,2nda,4s,4u,3es,3io,3ly,2ody,3ts,4y,2ram,3bs,4y,3do,4s,3el,4s,4x,3ky,3ma,4e,3ts,3za,4e,2ssa,4e,2uat,3ds,3er,4t,3le,4s,3nt,3rs,3th,2vea,2wls,3th,2xed,4s,3ie,2yle,3ne,1rabs,3ck,4t,3gs,3im,4s,3ps,3ss,3te,4i,4s,3us,3ys,2ees,4t,3it,3md,3na,3on,3re,3ts,2ibs,3er,3gs,3se,4t,3ta,4e,4h,4s,4t,3ze,4z,2oes,3mm,3ns,3om,3re,4n,4y,3sh,3ws,4y,3yo,2ugs,3mp,3sh,4t,2yer,1ubar,3by,3sy,2cus,2ddy,3gy,2ero,2ffs,4y,2gal,3gy,3ie,4o,4s,3le,4y,3us,2jis,2lla,4s,3th,3wa,2med,4r,4s,4t,2nda,4i,4o,4y,3go,4s,3ic,4s,3ks,3sy,3ts,2ral,4n,3ca,3ls,3ol,4s,3rs,3th,3ze,4y,2sed,4e,4l,4s,3il,3ks,3ts,4y,2ton,2zed,4e,4s,3il,1yces,2ked,4s,2les,2rds,2tte,0gabba,4y,3le,2ddi,3es,3ge,4y,3id,4s,3je,4o,3so,2ffs,2ged,4r,4s,2ids,3rs,3ta,4s,4t,2jos,2lah,4s,4x,3ea,4d,4s,3ia,4s,3ls,4y,3op,3ut,3vo,2mas,4y,3ba,4e,4o,4s,3ed,4y,3ic,4n,3me,4y,3ps,2nch,3dy,3ef,4v,3ja,3ks,3of,3ts,2ols,2ped,4r,4s,3os,3py,2ram,3ba,4e,4o,4s,3da,4e,3es,3is,3ms,3ni,3re,4i,3um,2shy,3ps,4y,3ts,2tch,3ed,4r,3hs,3or,2uch,4y,3ds,3je,3lt,3ms,4y,3ps,3rs,3ss,3zy,2vot,2wcy,3ds,3ks,3ps,3sy,2yal,2zal,4r,3ed,4s,3on,4o,1eals,3ns,3re,3sa,3ts,2bur,2cks,2eps,3st,2ist,3ts,2lds,3ee,3id,3ly,3ts,2mel,3ma,4y,3ot,2nae,4l,4s,3et,3ic,4i,4n,4o,4p,3ny,3oa,4m,3ro,3ts,4y,3ua,2ode,3id,2rah,3be,3es,3le,3ms,4y,3ne,2sse,4o,3te,4s,2tas,3up,2ums,2yan,3er,1hast,3ts,3ut,3zi,2ees,3st,2usl,2yll,1ibed,4l,4r,4s,3li,3us,2gas,3he,3ot,3ue,2las,3ds,3et,3ia,3ls,4y,3py,3ts,2mel,3me,3ps,4y,2nch,3ga,4e,4s,3ks,3ny,3zo,2pon,3po,4y,2rds,3lf,3ns,3on,4s,3rs,3sh,3ts,2smo,4s,3ts,2tch,3es,2ust,2ved,2zmo,1lace,3ds,4y,3ik,4r,3mp,4s,3ns,3ry,3tt,3um,4r,3zy,2eba,4e,4y,3de,4s,3ed,4k,4s,4t,3is,3ns,4t,3ys,2ial,4s,3bs,3ff,4t,3ke,3me,4s,3sk,3ts,4z,2oam,3bi,4s,4y,3de,3gg,3ms,3op,3ps,3st,3ut,3ws,4y,3ze,2ued,4r,4s,4y,3gg,4s,3me,4s,3on,3te,4s,1napi,3rl,4r,4s,3ts,3wn,4s,2ows,1oads,3fs,4t,3ry,3ty,3ve,2ban,4r,3be,4i,4o,4y,3is,3os,2det,3so,2els,3rs,3st,3th,4y,2fer,3fs,2gga,3os,2ier,2jis,2kes,2lds,4y,3es,3fs,3pe,4s,2mbo,3er,3pa,2nch,3ef,3gs,3ia,4f,3ks,3na,3of,3ys,3zo,2oby,3do,3fs,3gs,3ks,4y,3ld,4s,4y,3my,3ns,4y,3ps,4y,3rs,4y,3sy,2pak,3ik,2ral,4s,4y,3bs,3do,3ed,4s,3is,3ms,4y,3ps,3se,4y,2sht,3se,2tch,3hs,4y,3ta,2uch,3ks,3ra,3ts,4y,2ved,4s,2wan,3ds,3fs,3ks,3ls,2xes,2yim,3le,1raal,3ds,3ff,3ip,3ma,4e,4p,3na,4o,4s,3py,3ta,4s,3vs,3ys,2ebe,4o,3ce,3es,3ge,4o,3in,3ns,3ps,3se,3ve,3ws,3ys,2ice,3de,4s,3ff,4t,3gs,3ke,3ns,3ot,3pt,4y,3se,4t,4y,3th,4s,3ze,2oat,3dy,3gs,3ks,3ma,4s,3ne,3of,3sz,3ts,3uf,3vy,2rls,3rl,2ubs,3ed,4s,3fe,3me,4p,3nd,2yce,3de,3ke,3pe,4t,1uaco,3na,4o,4s,3rs,2bba,2cks,4y,2des,2ffs,2gas,3gl,2ido,4s,3mp,3ro,2lab,4g,4r,4s,3es,4t,3fs,4y,3ls,3ph,4s,4y,2mma,4i,3ps,2nas,3di,4y,3ge,4y,3ks,4y,3ny,2qin,2rdy,3ge,3ks,3ls,4y,3ns,3ry,3sh,3us,2shy,3la,4e,4i,3sy,3ts,2tsy,3ta,4y,2yed,3le,3ot,3se,1wine,1yals,3ns,2bed,4s,2eld,2mps,2nae,3ie,3ny,3os,2oza,2pes,3os,3po,4y,2ral,3ed,4s,3on,4s,3us,2tes,2ved,4r,4s,0haafs,3rs,3ts,2ble,3us,2cek,3ky,2dal,3ed,4s,3ji,3st,2ems,3re,3ts,2ffs,3is,4z,3ta,4s,2ggs,2ham,4s,2ick,3ka,4s,4u,3ls,4y,3ns,4t,3rs,3th,2jes,3is,3ji,2kam,4s,3ea,4s,3im,3us,2lal,3di,3ed,4r,4s,3fa,4s,3id,3lo,3ma,4s,3on,4s,3se,4h,3ts,3va,3wa,2mal,3ba,3ed,4l,4s,3my,3za,2nap,3ce,4h,3di,3gi,3ks,4y,3sa,4e,3ts,2ole,3ma,2pas,4x,3ly,3pi,3us,2ram,3ds,3ed,4s,3im,3ks,3ls,3ms,3ns,3os,3ps,3ts,2shy,3ks,3ps,3ta,2tha,4i,3ty,2uds,3fs,3gh,4o,3ld,4m,4s,4t,3ns,3se,2van,3el,4r,2wed,3ms,3se,2yed,4r,4y,3le,2zan,3ed,4r,4s,3le,1eald,4s,3me,3ps,4y,3re,3st,3ts,4y,2ben,4s,2cht,3ks,2der,3gy,2eds,4y,3ze,2fte,4s,2iau,3ds,3gh,3ls,3rs,2jab,3ra,2led,4s,3io,3la,4s,4y,3ms,3os,4t,3ve,2mal,3es,3ic,4n,3ps,4y,2nch,3ds,3ge,3na,4y,3ts,2par,2rby,3ds,3es,3ls,3ma,4s,3ns,3os,3ps,3ry,3se,3ye,2sps,3ts,2tes,3hs,2uch,3gh,2vea,4l,2wed,4r,3gh,2xad,3ed,4r,4s,3yl,2yed,1iant,2bas,2ded,4r,2ems,2fis,2ght,2jab,3ra,2ked,4r,4s,3oi,2lar,3ch,3lo,3sa,3ts,3um,4s,2mbo,2nau,3ds,3gs,3ky,3ny,2ois,2ped,4r,4s,3ly,2ree,4r,2ssy,3ts,2the,2ved,4r,4s,2zen,1oach,3ed,3gy,3rs,4y,3st,2bos,2cks,3us,2dad,3ja,2ers,2gen,3gs,3hs,3oh,4s,2hed,2ick,3ed,3ks,3ng,3se,2kas,3ed,4s,4y,3is,3ku,3um,2led,4y,3ks,3la,4o,3me,4s,3on,4s,3ts,2mas,3ed,4y,3ie,3me,3os,2nan,3ds,3ed,4r,4s,3gi,4s,3ks,4y,2och,3dy,3ey,3fs,3go,3ha,3ka,4y,3ly,3ns,3rd,4s,3sh,3ts,4y,3ve,2pak,3er,3py,2rah,4l,4s,3is,3ks,3me,3st,4y,2sed,4l,4n,4r,4s,4y,3ta,2tch,3en,3is,3te,4y,2uff,4s,3gh,3ri,3ts,2vea,4d,4n,4s,2way,3be,3es,3ff,4s,3ks,3ls,3re,3so,3to,2xed,4s,2yas,3ed,3le,1ubba,4y,2cks,2dna,3ud,2ers,2ffs,4y,2ger,3gy,2hus,2ias,3es,2kou,2las,3es,3ks,4y,3lo,4s,4y,2mas,3fs,3ic,3ps,4y,3us,2ndo,3ts,2rds,3ls,4y,3ra,3st,3ty,2shy,3ks,3os,2tia,2zza,4y,1wyls,1ydel,3ra,2ens,2gge,2ing,2kes,2las,3eg,4s,3ic,2mns,2nde,2oid,2ped,4s,3ha,4y,3os,2rax,2son,2the,0iambi,4s,1brik,1cers,2hed,4s,3or,2ier,2ker,3le,2tal,3ic,3us,1dant,2dah,4t,3ut,2ees,3nt,2led,4s,3is,2ola,4s,2yls,1ftar,1gapo,2ged,2lus,2nis,1hram,1iwis,1kans,3ts,2ons,1leac,4l,3um,4s,2iad,4l,3um,2ler,3th,1mago,4y,3ms,3ri,3um,2bar,3ed,3os,2ide,4o,4s,3ne,4o,2lis,2mew,3it,4x,2ped,3is,3ot,3ro,2shi,4y,1napt,3rm,2bye,2cas,3el,3le,3og,3us,4t,2dew,3ia,3ol,4w,3ri,3ue,2erm,2fix,3ra,2gan,3le,2ion,2ked,4r,3le,2ned,3ie,4t,2orb,2ros,3un,2see,4t,3po,2tel,3il,4s,3ra,2ula,3re,4n,3st,2var,3er,2wit,1odic,4d,4n,2ras,2tas,1ppon,1rade,2ids,3ng,2ked,2oko,3ne,1sbas,2hes,2led,2nae,2sei,2tle,1ther,1vied,4s,1xias,2nay,2ora,2tle,1zard,4s,2zat,0jaaps,2bot,2cal,3et,3ky,2ded,4s,2fas,3fa,2gas,3er,3gs,4y,3ir,3ra,2ils,2ker,4s,4y,3ie,2lap,3eo,3op,2mbe,4o,4s,4u,3es,3my,3on,3un,2nes,3ky,3ns,4y,3ty,2ped,4r,4s,2rks,3ls,3ps,3ta,3ul,2sey,3pe,4s,2tha,3is,3os,2uks,3ne,3ps,2vas,3el,2wan,3ed,3ns,2xie,1eats,2bel,2dis,2els,4y,3ps,3ra,4s,3ze,2fes,3fs,2had,3us,2lab,3lo,4s,2mbe,3my,2ons,2rid,3ks,2ssy,3ts,3us,2tee,4s,3on,2une,2wed,3ie,1hala,2eel,2ils,1iaos,2bba,4s,3ed,4r,4s,2ffs,2ggy,3ot,2lls,3ts,2mpy,2ngo,4s,3ks,3ne,4i,4s,2rds,3ga,3re,2sms,2tis,3ty,2ved,4r,4s,4y,1nana,1obed,4s,2cko,4s,4y,3os,2del,2eys,2ked,4y,3ol,2led,4s,3ie,3lo,4s,3ts,4y,2mon,4s,2ngs,3ty,2oks,2ram,3ts,3um,2tas,3ty,3un,2ual,3gs,3ks,3le,3rs,2war,3ed,3ls,4y,2yed,1ubas,3es,2cos,2das,3gy,3os,2gal,3um,2jus,2ked,4s,3us,2lep,3ia,2mar,3by,2nco,3ks,4y,2pes,3on,2ral,4t,3el,4s,3is,2ste,4s,2tes,3ty,2ves,3ie,0kaama,2bab,4r,3ob,2cha,3ks,2dai,3es,3is,2fir,2gos,3us,2hal,2iak,3ds,3es,3fs,3ka,4s,3ls,3ms,3ng,4s,2jal,2kas,3is,2lam,4s,3es,3if,4s,3pa,3ua,2mas,3es,3ik,4s,3me,2nae,4l,4s,4t,3dy,3eh,4s,3ga,4s,3ji,3ts,3zu,2ons,2pai,4s,3ha,4s,3ok,4w,3ur,4s,4t,2rai,4s,4t,3ee,4z,3ks,3ns,3oo,4s,3ri,3st,4y,3ts,3zy,2sha,3me,2tal,4s,3is,3ti,2ugh,3ri,4u,4y,2val,4s,2was,4u,3ed,2yle,3os,2zis,3oo,1bars,1cals,1eaki,2bar,3ob,2cks,2dge,4y,2ech,3fs,3ks,3ls,3ma,3no,4s,3ts,3ve,2fir,2hua,2irs,2lep,3im,3ls,3ps,4y,3ts,4y,2mbo,4s,3ps,4t,4y,2naf,3ch,3do,3os,3te,4s,2pis,2rbs,3el,3fs,3ky,3ma,3ne,4s,3os,3ve,2sar,3ts,2tas,3ch,3es,3ol,2vel,3il,2xes,2yed,4r,1hadi,4s,3fs,3na,4s,3ph,3ts,3ya,3zi,2eda,3er,3th,4s,2irs,2oja,3rs,3um,2uds,3la,2yal,1iaat,3ck,3ki,3ng,3su,2bbe,4i,3ei,4s,3la,2cky,2ddo,4y,3el,4o,3ge,2efs,3rs,3ve,4s,2ght,2kay,3es,3oi,2ley,3ig,4m,3ns,3os,3ps,3ts,4y,2mbo,3et,2nas,3da,4y,3es,3gy,3in,3ks,3os,2ore,2pah,4s,3es,3pa,4s,3sy,2rby,3ks,3ns,3ri,2san,3sy,3ts,2tab,3ed,4r,4s,3he,4s,3ke,3ul,2vas,2wis,1lang,3ps,2ett,2ick,3eg,3ks,2ong,3of,2uge,3tz,1nags,3ps,3rl,4s,3ur,3we,2ell,2ick,3sh,3ts,3ve,2oop,3ps,3sp,3ud,4t,3wd,4e,2ubs,3le,3rl,4r,4s,3ts,1oans,3ps,2ban,3os,2els,2ffs,3ta,2gal,2has,3en,3ls,2ine,3wi,2jis,2kam,4s,3er,3ra,3um,2las,3os,2mbi,4u,2nbu,3do,3ks,2oks,4y,3ri,2pek,3hs,3je,3pa,2rai,4n,4s,4t,3es,3is,3ma,3os,3un,4s,2ses,2tch,3os,4w,2ura,1raal,3bs,3is,4t,3ng,4s,4z,3ut,3ys,2eef,4n,4p,3ng,3we,2iol,2ona,4e,3on,2ubi,3mp,3nk,1sars,1ubie,2dos,3us,3zu,2fis,2gel,2ias,2kri,3us,2lak,4n,4s,3fi,2mis,3ys,2nas,3ds,2ris,3re,3ta,3us,2sso,3ti,2tai,4s,3ch,3is,3us,2yas,2zus,1vass,2ell,1waai,2ela,2ink,3rl,1yack,3ks,3ng,3rs,3ts,2bos,2dst,2les,3ie,4n,4x,3oe,2nde,4s,2pes,2rie,2tes,3he,2udo,0laarf,4i,2bda,3ia,4s,3ne,3ra,2ccy,3ed,4r,4s,4t,4y,3is,3ka,4y,2ddu,4y,3ed,4e,4r,4s,3oo,2ers,3vo,2gan,4r,3gy,2hal,4r,2ich,4s,3de,4s,3gh,3ka,4s,3rd,4s,4y,3th,4y,2ked,4r,3hs,3in,3sa,2ldy,3ls,2mas,3bs,4y,3ed,4r,4s,3ia,3my,2nai,4s,3ch,3de,3ed,3ks,3ts,2pas,3in,4s,3je,3pa,4y,2rch,3ds,4y,3ee,4s,3fs,3ga,3is,3ks,4y,3ns,4t,3um,2sed,4s,3si,4u,4y,2tah,3ed,4n,3hi,4s,4y,3ke,3us,2uan,3ch,3de,4s,3fs,3nd,2val,4s,3ed,4r,4s,3ra,3vy,2wed,4r,3in,3ks,3ns,4y,3sy,2xed,4r,4s,3ly,2yby,3ed,3in,2zar,3ed,4s,3os,3zi,4o,1eady,3fs,3ms,3ns,4y,3ps,3re,4s,4y,3ts,3vy,3ze,2ben,2ccy,3he,2des,3gy,3um,2ear,3ks,3ps,3rs,3se,3ts,3ze,2fte,4s,2ger,4s,3ge,4o,3it,3no,2hrs,3ua,2irs,3sh,2man,3ed,4l,4s,3me,2nds,3es,3gs,3is,3os,3se,3ti,4o,2pak,3id,3ra,3ta,2red,4s,3ps,2sbo,3es,3os,3ts,2tch,3he,3ty,3up,2uch,4o,3ds,3gh,2vas,3ee,4s,3is,2xes,3is,2zes,3za,4o,4y,1iana,4e,4g,3rd,4s,4t,2ber,3or,3ra,4e,4i,2cet,3hi,4t,3it,3ks,2dar,3os,2efs,3rs,3us,3ve,2fer,4s,4y,2gan,3er,3ge,3ne,2ker,3in,2lls,3os,3ts,4y,2man,4s,4x,3ba,4i,4y,3ed,4n,4s,4y,3ma,3ns,3os,3pa,4s,2nac,3ch,3ds,4y,3ey,3ga,4s,4y,3in,3ky,3ns,4y,3os,3ts,4y,3um,4x,2pas,3es,3in,3os,3py,2ras,3ks,3ot,2ses,3ks,3le,3ps,2tai,4s,3ed,4m,4s,3ho,4s,3ie,2ven,3or,3re,2waa,4s,1lano,1oach,3fs,3ms,3st,3ve,2bar,3ed,4s,3os,3us,2che,4s,4y,3ie,4s,3ky,3os,3um,2den,4s,2ess,2fts,2ges,3gy,3ia,4e,3oi,4n,2han,2ids,3ns,3pe,3rs,2kes,4y,3um,2las,3ed,3lo,4s,4y,3og,4s,2mas,3ed,4s,2ner,3ga,4e,4s,2oby,3ed,4y,3fa,4s,3ie,3ky,3ms,3ns,4y,3rd,3ts,2ped,4r,4s,3py,2ral,4n,3dy,3el,4s,3ic,4s,2sed,4l,4n,3sy,2tah,4s,3es,3ic,3os,3sa,3ta,4e,2ued,3gh,3ie,3ma,3nd,4s,3pe,4s,3re,4s,4y,3ts,2vat,3ee,4y,3ie,2wan,3ed,4n,4s,3nd,4e,4s,3ps,3ry,3se,3th,4s,2xed,4s,2zen,1uach,3us,2bed,4s,3ra,2ces,3ks,3re,2des,3ic,3os,2ffa,4s,2ged,4r,4s,2lls,3us,2mas,3bi,3me,4y,3ps,2nas,3es,4t,3gi,3ks,3ts,2pin,3us,2red,4r,4s,4x,3gi,4y,3ks,3ry,3ve,2ser,3hy,3ks,3ts,3us,2tea,4d,4r,4s,2vvy,2xed,4r,4s,1weis,1yams,3rd,4t,3se,2cea,4e,3ra,2mes,2nes,2res,2sed,4s,3in,4s,3ol,3sa,2ted,4s,3he,3ic,3ta,0maaed,3re,4s,2ban,3es,2cas,3ca,3ed,4r,4s,3he,4i,4s,3ka,4s,3le,3te,2dal,4r,3dy,3ge,3id,3os,3re,2edi,3rl,2fic,3ts,2gas,3es,3gs,3na,3ot,3us,2hal,3em,3is,3oe,3rs,3ua,3wa,2ids,3ko,4s,3le,4l,4o,3ms,3re,4s,3se,4t,2jas,4t,3oe,4s,2kaf,4i,4n,4r,3ee,3ie,4s,3os,2lae,4i,4m,4r,4s,4x,3eo,3ic,4k,4s,3ky,3ms,4y,3ts,4y,3us,3va,3wa,2mak,4s,3ba,4u,3ee,4y,3ie,4l,2nas,4t,3di,4s,4y,3eb,4d,4h,4s,4t,3gi,4s,3ie,4s,3ks,4y,3na,4y,3oa,4s,3se,4o,3ta,4e,4o,4s,4y,3ul,4s,3zo,2pau,3es,3ou,3py,2qam,3ui,2rae,4h,4l,4n,4s,4y,3cs,3ds,4y,3es,3ga,4e,4o,4s,3id,4l,3ka,3le,4s,4y,3ma,4s,3on,4r,3ra,4i,3se,3ts,3ua,3vy,2sas,3ed,4r,4s,3ha,4y,3sa,4y,3ts,4y,3ur,4s,4t,2tai,3ed,4r,3he,3in,3lo,3ra,3su,3ts,4y,3za,4o,2uby,3ds,3ka,3la,4s,3ms,4y,3nd,4t,3ri,3sy,3ts,3vy,3zy,2vie,4n,4s,2wed,3ks,4y,3la,3ns,3ps,3rs,2xed,4s,3is,2yan,4s,3ed,3os,3st,2zac,4k,4r,4s,3ed,4l,4r,4s,4t,4y,3ut,1bari,4s,2ila,3ra,2ret,2ube,3ga,1eads,3ke,4s,3ne,4y,3re,3se,3th,2bbe,3os,2cha,4s,3ks,3um,2dii,4n,3le,2ech,3ds,3ja,3ps,3rs,2ffs,2ids,3ko,3ls,3ns,4t,4y,3sm,3th,2kka,2lam,4s,3ba,3ch,3ds,3es,3ic,4k,3ls,3oe,4s,3ts,4y,2mes,3ic,3os,2nad,3ce,3ds,3ed,4s,3ge,4s,3il,3sa,4e,4h,3ta,4o,4s,2ous,3ws,2rch,4s,3de,4s,3ed,4l,4r,4s,3il,4s,3ks,3le,4s,3se,4k,2sad,4l,4s,3ca,3el,4m,4s,3hy,3ia,4c,3ne,3on,3to,3yl,2tas,3ed,4g,4l,4s,3hi,4o,4s,4y,3ic,4f,4s,3ol,3ta,2ums,3se,2ved,4s,2wed,3ls,2ynt,2zes,3za,4e,4o,1gals,1horr,1iais,3ou,4w,3sm,3ul,2cas,3he,4i,4t,3ks,4y,3os,3ra,2ddy,3gy,3is,2ens,3ux,3ve,2ffs,4y,3ty,2ggs,3ma,3od,2has,3is,2kan,3ed,3os,3ra,3va,2lch,3ds,3er,3fs,3ia,3ko,4s,3le,4y,3or,4s,3pa,3ts,4y,4z,2med,4o,4r,4s,3is,3sy,2nae,4r,4s,3cy,3di,3ed,3ge,4i,4s,4y,3is,3ke,4s,3ny,3os,3se,3ts,3xy,2raa,4h,3ch,3ed,4s,4x,3id,4n,3kn,4s,4y,3ls,4y,3os,3rl,4s,3vs,3za,2sal,3ch,3do,3es,3go,3ky,3ls,3os,3sa,3to,4s,2tas,3ch,3er,4s,4y,3ie,4s,3re,4y,3ta,4s,2vey,3vy,2xen,3ie,4s,3te,3up,2yas,2zen,4s,3zy,1mkay,1neme,1oais,3ky,3ls,3na,4s,4y,3rs,3ts,2bby,3ed,4e,4s,4y,3ie,3le,3os,2cap,3hi,4s,4y,3ks,4y,3os,3us,2der,3ge,3ii,4n,3oc,4m,3us,2eni,3rs,2fos,2gar,4s,3gy,3os,3ra,3ue,2har,3el,3os,3rs,3ua,4r,2ile,4s,3ra,4e,3ts,4y,2jos,2ker,4s,4y,3is,3ky,3os,3us,2lal,4s,3ds,3ed,4r,4s,4y,3ie,3la,4e,4o,4s,3oi,4s,3to,4s,3ue,3vi,3ys,2mes,3ie,3me,3os,3pe,3us,2nad,4l,4s,3er,3go,4s,3ic,4e,3os,3pe,3ty,2obs,3ch,3ds,3ed,4y,3ks,3la,4i,4s,4y,3ng,4i,4s,4y,3ps,3rs,4y,3th,4s,3ve,2ped,4r,4s,4y,3py,3sy,3us,2rae,4h,4n,4s,4t,4y,3ee,4l,4s,3gy,3ia,4n,3mo,3na,4e,4s,3or,3ra,4o,3ts,3uk,2sed,4s,4y,3ks,3so,3te,4o,4s,2ted,4n,4s,4t,4y,3hs,4y,3is,3on,3te,4s,4y,3us,3za,2uch,3es,3fs,3ld,4e,4s,4y,3ps,3st,4y,2was,3ed,3ie,3ra,2xas,3ie,2yas,3le,4s,2zed,4s,3os,1pret,1rads,1sasa,1tepe,1ucho,3ic,4d,4n,3ko,4s,3or,3ro,3us,2dar,3ge,3if,4m,4r,3ra,2ffs,4y,3ti,2gga,4s,4y,3ho,3il,3os,2hly,2ids,3ls,3rs,4y,3st,2jik,2kim,3ti,2lai,3ct,3ed,4s,4y,3ga,3ie,3la,4s,3se,4h,2mbo,3ms,3ph,4s,3sy,3us,2nds,4u,3ga,4e,4i,4o,4s,4y,3ia,4s,3ja,4s,3ts,4u,2ons,2ras,3ed,4s,4x,3gh,4i,3id,3ks,3ls,4y,3ra,4e,4i,4s,4y,3th,4i,3uk,3va,2sar,3ca,3ed,4e,4r,4s,4t,3ha,3it,3ks,3os,3se,4y,3ta,4h,4s,2tas,3ch,3ed,4r,4s,3ha,3ic,4s,3on,3ti,4s,3um,2vva,2xed,4s,2zak,3zy,1vula,4e,4i,1yall,4s,2lar,2nah,4s,2oid,3ma,3ns,3pe,4s,4y,2sid,4e,2thi,4y,2xos,1zees,0naams,3ns,3ts,2bam,3by,3es,3is,3ks,3la,3ob,2che,4o,3re,2das,2eve,4i,2ffs,2gar,4s,3es,3gy,3or,2hal,2iad,3bs,3ce,3ds,3eo,3fs,3ks,3ly,3ns,3os,3ra,4u,2jib,2kas,3er,3fa,2las,3ed,3la,2mad,4k,4z,3er,3ma,3us,2nas,3ce,3du,3na,3os,3te,4i,4o,4s,4y,3ua,2pas,3ed,4s,3oh,4o,3pa,4e,4y,2ras,3co,4s,3ds,3es,3ic,4s,3ks,4y,3od,3ra,4e,2shi,4o,3is,3on,3us,2tak,3ch,3es,3is,3to,4y,3ya,2uch,3nt,2var,3ed,4s,4w,3vy,2wab,4l,2zar,3es,3zy,1duja,1eafe,3ls,3nt,3ps,3rs,3th,4o,4s,2bby,3ek,4l,2che,3ks,2ddy,2ebs,3fs,3ld,4e,3mb,4s,3ps,3se,3ze,2fie,2gri,4o,3us,2ifs,3st,3ve,2lia,4s,2mas,3ic,3ns,3pt,2nes,3ta,2ons,3sa,3za,2per,3it,2ral,4m,3ds,3fs,3ka,4s,3ol,3ts,4z,3vy,2ski,3ts,4y,2tas,3es,3op,3ta,4s,4y,2uks,3me,4s,2vel,4s,3is,3us,3vy,2wbs,3ed,4l,3ie,3sy,3ts,2xal,3in,3ts,3um,1gaio,3ka,3na,3pi,3ti,2ege,2oma,3ni,2ram,2wee,1ibby,2cad,3ed,4y,3ht,3ks,4y,3ol,2dal,3ed,4s,3or,3us,2efs,3ss,3ve,2fes,3fs,4y,3le,2ger,3hs,3re,3ua,2hil,2kab,4h,4u,2las,3ls,2mbi,4s,4y,3ps,2ner,4s,3on,3ta,2opo,3za,2pas,3et,3py,2qab,2rls,4y,2sei,3in,3se,3us,2tal,3er,4s,3id,3on,3re,4y,3ta,4o,4y,2val,4s,3el,2xed,4r,4s,3ie,2zam,1jirl,1kosi,1moli,4s,1oahs,2bby,2cks,2dal,3dy,3ed,3um,4s,2els,3ma,4e,2gal,3gs,4y,2how,2ias,3ls,4y,3nt,3re,4s,2kes,2les,3le,4s,3os,2mas,3en,4s,3ic,3oi,4s,2nan,4s,3ce,4y,3da,4o,3es,4t,3gs,3ic,4s,3na,4o,4y,3yl,2obs,3is,4t,3ks,4y,3ne,4s,3ps,3ve,2pal,2ria,4e,4s,3ks,3ma,2sed,4r,4s,3hi,3ir,2tal,4m,3er,3um,2ugs,3ja,3ld,4e,4s,3ns,4y,3ps,3st,2vae,4s,3ia,4o,3um,2way,3ds,3ed,3ls,3ts,4y,2xal,4s,3es,2yau,3ed,4s,1rtta,3ya,1sima,1ubby,3ia,2cha,3in,2ddy,3er,3gy,3ie,3zh,2evo,2ffs,2gae,2jol,2ked,4s,2lla,4o,4s,4y,2mbs,3en,3my,3ps,2nks,4y,3ny,3us,2que,2rds,4y,3ls,3rs,3ts,4z,2sed,4s,2tso,4y,1yaff,3la,3ms,2ing,2ong,2ssa,2ung,3se,3ze,0oafos,2ked,4r,3um,2red,4r,2sal,3es,3ts,2ten,4r,3hs,2ves,1bang,2bos,2eah,3li,3ys,2ias,3ed,3it,3ts,2jet,2oes,3le,4i,4s,1ccam,2her,4s,3re,4y,2ker,2ote,2rea,2tad,4n,4s,3ic,3li,3yl,2uli,1dahs,3ls,2eon,3um,2ism,4t,3um,2oom,3rs,3ur,2ums,2yle,4s,1fays,2fed,3ie,2lag,2ter,2uro,1gams,2eed,4s,2gin,2ham,2ive,2led,4r,4s,2mic,2res,1helo,2ias,3ng,2mic,2one,1icks,2dia,2led,4r,4t,2nks,3ts,2ran,1jime,1kapi,3ys,2ehs,2ies,3ng,2ole,2ras,3ug,2tas,1late,2die,3ly,2ehs,3ic,4n,3nt,3os,3um,3yl,2igo,3os,3va,2las,4v,3er,3ie,2ogy,3na,2pae,3es,1masa,2ber,3us,2dah,4s,3da,3eh,2ees,3ns,3rs,2iai,3ts,2lah,2mel,3in,2nes,2ovs,2rah,2uls,1ncer,4s,4t,3us,2des,3ol,2ely,3rs,4y,2gon,2ium,2kus,2lap,4y,2mun,2ned,2sen,2tal,3ic,1oaas,2bit,2hed,2ids,2jah,2mph,2nts,2pak,3ed,3sy,2rie,2ses,2tid,2yah,2zed,4s,3ie,3le,1pahs,3ls,2epe,3ry,2gaf,2ihi,3ng,2pos,2sat,3in,4t,2ter,2zit,1rach,4y,3ls,3ng,4s,4t,3te,2bat,3ed,3ic,2cas,3in,2die,3os,2ead,2fes,3ul,2gia,4c,3ue,2ibi,3el,3go,3xa,2les,3on,4p,2mer,2nee,3is,2ped,3in,2ris,2tet,2val,2zos,1sars,2car,2etr,3ys,2hac,2ier,2kin,2lin,2mic,3ol,2one,2sia,2tia,1taku,3ry,2hyl,2ium,2tar,3os,1ubit,2che,4t,2eds,3ns,2ija,2lks,2mas,2ndy,2pas,3ed,3he,4s,2rey,3ie,2sel,3ia,3ts,2tby,3ed,4n,3ie,3re,4o,3ta,2zel,3os,1vals,2els,3rs,2ism,4t,2oli,4o,2ule,1ware,4i,2che,2ers,2ies,2led,4r,4t,2nio,2res,3ie,2sen,1xbow,2eas,3rs,3ye,2ids,3es,3me,4s,3ne,2lip,2man,3en,2ter,1yama,2ers,1zeki,3na,2zie,0paaho,3ls,3ns,2cai,4s,4y,3er,4s,4y,3ha,3ky,3os,3ta,4s,2dam,4s,3do,3is,3le,3ma,3ou,3re,4i,2ean,3do,3on,2ged,3le,3ne,3od,3ri,2hit,3os,3us,2iks,3ls,3pe,4s,3re,3sa,4e,2kay,3ka,4i,3ua,4l,2lak,4r,4s,4y,3ea,4d,4s,4t,3is,3ki,3la,4s,4u,4y,3my,3pi,4s,3sa,3us,2mby,3pa,2nax,3ce,4h,3ds,4y,3ed,4s,3ga,4s,3im,4r,3ko,4s,3na,4e,4i,4y,3to,2oli,4o,2pad,4s,4w,3es,4y,3pi,4y,3ri,2rae,4s,3ch,4s,3di,4s,4y,3ed,4n,4o,4s,4u,4v,3ge,4o,3id,3ki,4y,3le,4y,3ma,4o,4s,3ol,3ps,3ra,4s,3te,4i,3ve,4o,2sag,4r,3ch,3eo,4s,3ha,4m,3ka,3mo,3py,3se,4u,3ts,2tas,3ed,4e,4l,4n,4r,4s,3ia,4n,3ka,3ly,3ta,4e,4u,3us,2uas,3ls,3xi,2van,4s,3en,4r,4s,3id,4e,4n,4s,3on,3vy,2was,4w,3ed,4r,3ks,4y,3ls,3ns,2xes,2yed,3or,3sd,1eage,4s,3ke,4y,3ls,3ns,3re,4s,4t,3se,4y,3ts,4y,3vy,3ze,2bas,2chs,3ia,3ke,4s,4y,3ts,2des,3is,3on,4s,2ece,3ks,4y,3ls,4y,3ns,4t,3oy,3pe,4s,4y,3ry,3ve,4o,2ggy,3hs,3ma,3os,2ine,4s,3se,4y,3ze,2kan,4u,3ea,4s,3id,4n,3oe,2las,4u,3ch,3es,3fs,3ls,3ma,3og,4n,3sh,3ta,4s,3us,2nds,4u,3ed,4s,3go,3ie,3ks,3na,4i,3se,4y,3ts,2ola,3ns,4y,2pla,4e,3on,4s,3py,3si,2qui,2rae,4i,3ce,4s,3du,4y,3ea,4s,3fs,3is,3ks,3le,4s,3ms,4y,3ne,4s,3og,3ps,3se,4p,4t,3ts,3ve,4o,4s,4y,2sch,3ta,4y,2tar,3os,3re,4i,3ti,4o,2wed,4e,3it,2yse,1fftt,1hage,3ng,3re,4m,3sm,2eer,3me,3ne,3on,3se,2ial,3es,3sh,3zz,2lox,2obe,3ca,3no,4s,3oh,4o,3ta,4s,4y,2pht,2ubs,3ts,4u,2wat,2yla,4e,3ma,3nx,3sa,1iais,3ni,4s,2bal,2cal,4s,3cy,3ey,3hi,3on,4t,3ra,3ul,2eds,3nd,3rs,4t,3ta,4s,3zo,2ght,3ly,3my,2ing,2kas,4u,3ed,4l,4r,4s,4y,3is,3ul,2lae,4f,4o,4r,4u,4w,3ch,3ea,4d,4i,4r,4y,3in,4s,3on,4w,3um,4s,2mas,3ps,2nas,4x,3ce,3da,4s,3ed,4r,3ga,4e,4o,4s,3ko,4s,3na,4y,3ol,4n,4t,3ta,4s,3up,2ons,4y,3us,3ye,4s,2pal,4s,3ed,4t,3id,4s,4t,3py,3ul,2qui,2rai,3ks,3ls,3ns,3og,3re,4i,4s,2sco,3es,3ky,3os,3sy,3te,2tas,3hs,3on,4t,3so,4u,3ta,4u,2uma,4s,2vos,2xes,2yut,2zed,4r,4s,1laas,3ck,3ga,4e,3ig,3nc,4h,3ps,3sh,4m,4t,3ts,4t,4y,3ud,4r,3vs,2eas,3be,4s,3ck,3ep,3in,3na,4e,4o,3on,3sh,3ts,3ws,3xi,2ica,3es,3gs,3ms,3ng,4k,3ps,3sh,2oat,3ce,4k,3ds,3it,3mb,3ng,4k,3ok,4t,3ps,3re,3tz,3uk,4t,3ws,4t,3ye,4s,2uds,3es,3ff,3ke,3ms,4y,3ng,3ot,3ps,3te,4o,4y,2yer,1neus,1oach,3ka,4e,3lo,2bby,3oy,2can,3he,4o,3ks,4y,2dal,3dy,3ex,3ge,4y,3ia,3os,3us,2ena,3ps,3te,2gey,3ge,4y,3os,3ue,2hed,2ilu,3nd,3re,2kal,3ed,4s,4y,3ie,4t,2led,4r,4y,3io,4s,3je,3ks,3lo,4y,3os,3ts,3ys,2mas,3be,3es,3me,4y,3os,3pa,4s,2nce,4y,3dy,3es,4y,3ga,4o,4s,4y,3ks,3or,3to,4s,4y,3zu,2oay,3ds,3ed,4y,3fs,4y,3hs,4y,3ja,3ka,4s,3ly,3ns,3pa,4s,4y,3ri,4t,3ts,4y,3ve,4y,2pes,3ia,3os,3pa,3sy,3up,2rae,4l,3ed,4r,4s,4y,3ge,4y,3in,3ks,4y,3ta,4e,4h,4y,3us,2sca,3et,4y,3ho,3ol,3te,2tae,4i,3ch,3ed,4s,3in,3oo,3ro,3sy,3to,4s,4y,2uce,3ff,4s,4y,3is,3ke,4s,3le,4p,4t,3pe,4t,3rs,3sy,3ts,2vos,2wan,3ie,4n,4s,3lt,3nd,4s,4y,3re,3sy,2xed,4s,2yas,3nt,3ou,3se,2zzy,1raam,3ds,3gs,3hu,3ms,3na,4g,3os,3ps,3se,3te,4s,4t,4y,3us,3ys,2eak,3dy,3ed,4m,4s,3if,3ke,3ms,4y,3nt,3on,4p,3ps,3sa,4e,4t,3ta,3ux,3ve,3xy,3ys,2ial,4n,3cy,3dy,3ef,4r,4s,3gs,3ll,3mi,4p,4s,4y,3ng,4k,3on,3se,4s,3us,2oal,4s,3bs,4y,3dd,4s,3em,3fs,3gs,3in,3ke,3le,4l,3ms,3nk,3ok,4t,3ra,4e,3so,4s,4t,4y,3to,3ul,3wk,4s,3yn,2uno,4t,4y,3ta,2yan,3er,3se,1seud,2haw,3ut,2ias,3on,2oae,4i,4s,3ra,2ych,3op,1tish,2ype,1ubby,3co,3es,3is,3sy,2can,3er,4s,3ka,4s,2ddy,3ge,3ic,3or,3sy,3us,2ers,2ffa,4s,2ggy,3il,2has,2jah,4s,2kas,3ed,4r,4s,4y,3ka,3us,2lao,4s,3ed,4r,4s,3ik,4s,3ka,4s,3li,4y,3mo,3ps,3us,4t,2mas,3ie,3py,2nas,3ce,3ga,4i,4o,4s,4y,3im,3ji,3ka,4s,4y,3ny,3to,4s,4y,2pae,4s,3pa,3us,2rao,4u,3da,4y,3ed,4s,3ga,3in,4s,3ls,3os,3ps,4y,3re,4s,4y,3sy,3ty,2ses,3le,2tas,3er,3id,4n,3on,4s,3ti,4o,4s,4u,3za,2uko,2yas,2zel,3ta,1wned,1yats,2ets,2gal,2ins,2lon,2ned,4s,2oid,3ts,2ral,4n,3es,4x,3ic,3os,3us,2uff,2xed,4s,3ie,4s,1zazz,0qadis,2ids,2jaq,2nat,2pik,1ibla,2las,2pao,1ophs,2rma,1uabs,3ds,3ff,3gs,3ir,4s,3ky,3le,4y,3nk,4t,3re,4l,3ss,3te,4s,3wk,4s,3yd,4s,2bit,2ean,3ck,3ek,4m,3me,3na,3rn,3so,3te,3yn,4s,4u,2ibs,3ch,3ds,3es,3ff,3la,3ms,3na,4e,4k,4o,4s,4t,3po,4s,4u,3re,4l,4t,3st,3ts,2oad,3ds,3if,4n,4s,4t,3ll,3nk,3ps,3rk,4l,3uk,3ys,2ran,3sh,2yte,0raads,3ke,2bat,3ic,4s,2ced,3he,3on,2ddi,4y,3ge,4y,3if,4x,3on,2fee,3fs,4y,3ik,4q,3ts,4y,2gas,3de,3ed,4e,4r,4s,3ga,4s,4y,3is,3us,2hed,3ui,2iah,4s,3ds,3ke,4s,3le,3ne,3rd,3ta,4h,4s,2jas,3es,2ked,4e,4r,4s,3hi,3ia,4s,3ki,3si,3us,2les,3li,2mal,3ee,4s,4t,3ie,4n,4s,3my,3on,3se,4h,3us,2nas,3ce,3do,4s,3ed,4e,4s,3ga,4i,4s,4y,3id,4s,3ke,3ns,4y,3se,3ty,2phe,3in,3pe,3so,2red,4e,4s,3ks,2sam,4s,3ed,4r,4s,3ps,3se,3ta,2tal,4n,4s,3ch,3el,4r,3ha,4e,4s,3oo,4s,3ti,3us,2uli,3ns,3po,2ved,4l,4r,4s,4y,3in,2wdy,3er,3in,3ks,3ly,3ns,2xed,4s,2yah,4s,3ed,3le,4s,3ne,2zai,3ed,4e,4r,4s,4t,3oo,1eadd,3is,3ks,3lo,4s,3me,4s,4y,3ns,3ps,3rd,4s,3st,3ta,4e,3ve,2bab,3be,3ec,3id,4t,3op,3ud,4s,4y,2cal,3ce,4o,4y,3ep,3it,3ks,3ta,4e,4i,4o,3ue,2dan,3ds,4y,3ed,4s,3ia,4d,4f,4g,4p,3ly,3on,4s,4x,3ry,3ub,4g,4x,3ye,2eaf,3ch,3de,4s,3fs,4y,3ks,4y,3ly,3ms,3ns,3rd,3st,3ve,3ze,2fan,3ed,4l,3fo,3is,4x,3ly,3ry,2gar,3es,4t,4x,3go,3ia,4e,3le,3ma,3na,3os,4t,3ur,2hem,2ifs,4y,3ki,4s,3ne,4g,4k,4s,3rd,3st,3ve,2jas,3ig,3on,2ked,4s,4y,2let,3ie,4t,3lo,3os,2man,4p,3en,4t,4x,3ou,2nay,3ds,4u,3ey,3ga,4s,3ig,4n,3ks,3ne,3os,3te,2oil,3rg,2pas,4t,3eg,4n,3in,3la,3os,4t,3ps,3ro,3un,4t,2ran,3ig,2sam,4t,4w,4y,3ee,4s,4w,3id,4t,3od,4l,4w,3to,4y,3ue,4s,2tag,4m,4x,3em,3ia,4e,4n,4p,3ox,2une,3ps,2vet,3ie,3ow,2wan,4x,3ed,4t,3in,3on,3th,2xes,2zes,1habd,2eas,3id,3me,3um,2ies,3me,3ne,2ody,3mb,3ne,2umb,2ymy,3ne,3ta,1iads,3ls,3nt,3ta,4o,2bas,3by,3es,2ced,4r,4s,4y,3he,4t,3in,3ks,2dgy,3ic,2els,3ms,3ve,2fer,3fs,4y,3te,4s,4y,2ggs,3mo,3ol,2kka,3wa,2led,4s,3le,4s,4y,2mae,3ed,4r,4s,3on,3us,2nce,3ds,4y,3es,3ge,4y,3ks,2oja,3ne,3ts,4y,2ped,4s,3ps,2qqs,2shi,3ps,3ts,3us,2tes,3he,3ts,3zy,2vas,3ed,4l,4n,4s,2yal,2zas,1oady,3ke,4y,3ms,3ns,4y,3rs,4y,3te,2bbo,3ed,4r,4s,3le,3ug,4r,2che,2ded,4s,3ny,2ers,2gan,3uy,2han,3es,3un,4s,2ids,3ls,4y,3ns,3st,2jak,3is,2ked,4r,4s,4y,3os,2lag,3eo,3fs,3ly,2mal,3er,3ps,4u,4y,2nde,4o,3eo,4s,3in,3ne,3te,4s,3uk,2ods,3fs,4y,3ks,4y,3ns,3ps,4y,3sa,4e,3ty,2ped,4r,4y,2que,2ral,3es,3ic,4d,4e,3ts,4y,2sal,3co,3ed,4t,3ha,4i,3in,4t,3ps,3sa,4o,3ti,4s,2tal,4n,4s,3ch,3ed,4s,3is,3ls,3on,4s,3ta,4e,4o,4y,2uen,4s,4t,3fs,3gy,3ks,4y,3le,4s,3ms,3ps,4y,3st,3th,4s,2ved,4n,4s,2wed,4l,4n,4t,3ie,3me,3nd,4s,3th,4s,2yet,3ne,3st,2zes,4t,3it,1uach,3na,2bai,4n,3by,3el,4s,3in,4o,3le,4i,3or,3us,2che,4y,3ks,2das,3ds,3es,3ie,4s,2eda,3rs,2ffe,4s,4y,3us,2gae,4l,4s,3gy,2ice,3ng,2khs,2lly,2mal,3bo,3en,4s,3ly,3my,3po,4s,4y,2nce,4h,3ds,3ed,4r,4s,3gs,3ic,3ny,3os,3ts,4y,3up,2ote,2pia,2rps,3us,2sas,3es,3hy,3ks,4y,3ma,3se,3ts,2ths,3in,3ty,2vid,1yals,2bat,2iji,4y,2ked,4s,2mer,3me,2nds,2oti,4s,2per,3in,2the,2ugi,0saags,2bal,3ed,4r,4s,3ha,3in,4r,3ji,3le,3os,4t,3ra,4e,3zi,2cra,4e,2ddo,4y,3es,3he,4u,3ic,4s,3os,3za,2eta,2fed,4s,2gar,4s,3er,4s,3gy,3os,3um,2hab,3eb,3ib,2ice,4k,4s,3ds,3ga,3ls,3ms,3ne,4s,3rs,3st,3th,2jou,2kai,3er,4s,3ia,4s,3ti,2lal,4s,4t,3ep,4t,3ic,4s,4x,3le,3mi,3ol,4p,3pa,4s,3se,3to,3ud,4e,4t,2man,4s,3bo,3ek,4l,4n,4s,4y,3fi,4u,3my,3pi,4s,2nad,3ed,4s,3ga,4h,4o,4s,3ko,3sa,3ts,2ola,2pan,3id,3or,2ran,3ds,3ed,4e,3ge,4o,3in,4r,4s,3ks,4y,3od,4s,3us,3vo,2ser,3in,3se,2tai,4y,3ed,4m,4r,4s,3is,2uba,3ch,3gh,3ls,4t,3nf,4t,3ry,3ts,3ve,2vey,3in,2wah,3ed,4r,2xes,2yas,3ed,4e,4r,3id,3ne,3on,3st,2zes,1cabs,3ds,3ff,3gs,3il,3la,4l,3nd,3pa,4e,4i,3rp,4t,3th,4s,4t,3ud,4p,4r,3ws,2eat,3na,4d,2hav,3if,3mo,3ul,3wa,2ifi,3nd,3re,2lim,2obe,3dy,3gs,3og,4t,3pa,4s,3rp,3te,3ug,4p,3wp,4s,2rab,4e,4g,4n,4t,4w,4y,3im,4p,3ob,4d,4g,4o,4w,2udi,4o,4s,3ff,4t,3gs,3lk,4l,4p,4s,3ms,3ps,3rf,4s,3se,3ta,4e,4s,3zz,2yes,1dayn,2ein,1eame,4s,4y,3ns,3re,3se,3ze,2bum,2cco,3hs,3ts,2der,4s,3ge,4y,3um,2eld,4s,4y,3ps,4y,3rs,2fer,2gar,4s,3ni,4o,3ol,4s,2hri,2ifs,3ls,3ne,3rs,3se,4m,3ty,3za,2kos,3ts,2lah,3es,3fs,4y,3ky,3la,4e,3va,2mas,3ee,4s,3ie,4s,2nas,3es,4x,3gi,3na,3or,3sa,4i,4u,3te,4i,4s,3vy,3za,2pad,4l,3ic,3oy,3po,3ta,4s,2rac,4i,4l,3ed,4r,4s,3fs,3ge,3ia,4c,4n,4r,3ks,3on,4w,3ra,4e,4s,4y,3vo,2sey,3sa,2tae,4l,3er,3hs,3on,3ts,2vak,3ir,2wan,4r,3ed,4l,4n,3in,2xed,4r,3or,3to,4s,2yen,2zes,1hads,3gs,3hs,3ka,4o,4t,3lm,4y,3ma,4s,3nd,4s,3ps,3rn,4t,3sh,3ul,3wm,4s,3ya,4s,2chi,2eaf,4l,4s,3el,3nd,4g,4t,3ol,3rd,4e,4o,3ts,3va,3wn,4s,2iai,3el,4r,4s,3ll,4y,3ms,3ns,3ok,3rr,4s,3sh,4o,4t,3ur,3va,4e,4s,2lep,3ub,2mek,3oe,2oat,3ed,4r,3gi,4s,3ji,4o,3la,3nk,3ol,4n,4s,3pe,3rl,3te,4t,3ud,3wd,3yu,2red,3is,3ow,2tar,3ik,3um,4p,2uba,3le,4n,4s,3ns,3ra,3te,4s,2was,2yer,1ials,2bbs,3ia,3yl,2ces,3ht,3ko,4s,4y,2das,3er,4y,3ha,4e,3le,2eld,3ns,4t,3th,3ur,2fts,2ghs,3il,3la,3na,3ri,2jos,2kas,3er,4s,2lds,3ed,4n,4r,4s,4x,3ks,3ls,3os,3ts,4y,2mar,4s,3ba,3is,3ps,3ul,2nds,3ed,4s,3hs,3ky,3si,2ped,4s,3py,2red,4e,4s,3ih,4s,3oc,3ra,3up,2sal,3es,3ta,4s,2tar,3ch,3ed,3he,3ka,3up,4s,2ver,2xer,4s,3mo,3te,2zar,3el,4r,1kags,3il,3ld,3nk,3rn,4t,3ts,4t,3ws,2ean,4r,3ds,3ed,4f,4n,4r,4s,4t,4v,4z,3gg,4s,3in,3lf,4l,4m,4p,3ne,4s,3os,3ps,3rm,4s,3ts,3ws,2ids,3ed,4y,3mo,4s,3nk,4t,3os,3ps,3rl,4r,3te,4s,3ve,4y,2lim,2oal,3be,3dy,3ff,4s,3gs,3ls,3ol,3rt,3sh,2ran,3ik,3oo,2uas,3gs,2yed,4r,4y,3fs,3re,4s,3te,1labs,3de,3es,3gs,3id,3ke,3ms,3ne,4k,3ps,3rt,3ts,4y,3ws,3ys,2ebs,3ds,3er,3ws,3ys,2ier,3ly,3ms,3pe,4t,3sh,3ts,3ve,2oan,3bs,3es,3gs,3id,3jd,3ka,3mo,3om,4t,3ps,4y,3rm,3ve,3ws,3yd,2ubb,4s,3ed,4s,3ff,3gs,3it,3ms,3rb,4s,3se,2yer,3pe,1maak,3ik,3lm,4t,3rm,3ze,2eek,4s,3ik,3ke,3rk,3ws,2ick,3ly,3rr,4s,3ts,3ze,2ogs,3ko,3lt,3or,4t,3re,4g,3ut,3wt,2ugs,3rs,3sh,3ts,1nabs,3fu,3gs,3ps,3rf,4k,4s,4y,3sh,3th,3ws,2ead,4p,3bs,3ck,3ds,3ed,4s,3ll,2ibs,3ck,3ed,4s,3ft,3gs,3ps,4y,3rt,3ts,3ve,2obs,3ds,3ek,4p,3gs,3ke,3od,4k,4l,4t,3ts,3wk,4s,2ubs,3gs,3sh,2yes,1oaks,3re,4s,3ve,2bas,2cas,3es,3ia,3ko,3le,2das,3dy,3ic,3om,2far,3ta,4s,4y,2ger,2hur,2ily,2jas,3us,2kah,3en,4s,3ol,2lah,4n,4s,3de,4i,4o,4s,3ed,4i,4r,4s,3on,4s,3um,4s,2man,4s,2nce,3de,3es,3go,4y,3ly,3ne,3se,4y,2oey,3ks,4y,3le,4s,3ms,3ps,3te,4s,2phs,4y,3or,3py,3ra,2ral,4s,3bi,4o,4s,3da,4o,4s,3ed,4e,4l,4r,4s,4x,3go,3ns,3ra,3ta,3us,2ths,3ol,3to,2uce,4t,3gh,3ks,3ly,3ms,3py,3rs,3se,3ts,2war,3ce,3ed,3ff,4s,3le,4s,3ms,3nd,4e,3ps,3se,3th,2xes,2yas,3le,3uz,2zin,1pack,4y,3do,4s,3ed,4r,4s,3gs,3hi,3il,4n,4t,3ke,3ld,4e,4l,4t,3ms,3ne,4g,3rd,4s,4t,3te,4s,3ul,3wl,4s,3yd,4s,3za,4z,2eal,4n,4t,3ct,3el,4r,3il,4r,3ks,3ld,4k,3os,3sh,3ts,3ug,3ws,4y,2ial,3ca,4k,4s,3de,3er,3ff,4s,3ks,3le,3ms,3na,4k,4s,3rt,4y,3ts,4z,3vs,2lay,3og,2ode,4s,3om,4r,4t,3rk,3sa,4h,4o,2rad,4g,4t,3ed,4w,3it,3od,4g,3ue,4g,2uds,3ed,4r,4s,3gs,3le,3me,4y,3ta,2yal,3re,1quab,4w,3ee,4g,3it,4z,1rsly,1tabs,3de,3gs,4y,3ig,3ne,4g,4s,3ph,4s,3rn,4r,4y,3tu,3un,3ws,2ean,4r,3dd,4e,4s,3ek,4m,4n,4z,3ik,4l,3la,4e,4l,3me,3nd,4o,4s,4t,3pt,3re,3ts,3ws,4y,3ys,2ich,3ed,4s,3lb,4e,3me,4s,4y,3pa,4e,3re,4k,4p,4s,3ve,4y,2oae,4i,4s,4t,3bs,3ep,3gs,4y,3it,3ln,3ma,3nd,4g,4k,4n,3ok,4r,3pe,4t,3ss,3ts,4t,3un,4p,4r,3wn,4p,4s,2rad,4e,4g,4k,3ep,4w,3ia,4g,4m,3op,4w,4y,3um,2ubs,3cs,3de,3ll,4m,3mm,4s,3ns,3pa,4e,3re,4t,3sh,2yed,4s,3li,4o,3me,4y,3re,3te,1ubah,4k,4s,3by,3er,3ha,2cci,3ky,3re,2dan,3ds,3or,3sy,2ent,3rs,3te,4s,4y,2gan,3hs,3os,2hur,2ids,3nt,2jee,2khs,3is,3uk,2lci,3fa,4o,3ks,3ls,3ph,3us,2mis,3ma,3os,3ph,4s,2nis,3ks,3na,4s,3ts,3up,2ona,2ped,4s,2rah,4l,4s,4t,3ds,3ed,4s,3fs,4y,3gy,3ra,2sed,4s,3us,2tor,3ra,3ta,1wabs,3ck,3ds,3ge,4s,3il,4n,3le,4y,3my,3ng,4k,4s,3ps,4t,3rd,4e,4f,4t,3ts,3yl,4s,2eal,3de,3ed,4l,4r,4s,3ir,3lt,3rf,3ys,2ies,3gs,3le,3ms,3nk,3pe,3re,3th,4s,3ve,3zz,2obs,3le,4l,4n,3ps,4t,3ts,3un,1ybbe,3il,3oe,4w,2cee,4s,3on,2eds,3ns,2ker,4s,2lis,3ph,3va,2mar,2nch,4s,3ds,3ed,4s,2ped,4s,3hs,2rah,3en,2sop,2the,2ver,0taals,3ta,2bac,3er,4s,3id,4s,3la,4s,3or,4s,3un,4s,2can,3es,4t,3he,4i,4o,4s,3ks,3os,3ts,2dah,2els,2fia,2ggy,3ma,3ua,2has,3rs,2iga,4s,3ko,3ns,3ra,3sh,3ts,2jes,2kas,3hi,4t,3in,4s,3ky,2lak,4q,4r,4s,3cs,4y,3ea,4r,3ik,3ky,3ls,3ma,3pa,3uk,4s,2mal,4s,3ed,4s,3in,4s,3ps,2nas,3ga,4i,4s,3hs,3ia,3ka,4y,3na,3su,4y,3te,4i,4o,4y,2pas,3ed,4n,4t,3is,3pa,3us,2ras,3do,4s,3ed,4s,3ga,4e,3ka,3ns,3oc,4k,4s,3ps,3re,4y,3se,4i,3te,4s,4y,3zy,2sar,3ca,3ed,4r,4s,3sa,4e,4o,3to,2tar,3er,4s,3hs,3ie,3ou,3ts,3us,2ube,3ld,3on,3pe,3ts,4y,2vah,4s,3er,2waf,4i,4s,3ed,4r,3ie,3se,3ts,2xed,4r,3ol,4n,4r,3us,2yra,2zza,4e,1eade,4s,3ed,3ks,3ls,3ts,3ze,2chs,4y,3ta,3um,2els,3ms,3nd,4e,4y,3rs,3ts,2ffs,2ggs,3ua,4s,2hee,3rs,2iid,3ls,3nd,4s,2kke,2lae,3co,3es,4x,3ia,4c,3ly,3oi,4s,2med,4s,3pi,4t,3se,2nch,3du,3es,3ge,3ia,3ne,4o,4y,3on,3ty,3ue,2pal,4s,3oy,2rai,4s,3ce,3ek,4s,3fe,4s,3ga,3ne,4s,3re,3ts,3za,2sla,3ta,4e,2tes,3hs,3ra,4i,2uch,3gh,2wed,4l,3it,2xes,3ta,1hack,3gi,3im,3le,4i,3na,4e,4g,4s,4x,3rm,4s,3ws,4t,4y,2ebe,3ca,3ed,4k,4s,3gn,3ic,4n,3lf,3ma,3ns,3or,4w,3rm,3sp,3te,3ws,4y,2igs,3lk,4l,3ne,4s,3ol,3rl,2oft,3le,4i,3ro,4p,3ts,3us,3wl,2rae,4w,3id,4p,3oe,2uds,3gs,3ja,3nk,3rl,3ya,2ymi,4y,1ians,3re,4s,2cal,3ca,3ed,4s,3hy,3ks,4y,2ddy,3ed,2efs,3rs,2ffs,3os,3ts,2ges,3on,2kas,3es,3ia,4s,3ka,2lak,3ed,4r,3ls,4y,3th,4s,2mbo,3on,3ps,2nas,3ct,3ds,3ea,4d,4s,3ge,4s,3ks,3ny,3to,4s,4y,2pis,3py,3up,2rls,3os,3rs,3th,2tar,4s,3ch,3er,3hi,3in,4r,4s,3re,3ty,3up,2yin,3ns,2zes,3zy,1oads,4y,3ze,2cks,4y,3os,2dde,3ea,3os,2eas,2ffs,4y,3ts,3us,2gae,4s,3ed,4s,3ue,2hos,2idy,3le,4s,3ng,3se,3ts,4y,2kay,3ed,4r,4s,3os,2lan,4r,4s,3ed,4s,3ls,4y,3ts,3us,3yl,2man,3bo,4s,3en,4s,3ia,4n,3me,3os,4z,2ndi,4o,3ed,4y,3gs,3ka,4s,3ne,3us,2oms,3ts,2ped,4e,4k,4r,4s,3he,4i,4s,3is,3oi,4s,3py,2que,2ran,4s,3cs,3es,3ic,4i,3os,4t,3rs,3se,4i,4k,3ta,4e,4s,3us,2sas,3ed,4s,3hy,3sy,3yl,2ted,4r,4s,3ty,2uks,3ns,3se,4y,3ts,3ze,4y,2wai,3ed,3ie,3no,4y,3se,4y,3ts,3ze,4y,2yed,4r,3on,4s,2zed,4s,3ie,1rabs,3ds,4y,3ga,4i,4s,4u,3ik,3ms,3nk,4q,4t,3po,4t,3ss,3ts,4t,3ve,3yf,2eck,3ed,4n,3fa,3if,3ks,3ma,4s,3ss,4t,3ts,3ws,3yf,4s,2iac,3de,3er,3fa,4f,3go,4s,3ke,3ld,4l,3ms,3ne,4s,3ol,4r,4s,3py,3st,2oad,4k,4t,3ck,3de,4s,3gs,3is,3ke,3mp,3na,4c,4e,4k,4s,3oz,3po,3th,4s,3ws,3ys,2ued,4s,3go,4s,3ll,3ss,2yer,3ke,3ma,3ps,1sade,4i,3rs,2ked,2uba,4o,1uans,3rt,3th,2bae,4r,4s,3by,3ed,2cks,2fas,3fe,4s,3ts,4y,2gra,2ile,3na,3sm,2ktu,2les,3pa,4s,3si,2mid,3ps,4y,2nas,3ds,3gs,3ny,2pek,3ik,3le,2que,2rds,3fs,4y,3me,4s,3nt,3on,3ps,3rs,2shy,3ks,4y,2tee,4s,3ti,4y,3us,2xes,2yer,1waes,3ls,3nk,3ts,3ys,2eel,4n,4p,4r,3rk,4p,2ier,3gs,3ll,4t,3nk,4y,3re,4k,4p,3te,4s,2ocs,3er,3nk,2yer,1yees,3rs,2iyn,2kes,2ler,2mps,2nde,3ed,4s,2pal,3ey,3ic,3os,3ps,3to,2ran,3ed,3os,2the,1zars,0ubacs,2ity,1dals,2ons,2yog,1gali,2ged,1hlan,2uru,1kase,1lama,3ns,2ema,2min,3os,2nad,4e,4r,4s,2pan,2vas,2yie,2zie,1mami,2bel,4r,3le,3os,3re,2iac,4k,4q,2mah,4s,3ed,2ped,3hs,3ie,3ty,2rah,4s,1nagi,3is,3pt,3rm,4y,3us,2bag,4n,4r,3ed,3id,3ox,2cap,3es,3ia,3os,4y,3us,2dam,3ee,3os,3ug,2eth,2fix,2gag,3et,3od,4t,3um,2hat,3ip,2ica,3os,2jam,2ked,4t,4y,3id,3ut,2lap,4w,4y,3ed,4g,4t,3id,2mad,4n,3ew,3ix,2ode,3ld,3wn,2pay,3eg,4n,3in,3ly,3ot,3ut,2red,3id,4g,4p,2saw,4y,3ee,4w,4x,3od,3ub,2tag,4x,3in,2wet,3it,3on,1pbow,3ye,2dos,3ry,2end,2ful,2jet,2lay,3ed,3it,2ped,2ran,3un,2see,4y,2tak,3er,3ie,1raei,3li,3os,3re,4i,3se,3te,2bex,3ia,2dee,2eal,4s,3do,3ic,4d,3na,4t,2ger,2ial,3te,2man,2nal,3ed,2ped,2sae,3id,3on,2ubu,3pa,2vas,1sens,3ta,2nea,3ic,2que,2tad,3er,2ure,4y,1teri,4o,1veal,4s,2ula,0vacas,4y,3ua,4i,4o,2das,3ed,4s,3ge,2gal,3us,2ids,3ls,3re,4s,4y,2jra,2kas,3il,2les,3is,3li,3se,2mps,4y,2nda,3ed,4s,3ga,4s,3ts,2ped,4r,4s,2ran,4s,3da,4o,4y,3ec,4s,3ia,4x,3na,3us,3ve,2sal,3ts,4y,2tas,3ha,3ic,3je,3os,3us,2uch,3te,4s,2wte,2xes,1eale,4s,4y,2ena,3ps,3rs,4y,2gas,3es,3go,3ie,3os,2hme,2ils,4y,3ny,2lar,3ds,4t,3es,3ls,3um,2nae,4l,4s,3ds,4u,3ey,3ge,3in,3ti,4s,3us,2rba,3de,3ra,4e,4y,3sa,4t,3te,4s,4u,2spa,3ta,2tch,2uve,2ves,2xed,4r,4s,3il,2zir,1ials,3nd,2bed,4s,4x,4y,2ced,4s,3hy,3us,2ers,3ux,3wy,2fda,3fs,2gas,3ia,2lde,3er,3le,4i,4s,2men,2nal,4s,3ca,3ed,4r,4w,3ho,3ic,3ny,3os,3ts,2old,4s,2red,4o,4s,3ga,4e,4o,3id,3ls,3tu,2sed,4s,3ie,3na,4e,3on,3to,2tas,3ex,3ro,3ta,2vas,4t,3da,3er,4s,3os,3re,2zir,3or,1last,2eis,2ies,2ogs,1oars,2bla,2cab,3es,2ddy,3ou,3un,2ema,2gie,2ici,3ds,3le,3ps,2lae,4r,3ed,4s,4t,3ke,4s,3ta,4e,4i,3va,4e,2mer,2uge,3lu,2wed,4r,2xel,4s,2zhd,1raic,2ils,2oom,3us,4w,3ws,1uggs,4y,3hs,4y,2lgo,3ns,3va,2tty,1ygie,0waacs,2cke,4o,4s,2das,3ds,4y,3ed,4r,4s,3ge,3is,3ts,2ffs,3ts,2ged,3ga,3yu,2hay,3ey,3oo,2ide,3fs,4t,3ls,3ns,3rs,3te,2kas,3ed,4n,4r,4s,3fs,2ldo,4s,3ed,4r,3ie,4s,3la,4y,3ty,2med,4s,3us,2nds,3ed,4s,4y,3gs,3ks,4y,3le,4y,3na,3ta,4y,3ze,2qfs,2rbs,4y,3ed,4s,4z,3ks,3ms,3ps,3re,3st,3ts,2ses,3hi,4y,3ms,3ps,4y,3ts,2tap,2uff,3gh,3ks,3lk,4s,3rs,2ved,4y,2was,3es,3ls,2xed,4r,4s,2yed,2zir,3oo,1eald,4s,3mb,3ns,2bby,2cht,2del,3gy,2eis,3ke,3ls,3ms,3ns,4y,3ps,4y,3st,3te,4s,2fte,4s,2ids,3ls,3rs,3se,3ze,2kas,2lds,3ke,4s,4t,3ly,3ts,2mbs,2nds,3ge,3ny,3ts,2rfs,3os,3sh,2sts,2tas,3ly,2xed,4s,1hamo,4s,3ng,3ps,3re,3ta,3up,4r,2eal,4r,3ek,4n,4p,3ft,3lk,4m,3ns,3ts,3ws,3ys,2ids,3es,3ft,3gs,3lk,3ms,3ns,3os,3ps,4t,3rr,4s,3sh,4s,4t,3ts,4y,3zz,2omp,3of,4t,3ps,3rl,4t,3so,3ws,2ump,3ps,2yda,1icca,3ks,4y,2ddy,3es,2els,2fed,4s,4y,3ie,3ts,4y,2gga,4y,2kis,2lco,3ds,3ed,4s,3ga,3is,3ja,3ts,2mps,2ned,4y,3ge,4y,3ks,4y,3na,4s,3os,3ze,2ped,4r,4s,2rer,3ra,4i,2sed,4s,3ha,4t,3ps,3ts,2tan,3ed,4s,3he,4s,4y,2ved,4r,2zen,4s,3zo,1oads,4y,3ld,2cks,2dge,4y,2ful,2jus,2ker,3ka,2lds,3fs,3ly,3ve,2mas,3bs,4y,3yn,2nga,4i,3ks,4y,3ts,2oed,3fs,4y,3ld,4s,3ns,3ps,4y,3se,4h,3tz,2rky,3my,3ts,2wed,4e,3se,2xen,1rang,3pt,3st,3te,3wl,2ens,2ick,3ed,4r,4s,3ts,2oke,3ot,3th,2yer,1uddy,3us,2ffs,2lls,2nga,2rst,2ses,3hu,3sy,2xia,1yled,4s,2nds,3ns,2ted,4s,3he,0xebec,2nia,4c,3on,2ric,3us,1oana,2los,1rays,1viii,1ylan,3em,3ic,3ol,3yl,2sti,4s,0yaars,3ss,2bas,3ba,4y,2cca,3ka,4s,2dda,2ffs,2ger,4s,3is,3na,2ird,2jna,2kka,3ow,2les,2men,3pa,4y,3un,2ndy,3gs,3ks,2pok,4n,3ps,4y,2rak,3co,3er,3fa,3ks,3ns,3ra,4s,3ta,4o,2tes,3ra,2uds,3ld,3ps,2wed,4y,3ls,3ns,4y,3ps,2yas,1bore,1clad,3ed,2ond,1drad,3ed,1eads,3hs,3lm,3ns,3rd,2cch,3hs,4y,2des,2eds,3ek,3sh,2ggs,2lks,3ls,3ms,3ps,3ts,2nta,4e,2rba,3ds,3ks,2ses,3ks,3ts,4y,2tis,3ts,2uch,3ks,4y,2ven,4s,2wen,2xed,4s,1fere,1iked,4s,2lls,2nce,2pes,3py,2rds,3ks,3rs,3th,2tes,3ie,1lems,2ide,4s,3ke,2kes,1molt,2pes,1obbo,4y,2cks,2del,3hs,3le,2gas,3ee,3hs,3ic,4n,4s,2hah,4y,2ick,2jan,2kan,3ed,4g,4l,4r,4s,3ul,2lks,4y,3ps,2mim,3ps,2nic,4s,3ks,3ny,2ofs,3ps,2pos,3po,2res,3ga,3ks,3ps,2uks,3rn,4t,3se,2wed,4s,3ie,3ls,3sa,3za,2yos,1rapt,2ent,2ivd,2neh,1same,1tost,1uans,2cas,3ca,4h,3ko,4s,4y,2fts,2gas,2ked,4s,3ky,3os,2lan,3es,2mmo,3ps,2pon,3py,2rta,4s,2zus,0zabra,2cks,2ida,4e,4y,2kat,2mac,4k,4n,3bo,3ia,4s,2nja,3te,3za,4e,2ppy,2rda,3fs,3is,2tis,2wns,2xes,2yde,3in,2zen,1eals,2bec,3ub,4s,2das,2era,2ins,2ndo,2rda,3ks,3os,2sts,2tas,2xes,2zes,1homo,2ush,3zh,1ibet,2ffs,2gan,2krs,2las,3ch,3la,4s,2mbi,4s,2nco,4s,4y,3eb,4s,3gs,4y,3ke,4y,3os,2ppo,4y,2ram,2tis,3ty,2zel,3it,1lote,4y,1oaea,2bos,3us,2cco,2eae,4l,4s,2ism,4t,2kor,2lle,2mbi,2nae,3da,3ed,4r,3ks,2oea,4y,3id,3ks,3ms,4y,3ns,3ty,2ppa,4o,2ril,4s,3ro,3se,2uks,2wee,3ie,1ulus,2pan,4s,3pa,2rfs,2zim,1ygal,3on,2mes,3ic","puzzles4":[["acid","glad","Open ladder",4],["head","tail","Coin Toss",5],["back","note","Open ladder",6],["ball","earn","Open ladder",4],["band","help","Open ladder",5],["seed","tree","From the Ground Up",5],["bang","tiny","Open ladder",6],["base","lift","Open ladder",5],["bath","rent","Open ladder",6],["cold","warm","Weather Shift",4],["bear","text","Open ladder",4],["beat","wild","Open ladder",5],["beer","wine","Open ladder",6],["slow","fast","Pick Up Pace",6],["bell","hold","Open ladder",4],["belt","seen","Open ladder",5],["best","word","Open ladder",6],["hard","easy","Smooth Sailing",4],["bike","hand","Open ladder",5],["bill","wave","Open ladder",6],["blow","feed","Open ladder",4],["lost","find","On the Map",5],["boat","plot","Open ladder",5],["bold","died","Open ladder",6],["bond","tiny","Open ladder",4],["hate","love","Change of Heart",4],["bone","hide","Open ladder",5],["book","disk","Open ladder",6],["boot","soft","Open ladder",4],["wind","calm","After the Gale",5],["born","skin","Open ladder",5],["bulk","mini","Open ladder",6],["burn","down","Open ladder",4],["fire","heat","Campfire",5],["bush","life","Open ladder",5],["busy","down","Open ladder",6],["cafe","mile","Open ladder",4],["book","read","Page Turner",5],["cake","find","Open ladder",5],["call","beer","Open ladder",6],["came","mile","Open ladder",4],["dusk","dawn","All Night",5],["cape","wild","Open ladder",6],["card","need","Open ladder",4],["care","pick","Open ladder",5],["rise","fall","Tides",6],["cart","room","Open ladder",6],["cash","rise","Open ladder",4],["cast","wife","Open ladder",5],["rock","sand","Erosion",4],["cell","load","Open ladder",6],["cent","head","Open ladder",4],["char","flag","Open ladder",5],["lead","gold","Alchemy",4],["chat","feel","Open ladder",6],["chip","step","Open ladder",4],["clay","trip","Open ladder",5],["coal","fire","Furnace",6],["clip","know","Open ladder",6],["cold","well","Open ladder",4],["come","talk","Open ladder",5],["king","duke","Royal Court",4],["cook","want","Open ladder",6],["cool","well","Open ladder",4],["copy","down","Open ladder",5],["wood","fire","Kindling",4],["core","rush","Open ladder",6],["cost","park","Open ladder",4],["crew","slot","Open ladder",5],["ship","dock","Safe Harbor",6],["cute","laid","Open ladder",6],["dark","word","Open ladder",4],["date","risk","Open ladder",5],["lake","pond","Still Water",5],["dead","mile","Open ladder",6],["deal","feet","Open ladder",4],["dean","scan","Open ladder",5],["hill","peak","Summit Push",5],["dear","star","Open ladder",6],["deck","rich","Open ladder",4],["deep","seat","Open ladder",5],["fish","hook","Cast a Line",7],["desk","milk","Open ladder",6],["died","teen","Open ladder",4],["diet","sort","Open ladder",5],["fork","dish","Table Setting",6],["dish","love","Open ladder",6],["disk","pack","Open ladder",4],["dose","wind","Open ladder",5],["hand","foot","Head to Toe",5],["down","busy","Open ladder",6],["draw","blow","Open ladder",4],["drop","lock","Open ladder",5],["talk","word","Conversation",6],["dual","wild","Open ladder",6],["dust","went","Open ladder",4],["earn","join","Open ladder",5],["song","tune","Melody",4],["ease","copy","Open ladder",6],["east","life","Open ladder",4],["face","mind","Open ladder",5],["bell","ring","Recess",6],["fact","cell","Open ladder",6],["fail","mile","Open ladder",4],["fair","sale","Open ladder",5],["desk","seat","Homeroom",6],["fall","tube","Open ladder",6],["farm","wood","Open ladder",4],["fast","wife","Open ladder",5],["camp","tent","Under Stars",5],["fear","rush","Open ladder",6],["feed","hard","Open ladder",4],["feel","jean","Open ladder",5],["coin","bank","Piggy Jar",5],["feet","lord","Open ladder",6],["fell","hold","Open ladder",4],["felt","salt","Open ladder",5],["corn","meal","Millstone",6],["fill","want","Open ladder",6],["find","male","Open ladder",4]],"puzzles5":[["alone","phone","Open ladder",4],["black","white","Monochrome",8],["baker","later","Open ladder",5],["basic","novel","Open ladder",6],["basin","cover","Open ladder",7],["plant","bloom","Greenhouse",6],["batch","beach","Open ladder",4],["belly","party","Open ladder",7],["bench","pitch","Open ladder",4],["beach","coast","Shoreline",6],["berry","heard","Open ladder",5],["black","twice","Open ladder",6],["blade","pride","Open ladder",7],["sleep","dream","REM Cycle",6],["blame","trade","Open ladder",4],["blank","trunk","Open ladder",5],["blend","craft","Open ladder",6],["brick","stone","Masonry",8],["blind","grown","Open ladder",7],["block","stock","Open ladder",4],["blood","float","Open ladder",5],["plate","spoon","Dinnerware",8],["booth","trash","Open ladder",7],["brain","grace","Open ladder",5],["brake","blame","Open ladder",6],["brain","think","Deep Focus",7],["bread","flood","Open ladder",4],["break","block","Open ladder",5],["breed","thick","Open ladder",6],["trade","stock","Market Bell",7],["brick","green","Open ladder",7],["bride","twice","Open ladder",4],["bring","phone","Open ladder",5],["wheat","bread","Harvest Loaf",6],["brown","trace","Open ladder",6],["brush","clean","Open ladder",7],["bunch","peace","Open ladder",4],["spark","flash","Lightning",6],["carry","taste","Open ladder",5],["catch","reach","Open ladder",6],["charm","heavy","Open ladder",7],["thick","slice","Breadboard",4],["chart","spare","Open ladder",4],["chase","heavy","Open ladder",5],["cheat","creek","Open ladder",6],["money","banks","Vault",5],["check","brake","Open ladder",7],["chest","brush","Open ladder",4],["chick","grace","Open ladder",5],["store","shops","Main Street",5],["child","bride","Open ladder",6],["chose","still","Open ladder",7],["clean","bread","Open ladder",5],["stone","slate","Quarry",4],["click","crash","Open ladder",6],["clock","wrong","Open ladder",7],["clone","store","Open ladder",4],["train","plane","Transit",7],["close","leave","Open ladder",5],["coast","chose","Open ladder",7],["cover","motel","Open ladder",4],["words","lines","Poetry",6],["crack","thank","Open ladder",5],["craft","blend","Open ladder",6],["crash","brown","Open ladder",7],["stage","scene","Curtain",5],["creek","treat","Open ladder",4],["crime","prove","Open ladder",5],["crown","grand","Open ladder",6],["black","shade","Charcoal",5],["curve","sauce","Open ladder",7],["drawn","grand","Open ladder",5],["drink","stack","Open ladder",6],["beach","shore","Tidewater",8],["drunk","break","Open ladder",7],["dying","chick","Open ladder",5],["fever","woman","Open ladder",7],["grain","bread","Millstone",8],["flame","trade","Open ladder",5],["flash","chest","Open ladder",6],["float","dream","Open ladder",7],["pages","books","Chapter",8],["force","gauge","Open ladder",4],["forty","route","Open ladder",6],["frank","saint","Open ladder",7],["sharp","point","Pencil",8],["grace","pride","Open ladder",4],["grain","blood","Open ladder",6],["grand","creek","Open ladder",7],["blank","sheet","Fresh Page",7],["grant","blend","Open ladder",4],["green","blind","Open ladder",5],["grove","bride","Open ladder",6],["boots","shoes","Footwear",6],["grown","grant","Open ladder",7],["guide","spice","Open ladder",4],["heard","booth","Open ladder",6],["score","goals","Final Whistle",8],["horse","force","Open ladder",7],["house","noise","Open ladder",4],["judge","bingo","Open ladder",5],["later","rider","Open ladder",6],["layer","basic","Open ladder",7],["leave","heard","Open ladder",6],["level","paper","Open ladder",7],["loose","rough","Open ladder",4],["lover","woman","Open ladder",5],["lunch","leave","Open ladder",7],["lying","bring","Open ladder",4],["manor","river","Open ladder",5],["match","reach","Open ladder",6],["medal","cover","Open ladder",7],["model","novel","Open ladder",4],["mouse","touch","Open ladder",5],["never","river","Open ladder",4],["noise","rough","Open ladder",6],["paint","chick","Open ladder",7],["paper","wider","Open ladder",4],["party","curve","Open ladder",5],["paste","nurse","Open ladder",6]],"k4":"0abba,2le,1ces,2id,2me,2ne,2re,2ta,3s,1dds,1ero,1ged,3s,1ide,2ms,1kin,1las,2ba,2ec,2fa,2ly,2ma,2oe,2ps,2to,1men,2id,2mo,2ps,1nal,2na,2on,2te,3i,3s,1pex,1qua,1rch,2ea,3s,2ia,3d,2ms,3y,2ts,1sks,1tom,1unt,2ra,2to,1vid,1way,1xel,3s,2is,2le,0babe,3y,2ch,3k,2gs,2ht,2il,3t,2ke,2ld,3l,3m,2nd,3g,3k,3s,2rb,3d,3e,3k,3n,3s,2se,3h,3s,2th,3s,2ys,1ead,3m,3n,3r,3t,3u,2ds,2ef,3r,3s,2ll,3t,2nd,3t,2rg,2st,2ts,1ias,2ds,2ke,2ll,2nd,3s,2rd,2te,3s,1lah,2ew,2oc,3w,2ue,3r,1oat,2dy,2il,2ld,3t,2mb,2nd,3e,2ok,3m,3t,2re,3n,2ss,2ts,2ut,2wl,3s,2ys,1ras,2ed,3w,2it,2os,1uck,2ds,2ff,2gs,2lb,3k,3l,2mp,2nk,2rn,3r,3y,2sh,3t,3y,2ys,2zz,0cafe,2ge,2in,2ke,2lf,3l,3m,2me,3p,3s,2ne,3s,3t,2pe,3s,2rd,3e,3p,3s,3t,2sa,3h,3t,2ts,2ve,1ell,2nt,1had,3p,3r,3t,2ef,3w,2ic,3n,3p,3t,2op,3w,1iao,2te,3y,1lad,3m,3n,3w,3y,2ip,2ub,3e,1oal,3t,2bb,2co,2ed,2il,3n,2ke,2la,3d,3t,2ma,3b,3e,2ne,3n,3s,2ok,3l,3p,2pe,3s,3y,2rd,3e,3k,3n,3y,2st,2te,2up,2ve,2ws,2zy,1rab,2ew,2ib,2op,3w,1ube,3s,2es,2ff,2lt,2ps,2rb,3e,3l,2te,3s,1yan,0dads,2me,3p,3s,2re,3k,3n,3t,2sh,2te,2wn,2ys,1ead,3f,3l,3r,2bt,2ck,3o,2ed,3p,3r,2li,2mo,2nt,3y,2sk,1ial,2ce,2ed,3s,3t,2me,2ne,3g,2re,3t,2sc,3h,3k,2va,3e,1ock,3s,2gs,2ll,2me,2ng,2om,3r,2rm,2se,2ts,2ve,2wn,1rag,3m,3w,2ip,2op,2ug,3m,1ual,2ck,3t,2de,2el,3s,2ff,2ke,2ll,3y,2mb,2ne,2sk,3t,2ty,1yer,3s,0earn,3s,2se,3t,3y,2ts,1cho,1dge,2it,1ggs,1nds,2vy,1pic,1uro,1ver,2il,1xam,2ec,2it,2po,1yed,3s,0face,3t,2de,2il,3r,2ke,2ll,2me,2ns,2re,3m,2st,2te,3s,2ux,2ve,1ear,3t,2ed,3l,3s,3t,2ll,3t,2rn,1iat,2fe,2gs,2ll,3m,2nd,3e,3s,2re,3m,2sh,3t,2ts,2ve,1lag,3p,3t,3w,2ea,3d,3e,3w,3x,2ip,2op,3w,2ux,1oam,2il,2ld,3k,2nd,3t,2od,3l,3t,2re,3k,3m,3t,2ul,3r,1ree,2og,1uel,2ji,2ll,2nd,2ry,2se,0gain,2la,3s,2me,2ng,2ps,2te,2ve,2ys,2ze,1ear,2ms,2ne,2ts,1ift,2gs,2ll,2mp,2rl,2ve,1lad,2en,2ow,2ue,1oal,3t,2ds,2ld,3f,2ne,3g,2od,2re,2wn,1rab,3d,3m,3n,3y,2ew,3y,2id,3m,3n,3p,2ow,1ulf,3l,2ns,2ru,2ts,2ys,1yms,0hack,2ha,2il,3r,2lf,3l,3o,3t,2nd,3g,3k,2rd,3e,3m,3p,3t,2st,2te,3h,3s,2ul,2wk,2ys,2ze,1ead,3l,3p,3r,3t,2ck,2el,2ld,3m,3p,2mp,2rb,3d,3e,3o,3s,1ide,2gh,2ke,2ll,2nt,2ps,2re,2ts,1old,3e,3t,3y,2me,3o,2ng,2od,3k,3p,2pe,2rn,2se,3t,2ur,2we,1ubs,2ge,3s,2lk,3l,2ng,3k,3s,3t,2rt,2sh,1ymn,2pe,0ibis,1con,1dea,2le,2ol,1nch,2fo,2ks,2ns,1ons,1ris,2on,1sle,0jade,2il,2ke,2ms,2rs,2ws,2ys,2zz,1eep,2ss,2ts,2ux,2ws,1ill,2ve,1obs,2ey,2in,2ke,2sh,1ump,2nk,2ry,0kart,1een,3p,2no,3t,2pt,2rn,2ys,1han,1ick,2ds,2ll,2nd,3g,2ss,2te,3s,2wi,1nee,3w,2it,2ob,3t,3w,1ris,0labs,2ce,3k,2dy,2id,2ke,2mb,3e,3p,2nd,3e,3g,2ps,2rs,2st,2te,2va,2wn,3s,2ys,2zy,1ead,3f,3k,3n,3p,2ft,2gs,2nd,3s,3t,2ss,3t,2ts,2vy,1iar,2bs,2ck,2ed,3n,3s,3u,2fe,3t,2ke,2ly,2ma,3b,3e,3o,3p,2ne,3g,2on,2ps,2ra,2sp,3t,2te,2ve,1oad,3n,2ch,3k,2ft,2gs,2ne,3g,2ok,3p,2rd,3e,2se,3s,3t,2ts,2ud,2ve,2we,3s,1uck,2lu,2mp,2na,3g,2re,2sh,3t,1ynx,0mach,2de,2ge,3s,2id,3l,3n,2ke,2le,3l,2ma,2ns,2ps,2rc,3e,3s,3t,2sk,3s,3t,2te,3h,3s,2xi,2ya,3o,2ze,1ead,3l,3n,3t,2et,2lt,2mo,2nu,2re,2sa,3h,3s,2ta,3h,1ice,2di,2ld,3e,3k,3l,2me,2nd,3e,3t,2ss,3t,1ock,2ds,2jo,2ld,3e,2ms,2nk,3o,2od,3n,2ss,2ve,1ugs,2le,2se,2te,1yth,0nail,2vy,1ear,3t,2ck,2ed,2on,2ss,3t,2ts,2ws,2xt,1ice,2ne,1oel,2ir,2ne,2on,2pe,2rm,2se,2te,2un,3s,2va,1uke,2ts,0oaks,2th,1bey,1dds,2or,1ffs,1ils,1kay,1lds,1mit,1nce,2es,2to,2yx,1ops,1pal,2en,2us,1ral,2gy,1urs,2ts,1val,2en,3r,1wed,2ls,2ns,0pack,3t,2ds,2id,3n,3r,2le,3m,3s,2ne,3s,3t,2pa,2rk,3t,2ss,3t,2th,2ys,1eak,3r,3s,2ck,2ek,3l,3r,2ns,2so,3t,2ts,1ick,3s,2er,3s,2gs,2ke,2le,3l,2mp,2ne,3g,3s,3t,2pe,2ts,3y,1lan,3t,3y,2ea,2ot,2ug,3m,3s,1oem,3t,2le,3l,3o,3y,2nd,3g,3y,2oh,3l,3r,2pe,3s,2rk,3t,2se,3t,2ts,2ur,1ray,2ep,3y,2od,3f,3g,3m,3p,3s,1ubs,2ff,2ll,3p,2ma,2nk,3t,2re,2sh,2ts,0quad,3y,2it,3z,0race,3k,2ge,2id,3l,3n,2ke,2mp,3s,2ng,3k,3t,2re,2sh,2ts,2ve,2ys,1ead,3l,3p,3r,2ds,2ed,3l,2gs,2ly,2nt,2ps,2st,1ibs,2ch,2de,2ms,2ng,2ot,2pe,2se,3k,2te,3z,1oad,2be,2ck,2de,3s,2ll,2ms,2of,3m,3t,2pe,2se,2ve,2ws,1uby,2de,2gs,2in,2le,2ns,2sh,3t,2th,0sack,2fe,2ga,2id,3l,2ke,2le,3t,2me,2nd,3e,3g,3s,2ul,2ve,2ws,2ys,1cam,3n,3r,3t,1eal,3m,3s,3t,2cs,3t,2ed,3k,3m,3n,3s,2lf,3l,2mi,2nd,3t,2pt,2ts,1hah,3w,2ea,3d,2in,3p,2oe,3p,3t,3w,2ut,1ick,2de,2gh,3n,2lk,2ms,2ng,3k,3s,2re,2te,3h,3s,2ze,1kin,3p,3s,1lab,3m,3p,2im,3p,2ot,3w,2ug,1nap,2ow,1oak,3p,3r,2ck,2da,2fa,3t,2il,2ld,3e,3o,2ma,2ng,3s,2on,2re,3t,2ul,3p,3r,1pan,3s,2ec,2in,3t,2ot,2un,3r,1tab,3g,3r,3y,2em,3p,3w,2ir,2op,2ub,3d,1ubs,2ed,2it,2ms,2ng,3s,2re,3f,1wan,3p,2im,1ync,0tabs,2ck,3o,2gs,2il,2ke,2le,3k,3l,2ng,3k,2pe,3s,2sk,2te,2xi,1eak,3l,3m,3r,3s,2en,3s,2le,3l,2mp,2nd,3s,3t,2rm,2xt,1hee,2in,2ou,2ru,2ug,3s,1ick,2de,3y,2ed,3r,3s,2ff,2ki,2le,3l,3t,2me,2ny,2ps,2re,1oby,2es,2ld,3l,2mb,3e,2ne,3s,2ok,3l,3n,2ps,2ri,3n,3t,2ss,2te,2ur,3t,2wn,2ys,1rap,3y,2ee,3k,2im,3o,3p,1ube,3s,2ck,2na,3e,2rf,3n,1win,1yne,2po,2re,0ugly,1ndo,2it,2to,1pon,1rge,0vail,3n,2le,2ns,2ry,2se,3t,1eil,3n,2nt,2ra,3b,2st,2to,3s,1ibe,2ce,2ew,2ne,2sa,2ta,2va,1olt,2te,2ws,0wade,2ge,2it,2lk,3l,2nd,3t,2rd,3e,3m,3n,3p,3s,2sh,2tt,2ve,2ys,1eak,3r,2bs,2ed,3k,2ir,2ld,3l,2nt,2st,1hip,2om,1ide,2fe,2gs,2ld,2nd,3e,3g,3k,3s,2pe,2re,2se,3h,1oes,2ke,2lf,2nt,2od,3l,2rd,3e,3k,3m,3n,1rap,0yang,2rd,3n,1eah,3r,2ll,1oga,1uan,0zeta,1inc,1one,2om","kp4":[["home","face","Word Hop",4],["city","note","Letter Trail",3],["well","rain","Crayon Climb",5],["book","park","Picture Path",4],["read","sail","Riddle Rung",6],["game","coin","Little Leap",5],["shop","soup","Word Hop",4],["card","ball","Letter Trail",3],["food","rope","Crayon Climb",5],["room","coat","Picture Path",4],["road","lake","Riddle Rung",6],["star","bear","Little Leap",5],["hand","tent","Word Hop",4],["head","boat","Letter Trail",3],["gold","tank","Crayon Climb",5],["word","cake","Picture Path",4],["rock","leaf","Riddle Rung",6],["town","yard","Little Leap",5],["fire","dawn","Word Hop",4],["turn","worm","Letter Trail",3],["king","dark","Crayon Climb",5],["cash","barn","Picture Path",4],["port","song","Riddle Rung",6],["hill","sand","Little Leap",5],["ship","cook","Word Hop",4],["wall","pull","Letter Trail",3],["door","goal","Crayon Climb",5],["fish","bath","Picture Path",4],["wood","seed","Riddle Rung",6],["farm","cold","Little Leap",5],["path","push","Word Hop",4],["jump","camp","Letter Trail",3],["wind","bake","Crayon Climb",5],["root","meat","Picture Path",4],["foot","flag","Riddle Rung",6],["desk","kite","Little Leap",5],["bird","corn","Word Hop",4],["seat","goat","Letter Trail",3],["moon","fork","Crayon Climb",5],["bell","duck","Picture Path",4],["wave","pond","Riddle Rung",6],["warm","boot","Little Leap",5],["milk","dock","Word Hop",4],["dive","hike","Letter Trail",3],["nest","wash","Crayon Climb",5],["crab","drum","Picture Path",4],["sock","deer","Riddle Rung",6],["face","home","Little Leap",4],["note","city","Word Hop",3],["rain","well","Letter Trail",5],["park","book","Crayon Climb",4],["sail","read","Picture Path",6],["coin","game","Riddle Rung",5],["soup","shop","Little Leap",4],["ball","card","Word Hop",3],["rope","food","Letter Trail",5],["coat","room","Crayon Climb",4],["lake","road","Picture Path",6],["bear","star","Riddle Rung",5],["tent","hand","Little Leap",4],["boat","head","Word Hop",3],["tank","gold","Letter Trail",5],["cake","word","Crayon Climb",4],["leaf","rock","Picture Path",6],["yard","town","Riddle Rung",5],["dawn","fire","Little Leap",4],["worm","turn","Word Hop",3],["dark","king","Letter Trail",5],["barn","cash","Crayon Climb",4],["song","port","Picture Path",6],["sand","hill","Riddle Rung",5],["cook","ship","Little Leap",4],["pull","wall","Word Hop",3],["goal","door","Letter Trail",5],["bath","fish","Crayon Climb",4],["seed","wood","Picture Path",6],["cold","farm","Riddle Rung",5],["push","path","Little Leap",4],["camp","jump","Word Hop",3],["bake","wind","Letter Trail",5],["meat","root","Crayon Climb",4],["flag","foot","Picture Path",6],["kite","desk","Riddle Rung",5],["corn","bird","Little Leap",4],["goat","seat","Word Hop",3],["fork","moon","Letter Trail",5],["duck","bell","Crayon Climb",4],["pond","wave","Picture Path",6],["boot","warm","Riddle Rung",5],["dock","milk","Little Leap",4],["hike","dive","Word Hop",3],["wash","nest","Letter Trail",5],["drum","crab","Crayon Climb",4],["deer","sock","Picture Path",6]]};</script>
+<script>
+/* ============ Word Ladder — engine (modes: classic / kids) ============ */
+(function () {
+  "use strict";
+  var D = window.WL_DATA || {};
+
+  function dec(s) {
+    var out = [], prev = "";
+    if (!s) return out;
+    s.split(",").forEach(function (p) {
+      var k = parseInt(p.charAt(0), 10);
+      var w = prev.slice(0, k) + p.slice(1);
+      out.push(w); prev = w;
+    });
+    return out;
+  }
+
+  var C4 = new Set(dec(D.c4)), C5 = new Set(dec(D.c5));
+  var V4 = new Set(dec(D.v4Extra)), V5 = new Set(dec(D.v5Extra));
+  C4.forEach(function (w) { V4.add(w); });
+  C5.forEach(function (w) { V5.add(w); });
+  var K4 = new Set(dec(D.k4));
+  var PUZ = { 4: D.puzzles4 || [], 5: D.puzzles5 || [] };
+  var KPUZ = { 4: D.kp4 || [] };
+
+  var MODE = "classic";
+  function setMode(m) { MODE = (m === "kids") ? "kids" : "classic"; }
+  function mode() { return MODE; }
+  function dict() {
+    return MODE === "kids" ? { c4: K4, c5: null, v4: K4, v5: null }
+                           : { c4: C4, c5: C5, v4: V4, v5: V5 };
+  }
+  function bank(len) { return (MODE === "kids" ? KPUZ : PUZ)[len] || []; }
+
+  var EPOCH = Date.UTC(2026, 7, 1);
+  function ymd(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function dayIndex(d) { return Math.round((ymd(d) - EPOCH) / 86400000); }
+  function puzzleNo(idx) { return idx + 1; }
+  function ds(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
+  }
+  function prettyDate(d) {
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+  }
+  function mod(n, m) { return ((n % m) + m) % m; }
+  function pick(len, idx) {
+    var b = bank(len);
+    return b.length ? b[mod(idx, b.length)] : null;
+  }
+
+  function isValid(w, len) { var s = len === 4 ? dict().v4 : dict().v5; return !!s && s.has(w); }
+  function isEveryday(w, len) { var s = len === 4 ? dict().c4 : dict().c5; return !!s && s.has(w); }
+  function oneLetter(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) if (a.charAt(i) !== b.charAt(i)) { diff++; if (diff > 1) return false; }
+    return diff === 1;
+  }
+
+  var bucketCache = {};
+  function buckets(len, everydayOnly) {
+    var key = MODE + len + (everydayOnly === false ? "v" : "c");
+    if (bucketCache[key]) return bucketCache[key];
+    var d = dict();
+    var set = len === 4 ? (everydayOnly === false ? d.v4 : d.c4) : (everydayOnly === false ? d.v5 : d.c5);
+    var map = new Map();
+    if (set) set.forEach(function (w) {
+      for (var i = 0; i < w.length; i++) {
+        var pat = w.slice(0, i) + "*" + w.slice(i + 1);
+        var arr = map.get(pat);
+        if (!arr) { arr = []; map.set(pat, arr); }
+        arr.push(w);
+      }
+    });
+    bucketCache[key] = map;
+    return map;
+  }
+
+  function neighbors(w, len, everydayOnly) {
+    var map = buckets(len, everydayOnly), out = [], seen = {};
+    for (var i = 0; i < w.length; i++) {
+      var pat = w.slice(0, i) + "*" + w.slice(i + 1);
+      var arr = map.get(pat);
+      if (!arr) continue;
+      for (var j = 0; j < arr.length; j++) {
+        var n = arr[j];
+        if (n !== w && !seen[n]) { seen[n] = 1; out.push(n); }
+      }
+    }
+    return out;
+  }
+
+  function shortestPath(from, to, len, everydayOnly) {
+    var d = dict();
+    var set = len === 4 ? (everydayOnly === false ? d.v4 : d.c4) : (everydayOnly === false ? d.v5 : d.c5);
+    if (!set || !set.has(from) || !set.has(to)) return null;
+    if (from === to) return [from];
+    var prev = new Map([[from, null]]), q = [from];
+    for (var qi = 0; qi < q.length; qi++) {
+      var ns = neighbors(q[qi], len, everydayOnly);
+      for (var i = 0; i < ns.length; i++) {
+        var n = ns[i];
+        if (prev.has(n)) continue;
+        prev.set(n, q[qi]);
+        if (n === to) {
+          var path = [], p = to;
+          while (p !== null) { path.push(p); p = prev.get(p); }
+          return path.reverse();
+        }
+        q.push(n);
+      }
+    }
+    return null;
+  }
+
+  function optimalPath(from, to, len) {
+    return shortestPath(from, to, len, true) || shortestPath(from, to, len, false);
+  }
+  function parFrom(from, to, len) {
+    var p = optimalPath(from, to, len);
+    return p ? p.length - 1 : null;
+  }
+
+  function scoreBreakdown(len, par, moves, hints, undos) {
+    var base = len === 4 ? 100 : 160;
+    var under = Math.max(0, par - moves), over = Math.max(0, moves - par);
+    var bonus = under * 25, overPen = over * 10;
+    var undoPen = (undos || 0) * 5, hintPen = (hints || 0) * 45;
+    return { base: base, bonus: bonus, overPen: overPen, undoPen: undoPen, hintPen: hintPen,
+      total: Math.max(0, base + bonus - overPen - undoPen - hintPen) };
+  }
+
+  // ---------- storage ----------
+  var KEY = "wl_profiles_v3", memStore = {};
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return memStore[k] || null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { memStore[k] = v; } }
+
+  function defaultStats() {
+    return {
+      played: 0, solved: 0, failed: 0, points: 0, streak: 0, bestStreak: 0, lastDaily: "",
+      exactPar: 0, underPar: 0, overPar: 0, fourSolved: 0, fiveSolved: 0, noHintSolves: 0,
+      words: 0, hintsUsed: 0, undos: 0, practiceSolved: 0, dailyDoubles: 0,
+      moveSum: 0, parSum: 0, timeSum: 0, timeCount: 0, fastest: 0, history: {}, boards: {}
+    };
+  }
+
+  var store = null;
+  function migrate(p) {
+    if (!p.stats) p.stats = { classic: defaultStats(), kids: defaultStats() };
+    else if (typeof p.stats.solved === "number") p.stats = { classic: p.stats, kids: defaultStats() };
+    if (!p.stats.kids) p.stats.kids = defaultStats();
+    if (!p.stats.classic) p.stats.classic = defaultStats();
+    return p;
+  }
+
+  function loadStore() {
+    if (store) return store;
+    var raw = lsGet(KEY) || lsGet("wl_profiles_v2");
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.profiles && parsed.profiles.length) {
+          parsed.profiles = parsed.profiles.map(migrate);
+          store = parsed;
+          return store;
+        }
+      } catch (e) {}
+    }
+    store = { active: "p1", profiles: [{ id: "p1", name: "You", color: "#2C5CFF", created: ds(new Date()), stats: { classic: defaultStats(), kids: defaultStats() } }] };
+    saveStore();
+    return store;
+  }
+  function saveStore() { lsSet(KEY, JSON.stringify(store)); }
+  function profile() {
+    var s = loadStore();
+    for (var i = 0; i < s.profiles.length; i++) if (s.profiles[i].id === s.active) return migrate(s.profiles[i]);
+    return migrate(s.profiles[0]);
+  }
+  function st() {
+    var p = profile(), bucket = MODE === "kids" ? "kids" : "classic";
+    if (!p.stats[bucket]) p.stats[bucket] = defaultStats();
+    var d = defaultStats();
+    for (var k in d) if (!(k in p.stats[bucket])) p.stats[bucket][k] = d[k];
+    return p.stats[bucket];
+  }
+  function setActive(id) { loadStore().active = id; saveStore(); }
+  function addProfile(name, color) {
+    var s = loadStore(), id = "p" + (Date.now() % 100000);
+    s.profiles.push({ id: id, name: name, color: color, created: ds(new Date()), stats: { classic: defaultStats(), kids: defaultStats() } });
+    s.active = id; saveStore(); return id;
+  }
+  function renameProfile(id, name, color) {
+    var s = loadStore();
+    s.profiles.forEach(function (p) { if (p.id === id) { if (name) p.name = name; if (color) p.color = color; } });
+    saveStore();
+  }
+  function removeProfile(id) {
+    var s = loadStore();
+    if (s.profiles.length < 2) return false;
+    s.profiles = s.profiles.filter(function (p) { return p.id !== id; });
+    if (s.active === id) s.active = s.profiles[0].id;
+    saveStore(); return true;
+  }
+
+  var MILES = {
+    classic: [
+      { id: "first", title: "First Rung", desc: "Solve your first ladder.", target: 1, gold: false, icon: "climb", cur: function (s) { return s.solved; } },
+      { id: "ten", title: "Ten Rungs", desc: "Solve 10 ladders.", target: 10, gold: false, icon: "stack", cur: function (s) { return s.solved; } },
+      { id: "fifty", title: "Ladder Legs", desc: "Solve 50 ladders.", target: 50, gold: false, icon: "legs", cur: function (s) { return s.solved; } },
+      { id: "hundred", title: "Century Club", desc: "Solve 100 ladders.", target: 100, gold: true, icon: "trophy", cur: function (s) { return s.solved; } },
+      { id: "par10", title: "On Par", desc: "Finish 10 ladders at par or better.", target: 10, gold: false, icon: "target", cur: function (s) { return s.exactPar + s.underPar; } },
+      { id: "under25", title: "Underdog", desc: "Beat par 25 times.", target: 25, gold: false, icon: "bolt", cur: function (s) { return s.underPar; } },
+      { id: "streak7", title: "Seven Straight", desc: "Keep a 7-day daily streak.", target: 7, gold: false, icon: "flame", cur: function (s) { return s.bestStreak; } },
+      { id: "streak30", title: "Thirty Straight", desc: "Keep a 30-day daily streak.", target: 30, gold: true, icon: "flame", cur: function (s) { return s.bestStreak; } },
+      { id: "five25", title: "Five-Letter Club", desc: "Solve 25 five-letter ladders.", target: 25, gold: false, icon: "five", cur: function (s) { return s.fiveSolved; } },
+      { id: "clean10", title: "No Nets", desc: "Finish 10 ladders without a hint.", target: 10, gold: false, icon: "shield", cur: function (s) { return s.noHintSolves; } },
+      { id: "words250", title: "Word Nerd", desc: "Play 250 words that pass the dictionary.", target: 250, gold: false, icon: "book", cur: function (s) { return s.words; } },
+      { id: "doubles20", title: "Daily Double", desc: "Complete both daily ladders on 20 days.", target: 20, gold: true, icon: "double", cur: function (s) { return s.dailyDoubles; } }
+    ],
+    kids: [
+      { id: "first", title: "First Ladder", desc: "Finish your first ladder.", target: 1, gold: false, icon: "climb", cur: function (s) { return s.solved; } },
+      { id: "ten", title: "Ten Ladders", desc: "Finish 10 ladders.", target: 10, gold: false, icon: "stack", cur: function (s) { return s.solved; } },
+      { id: "fifty", title: "Fifty Ladders", desc: "Finish 50 ladders.", target: 50, gold: false, icon: "legs", cur: function (s) { return s.solved; } },
+      { id: "streak7", title: "Seven Days", desc: "Play 7 days in a row.", target: 7, gold: false, icon: "flame", cur: function (s) { return s.bestStreak; } },
+      { id: "streak14", title: "Two Weeks", desc: "Play 14 days in a row.", target: 14, gold: true, icon: "flame", cur: function (s) { return s.bestStreak; } },
+      { id: "under25", title: "Crayon Master", desc: "Finish 25 ladders with no spare steps.", target: 25, gold: false, icon: "bolt", cur: function (s) { return s.exactPar + s.underPar; } },
+      { id: "clean10", title: "No Help", desc: "Finish 10 ladders without a hint.", target: 10, gold: false, icon: "shield", cur: function (s) { return s.noHintSolves; } },
+      { id: "words100", title: "Word Collector", desc: "Play 100 words that are real words.", target: 100, gold: false, icon: "book", cur: function (s) { return s.words; } }
+    ]
+  };
+
+  function milestoneList() { return MILES[MODE === "kids" ? "kids" : "classic"]; }
+  function milestoneState(s) {
+    return milestoneList().map(function (m) {
+      var cur = Math.min(m.cur(s), m.target);
+      return { id: m.id, title: m.title, desc: m.desc, gold: m.gold, icon: m.icon,
+        target: m.target, cur: cur, done: cur >= m.target, pct: Math.round((cur / m.target) * 100) };
+    });
+  }
+  function unlockedCount(s) { return milestoneState(s).filter(function (m) { return m.done; }).length; }
+  function totalMilestones() { return milestoneList().length; }
+
+  function doneIds(s) { return milestoneList().filter(function (m) { return m.cur(s) >= m.target; }).map(function (m) { return m.id; }); }
+
+  function record(o, res) {
+    var s = st(), before = doneIds(s), today = ds(new Date());
+    s.played = (s.played || 0) + 1;
+    if (res.ok) {
+      s.solved = (s.solved || 0) + 1;
+      s.points = (s.points || 0) + (res.gain || 0);
+      if (res.len === 4) s.fourSolved = (s.fourSolved || 0) + 1; else s.fiveSolved = (s.fiveSolved || 0) + 1;
+      if (res.moves < res.par) s.underPar = (s.underPar || 0) + 1;
+      else if (res.moves === res.par) s.exactPar = (s.exactPar || 0) + 1;
+      else s.overPar = (s.overPar || 0) + 1;
+      if ((res.hints || 0) === 0) s.noHintSolves = (s.noHintSolves || 0) + 1; else s.hintsUsed = (s.hintsUsed || 0) + res.hints;
+      s.undos = (s.undos || 0) + (res.undos || 0);
+      s.moveSum = (s.moveSum || 0) + res.moves;
+      s.parSum = (s.parSum || 0) + res.par;
+      if (res.ts) {
+        var dur = Math.round((Date.now() - res.ts) / 1000);
+        if (dur > 1) { s.timeSum = (s.timeSum || 0) + dur; s.timeCount = (s.timeCount || 0) + 1; if (!s.fastest || dur < s.fastest) s.fastest = dur; }
+      }
+      if (o.mode === "practice") s.practiceSolved = (s.practiceSolved || 0) + 1;
+    } else s.failed = (s.failed || 0) + 1;
+
+    if (o.mode === "daily") {
+      var slot = o.slot === "w" ? "w" : (o.slot === "m" ? "m" : "k");
+      if (!s.history) s.history = {};
+      s.history[today] = s.history[today] || {};
+      s.history[today][slot] = { m: res.moves, par: res.par, ok: !!res.ok, gain: res.gain || 0, h: res.hints || 0, u: res.undos || 0 };
+      if (slot !== "w") {
+        if (res.ok) {
+          if (s.lastDaily !== today) {
+            s.streak = (s.lastDaily === yesterdayStr()) ? (s.streak || 0) + 1 : 1;
+            if (s.streak > (s.bestStreak || 0)) s.bestStreak = s.streak;
+            s.lastDaily = today;
+          }
+        } else { s.streak = 0; s.lastDaily = ""; }
+      }
+      var h = s.history[today];
+      if (h.w && h.m && h.w.ok && h.m.ok && !h.double) { h.double = 1; s.dailyDoubles = (s.dailyDoubles || 0) + 1; }
+    }
+
+    saveStore();
+    var after = doneIds(s);
+    return milestoneList().filter(function (m) { return after.indexOf(m.id) !== -1 && before.indexOf(m.id) === -1; })
+      .map(function (m) { return { id: m.id, title: m.title, desc: m.desc, gold: m.gold }; });
+  }
+
+  function dailyKey(len, idx) { return (MODE === "kids" ? "k" : "c") + len + "-" + idx; }
+  function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ds(d); }
+
+  window.WLEngine = {
+    mode: mode, setMode: setMode,
+    C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
+    dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
+    isValid: isValid, isEveryday: isEveryday, oneLetter: oneLetter, neighbors: neighbors,
+    optimalPath: optimalPath, parFrom: parFrom, scoreBreakdown: scoreBreakdown,
+    loadStore: loadStore, saveStore: saveStore, profile: profile, st: st,
+    setActive: setActive, addProfile: addProfile, renameProfile: renameProfile, removeProfile: removeProfile,
+    defaultStats: defaultStats, dailyKey: dailyKey, yesterdayStr: yesterdayStr, record: record,
+    milestoneList: milestoneList, milestoneState: milestoneState, unlockedCount: unlockedCount,
+    totalMilestones: totalMilestones, lsGet: lsGet, lsSet: lsSet
+  };
+})();
+
+</script>
+<script>
+/* ============ Word Ladder — board ============ */
+(function () {
+  "use strict";
+  var E = window.WLEngine;
+
+  var H = {
+    toast: function (msg, ms) {
+      var t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("on");
+      clearTimeout(t._t);
+      t._t = setTimeout(function () { t.classList.remove("on"); }, ms || 2200);
+    },
+    soundOn: function () { var v = null; try { v = localStorage.getItem("wl_sound"); } catch (e) {} return v !== "off"; },
+    beep: function (freq, dur, vol) {
+      if (!H.soundOn()) return;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!H._ctx) H._ctx = new AC();
+        var c = H._ctx, o = c.createOscillator(), g = c.createGain();
+        o.frequency.value = freq; o.type = "sine"; g.gain.value = vol || 0.05;
+        o.connect(g); g.connect(c.destination);
+        var t0 = c.currentTime;
+        g.gain.setValueAtTime(vol || 0.05, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.12));
+        o.start(t0); o.stop(t0 + (dur || 0.12) + 0.02);
+      } catch (e) {}
+    },
+    confetti: function () {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var wrap = document.createElement("div");
+      wrap.className = "confetti";
+      var kid = E.mode() === "kids";
+      var colors = kid ? ["#FF7A3D", "#3FBF6E", "#2F6BFF", "#FFC93C", "#B25CFF"] : ["#2C5CFF", "#E4551B", "#0B0E12", "#9AA3B2", "#3FBF6E"];
+      for (var i = 0; i < 44; i++) {
+        var b = document.createElement("i");
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.background = colors[i % colors.length];
+        b.style.animationDuration = (1.4 + Math.random() * 1.2) + "s";
+        b.style.animationDelay = (Math.random() * 0.35) + "s";
+        b.style.width = (6 + Math.random() * 6) + "px";
+        b.style.height = (10 + Math.random() * 10) + "px";
+        wrap.appendChild(b);
+      }
+      document.body.appendChild(wrap);
+      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 3000);
+    }
+  };
+  window.WLHelp = H;
+
+  var KEYS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+
+  var CRAYON = '<svg class="mark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path class="m1" d="M8 92 C 26 86, 44 99, 62 90 S 84 97, 94 88" />' +
+    '<path class="m2" d="M12 88 C 28 83, 46 95, 64 86 S 82 93, 92 84" />' +
+    "</svg>";
+
+  function Game(opts) {
+    var len = opts.len;
+    var puzzle = opts.puzzle || E.pick(len, opts.idx);
+    this.o = opts;
+    this.len = len;
+    this.start = puzzle[0];
+    this.target = puzzle[1];
+    this.theme = puzzle[2];
+    this.par = puzzle[3];
+    this.key = opts.key;
+    this.input = "";
+    this.msg = "";
+    this.msgKind = "err";
+    this.hintActive = false;
+    this.anim = [];
+    this.el = null;
+    this.done = false;
+    this.failed = false;
+    this.moves = [];
+    this.hints = 0;
+    this.undos = 0;
+    this.ts = 0;
+    this.gain = 0;
+    this.breakdown = null;
+
+    var s = E.st();
+    var saved = s.boards && s.boards[this.key];
+    if (saved) {
+      this.moves = saved.moves || [];
+      this.hints = saved.hints || 0;
+      this.undos = saved.undos || 0;
+      this.done = !!saved.done;
+      this.failed = !!saved.failed;
+      this.ts = saved.ts || 0;
+      this.gain = saved.gain || 0;
+    }
+  }
+
+  Game.prototype.kid = function () { return E.mode() === "kids"; };
+  Game.prototype.maxMoves = function () { return this.par + 3; };
+  Game.prototype.cur = function () { return this.moves.length ? this.moves[this.moves.length - 1] : this.start; };
+
+  Game.prototype.save = function () {
+    var s = E.st();
+    if (!s.boards) s.boards = {};
+    s.boards[this.key] = { moves: this.moves.slice(), hints: this.hints, undos: this.undos,
+      done: this.done, failed: this.failed, ts: this.ts, gain: this.gain || 0 };
+    E.saveStore();
+  };
+
+  Game.prototype.mount = function (el) {
+    this.el = el;
+    this.draw();
+    active = this;
+    return this;
+  };
+
+  Game.prototype.rowsHtml = function () {
+    var self = this, len = this.len, out = [];
+    function cells(word, cls, markHits, rowIndex) {
+      var s = '<div class="cells">';
+      for (var i = 0; i < len; i++) {
+        var ch = word && word.charAt(i) ? word.charAt(i).toUpperCase() : "";
+        var isHit = markHits && ch && ch.toLowerCase() === self.target.charAt(i);
+        var extra = isHit ? " hit" : "";
+        if (isHit && self.kid()) {
+          if (self.anim.indexOf(rowIndex + ":" + i) !== -1) extra += " anim";
+          s += '<div class="cell' + extra + ' ' + cls + '"><span class="ch">' + ch + "</span>" + CRAYON + "</div>";
+        } else {
+          s += '<div class="cell ' + cls + extra + '">' + ch + "</div>";
+        }
+      }
+      return s + "</div>";
+    }
+
+    out.push('<div class="rung"><span class="rung-n"></span>' + cells(this.start, "lock", false, 0) + "</div>");
+
+    var typed = this.input || "";
+    var guessRows = (this.done || this.failed) ? this.moves.length : Math.max(this.par, this.moves.length + 1);
+
+    for (var i = 0; i < guessRows; i++) {
+      var cls, word;
+      if (i < this.moves.length) {
+        word = this.moves[i];
+        cls = (i + 1 > this.par) ? "amber" : "";
+      } else if (i === this.moves.length && !this.done && !this.failed) {
+        word = typed;
+        cls = this.hintActive ? "hint" : "cur";
+      } else {
+        word = "";
+        cls = "";
+      }
+      out.push('<div class="rung" data-rung="' + (i + 1) + '"><span class="rung-n">' + (i + 1) + "</span>" +
+        cells(word, cls, i < this.moves.length, i + 1) + "</div>");
+    }
+
+    if (!(this.moves.length && this.moves[this.moves.length - 1] === this.target)) {
+      out.push('<div class="rung"><span class="rung-n"></span>' + cells(this.target, "lock goal", false, 999) + "</div>");
+    }
+    return out.join("");
+  };
+
+  Game.prototype.draw = function () {
+    if (!this.el) return;
+    var self = this;
+    var kid = this.kid();
+
+    var status;
+    if (this.done) {
+      status = '<p class="board-msg ok">Solved in ' + this.moves.length + " steps · par " + this.par + " · +" + (this.gain || 0) + " pts</p>";
+    } else if (this.failed) {
+      status = '<p class="board-msg">Out of rungs. The ladder is closed.</p>';
+    } else {
+      status = '<p class="board-msg ' + (this.msgKind === "ok" ? "ok" : (this.msgKind === "info" ? "info" : "")) + '">' + (this.msg || "&nbsp;") + "</p>";
+    }
+
+    var kb = "";
+    if (!this.done && !this.failed) {
+      kb = '<div class="kb">';
+      KEYS.forEach(function (row, ri) {
+        kb += '<div class="kb-row">';
+        if (ri === 2) kb += '<button class="key wide" data-k="ENTER">' + (kid ? "go" : "enter") + "</button>";
+        row.split("").forEach(function (ch) { kb += '<button class="key" data-k="' + ch + '">' + ch + "</button>"; });
+        if (ri === 2) kb += '<button class="key wide" data-k="DEL">' + (kid ? "erase" : "delete") + "</button>";
+        kb += "</div>";
+      });
+      kb += "</div>";
+    }
+
+    var ctrl;
+    if (!this.done && !this.failed) {
+      ctrl = '<div class="controls">' +
+        '<button class="btn ghost sm g-undo"' + (this.moves.length ? "" : " disabled") + ">" + (kid ? "Undo −5" : "Undo −5") + "</button>" +
+        '<button class="btn ghost sm g-hint">Hint <span class="soft">−45</span></button>' +
+        (this.o.mode === "practice" ? '<button class="btn ghost sm g-restart">' + (kid ? "Start over" : "Restart") + "</button>" : "") +
+        "</div>";
+    } else {
+      ctrl = '<div class="controls">' +
+        (this.done ? '<button class="btn g-share">Share result</button>' : '<button class="btn ghost g-reveal">Show shortest path</button>') +
+        (this.o.mode === "practice" ? '<button class="btn ghost g-next">Next ladder</button>' : "") +
+        "</div>";
+    }
+
+    var pens = "";
+    if (this.hints) pens += '<span class="pill">' + this.hints + " hint" + (this.hints > 1 ? "s" : "") + "</span>";
+    if (this.undos) pens += '<span class="pill">' + this.undos + " undo" + (this.undos > 1 ? "s" : "") + "</span>";
+
+    var hud = '<div class="rowline hud">' +
+      '<span class="pill">' + this.theme + "</span>" +
+      '<span class="pill par">' + (kid ? "Fewest steps " : "Par ") + this.par + "</span>" +
+      '<span class="pill">' + this.moves.length + " steps</span>" + pens +
+      "</div>";
+
+    this.el.innerHTML = '<div class="card play">' + hud +
+      '<div class="board">' + this.rowsHtml() + "</div>" +
+      '<p class="mark-note">' + (kid ? "Blue crayon = that letter is in the right spot" : "Blue letters are already in the target&#39;s place") + "</p>" +
+      status + ctrl + kb + "</div>";
+
+    var q = function (sel) { return self.el.querySelector(sel); };
+    var kbd = q(".kb");
+    if (kbd) kbd.addEventListener("click", function (ev) {
+      var t = ev.target.closest("button[data-k]");
+      if (!t) return;
+      self.press(t.getAttribute("data-k"));
+    });
+    var undo = q(".g-undo"); if (undo) undo.addEventListener("click", function () { self.undo(); });
+    var hint = q(".g-hint"); if (hint) hint.addEventListener("click", function () { self.hint(); });
+    var restart = q(".g-restart"); if (restart) restart.addEventListener("click", function () { self.restart(); });
+    var shareBtn = q(".g-share"); if (shareBtn) shareBtn.addEventListener("click", function () { self.share(); });
+    var reveal = q(".g-reveal"); if (reveal) reveal.addEventListener("click", function () { self.reveal(); });
+    var next = q(".g-next"); if (next) next.addEventListener("click", function () { if (self.o.onNext) self.o.onNext(); });
+
+    this.anim = [];
+  };
+
+  var active = null;
+  function setActive(g) { active = g; }
+  window.setActiveGame = setActive;
+
+  Game.prototype.press = function (k) {
+    if (this.done || this.failed) return;
+    if (k === "ENTER") { this.submit(); return; }
+    if (k === "DEL") { this.input = this.input.slice(0, -1); this.hintActive = false; this.draw(); return; }
+    if (this.input.length >= this.len) return;
+
+    var idx = this.input.length;
+    var lower = k.toLowerCase();
+    this.input += lower;
+    if (!this.ts) this.ts = Date.now();
+    H.beep(660, 0.05, 0.025);
+
+    var self = this;
+    if (this.input.length === this.len) {
+      var w = this.input;
+      if (E.isValid(w, self.len) && E.oneLetter(self.cur(), w) && this.moves.indexOf(w) === -1 && w !== this.start) {
+        this.draw();
+        setTimeout(function () { if (!self.done && !self.failed && self.input === w) self.submit(); }, 140);
+        return;
+      }
+    }
+    this.draw();
+  };
+
+  // remember crayon marks for the row we just committed
+  Game.prototype.commitAnim = function (word, rowIndex) {
+    this.anim = [];
+    for (var i = 0; i < word.length; i++) {
+      if (word.charAt(i) === this.target.charAt(i)) this.anim.push(rowIndex + ":" + i);
+    }
+  };
+
+  Game.prototype.submit = function () {
+    if (this.done || this.failed) return;
+    var w = this.input, len = this.len;
+    if (w.length < len) { this.flash("Too short. " + len + " letters needed."); return; }
+    if (!E.isValid(w, len)) {
+      this.flash(this.kid() ? '"' + w.toUpperCase() + '" is not on the kid word list. Try a simpler word.' : '"' + w.toUpperCase() + '" is not in the dictionary.');
+      return;
+    }
+    if (w === this.start) { this.flash("That is the starting word."); return; }
+    if (w === this.cur()) { this.flash("That is the word you are on."); return; }
+    if (this.moves.indexOf(w) !== -1) { this.flash("Already used on this ladder."); return; }
+    if (!E.oneLetter(this.cur(), w)) { this.flash("Change exactly one letter from " + this.cur().toUpperCase() + "."); return; }
+
+    this.moves.push(w);
+    var s = E.st();
+    s.words = (s.words || 0) + 1;
+    this.committedRow = this.moves.length;
+    this.commitAnim(w, this.moves.length);
+    this.input = "";
+    this.hintActive = false;
+    this.msg = "";
+    H.beep(880, 0.07, 0.03);
+
+    if (w === this.target) { this.win(); return; }
+    if (this.moves.length >= this.maxMoves()) { this.lose(); return; }
+    this.save();
+    this.draw();
+    if (this.moves.length === this.par) {
+      this.msg = "That used every par step. Spare steps cost 10 points each from here.";
+      this.msgKind = "info";
+      this.draw();
+      H.toast(this.msg, 2600);
+    }
+  };
+
+  Game.prototype.flash = function (t) {
+    this.msg = t; this.msgKind = "err";
+    this.draw();
+    H.beep(240, 0.14, 0.05);
+  };
+
+  Game.prototype.undo = function () {
+    if (!this.moves.length) return;
+    this.moves.pop();
+    this.undos++;
+    this.input = "";
+    this.hintActive = false;
+    this.msg = "Rung removed. −5 points.";
+    this.msgKind = "info";
+    this.save();
+    this.draw();
+    H.toast("−5 points for the undo", 1400);
+  };
+
+  Game.prototype.hint = function () {
+    var path = E.optimalPath(this.cur(), this.target, this.len);
+    if (!path || path.length < 2) { this.flash("No route from here. Try Undo."); return; }
+    var next = path[1];
+    if (this.moves.indexOf(next) !== -1) { this.flash("That hint is already on your ladder. Undo once."); return; }
+    this.input = next;
+    this.hintActive = true;
+    this.hints++;
+    this.msg = "Hint filled in: " + next.toUpperCase() + ". Press the arrow to step onto it.";
+    this.msgKind = "info";
+    this.save();
+    this.draw();
+  };
+
+  Game.prototype.restart = function () {
+    this.moves = []; this.input = ""; this.hints = 0; this.undos = 0;
+    this.done = false; this.failed = false; this.ts = 0;
+    this.msg = "Fresh ladder."; this.msgKind = "info";
+    this.save(); this.draw();
+  };
+
+  Game.prototype.win = function () {
+    this.done = true;
+    var b = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos);
+    this.breakdown = b;
+    this.gain = b.total;
+    this.newMiles = E.record(this.o, {
+      ok: true, moves: this.moves.length, par: this.par, hints: this.hints, undos: this.undos,
+      gain: b.total, ts: this.ts, len: this.len, mode: this.o.mode
+    });
+    this.save();
+    this.draw();
+    H.beep(1040, 0.18, 0.06);
+    setTimeout(function () { H.beep(1320, 0.16, 0.05); }, 130);
+    H.confetti();
+    if (window.WLUI) window.WLUI.showWin(this);
+  };
+
+  Game.prototype.lose = function () {
+    this.failed = true;
+    this.newMiles = E.record(this.o, {
+      ok: false, moves: this.moves.length, par: this.par, hints: this.hints, undos: this.undos,
+      gain: 0, ts: this.ts, len: this.len, mode: this.o.mode
+    }) || [];
+    this.save(); this.draw();
+    H.beep(200, 0.3, 0.05);
+    if (window.WLUI) window.WLUI.showLose(this);
+  };
+
+  Game.prototype.reveal = function () {
+    var path = E.optimalPath(this.start, this.target, this.len);
+    if (!path) { H.toast("No route found in this dictionary."); return; }
+    if (window.WLUI) window.WLUI.showPath(path, this);
+  };
+
+  Game.prototype.share = function () { if (window.WLUI) window.WLUI.showWin(this); };
+
+  window.WLGame = Game;
+
+  document.addEventListener("keydown", function (ev) {
+    if (!active) return;
+    var scrim = document.getElementById("scrim");
+    if (scrim && scrim.classList.contains("on")) return;
+    if (ev.target && /input|textarea|select/i.test(ev.target.tagName)) return;
+    var k = ev.key;
+    if (k === "Enter") { ev.preventDefault(); active.press("ENTER"); return; }
+    if (k === "Backspace") { ev.preventDefault(); active.press("DEL"); return; }
+    if (/^[a-zA-Z]$/.test(k)) { ev.preventDefault(); active.press(k.toLowerCase()); }
+  });
+})();
+
+</script>
+<script>
+/* ============ Word Ladder — views, modals, stats ============ */
+(function () {
+  "use strict";
+  var E = window.WLEngine, G = window.WLGame, H = window.WLHelp;
+
+  function $(id) { return document.getElementById(id); }
+  function num(n) { return (n || 0).toLocaleString("en-US"); }
+
+  var ui = { tab: "daily", slot: "w", pracLen: 4, pracIdx: 0, cur: null, pracGame: null };
+
+  var ICONS = {
+    climb: '<path d="M3 20h18M6 20V9m6 11V5m6 15v-4"/>',
+    stack: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    legs: '<path d="M12 4v9m0 0-4 7m4-7 4 7"/>',
+    trophy: '<path d="M8 4h8v4a4 4 0 0 1-8 0zM8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3M9 17h6M12 12v5"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    bolt: '<path d="M13 3 6 13h5l-1 8 7-10h-5z"/>',
+    flame: '<path d="M12 3s4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.6-2.8 1.4-3.8C10 5.6 12 3 12 3z"/>',
+    five: '<path d="M7 4v6a3 3 0 0 0 3 3h0a3 3 0 0 0 3-3v6a3 3 0 0 0 3 3"/>',
+    shield: '<path d="M12 3 5 6v5c0 4 3 7 7 8 4-1 7-4 7-8V6z"/><path d="M9 12l2 2 4-4"/>',
+    book: '<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>',
+    double: '<rect x="3" y="6" width="8" height="12" rx="1"/><rect x="13" y="6" width="8" height="12" rx="1"/>'
+  };
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.stack) + "</svg>";
+  }
+
+  function kid() { return E.mode() === "kids"; }
+
+  function refreshHeader() {
+    var s = E.st(), p = E.profile();
+    $("streak-n").textContent = s.streak || 0;
+    $("pts-n").textContent = num(s.points);
+    var av = $("btn-avatar");
+    av.textContent = (p.name || "Y").trim().charAt(0).toUpperCase();
+    av.style.background = p.color || "#2C5CFF";
+    av.title = "Playing as " + p.name;
+    $("mile-badge").textContent = E.unlockedCount(s);
+    Array.prototype.forEach.call(document.querySelectorAll(".modesw button"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === E.mode());
+    });
+  }
+
+  // ---------- daily ----------
+  function renderDaily() {
+    var now = new Date();
+    var idx = E.dayIndex(now);
+    var stage = $("daily-stage");
+
+    if (kid()) {
+      var p = E.pick(4, idx);
+      $("d-kicker").textContent = "Daily ladder";
+      $("d-num").textContent = "No. " + E.puzzleNo(idx);
+      $("d-len").textContent = "4 letters";
+      $("d-theme").textContent = p[2];
+      $("d-par").textContent = "Fewest steps " + p[3];
+      stage.innerHTML = '<div id="daily-board"></div>';
+      var kg = new G({ len: 4, idx: idx, mode: "daily", slot: "k", key: E.dailyKey(4, idx) });
+      kg.mount($("daily-board"));
+      ui.cur = kg; window.setActiveGame(kg);
+      return;
+    }
+
+    var p4 = E.pick(4, idx), p5 = E.pick(5, idx);
+    var activeLen = ui.slot === "w" ? 4 : 5;
+    var puz = activeLen === 4 ? p4 : p5;
+    $("d-kicker").textContent = "Daily ladders";
+    $("d-num").textContent = "No. " + E.puzzleNo(idx);
+    $("d-len").textContent = activeLen + " letters";
+    $("d-theme").textContent = puz[2];
+    $("d-par").textContent = "Par " + puz[3];
+
+    var st = E.st(), today = E.ds(now), hist = (st.history || {})[today] || {};
+    var wOk = hist.w && hist.w.ok, mOk = hist.m && hist.m.ok;
+
+    stage.innerHTML =
+      '<div class="rowline slots">' +
+        '<div class="seg" role="group" aria-label="Daily ladders">' +
+          '<button id="slot-w" aria-pressed="' + (ui.slot === "w") + '">Daily 4</button>' +
+          '<button id="slot-m" aria-pressed="' + (ui.slot === "m") + '">Daily 5</button>' +
+        "</div>" +
+        '<span class="slots-note">' + (wOk ? "4 solved" : "4 open") + " · " + (mOk ? "5 solved" : "5 open") + "</span>" +
+      "</div>" +
+      '<div id="daily-board"></div>';
+
+    $("slot-w").addEventListener("click", function () { ui.slot = "w"; renderDaily(); });
+    $("slot-m").addEventListener("click", function () { ui.slot = "m"; renderDaily(); });
+
+    var g = new G({ len: activeLen, idx: idx, mode: "daily", slot: ui.slot === "w" ? "w" : "m", key: E.dailyKey(activeLen, idx) });
+    g.mount($("daily-board"));
+    ui.cur = g; window.setActiveGame(g);
+  }
+
+  // ---------- practice ----------
+  function startPractice(len, idx, note) {
+    ui.pracLen = len; ui.pracIdx = idx;
+    var stage = $("practice-stage");
+    var puz = E.pick(len, idx);
+    stage.innerHTML = (note ? '<p class="stage-note">' + note + "</p>" : "") + '<div id="prac-board"></div>';
+    var g = new G({ len: len, idx: idx, mode: "practice", key: "p" + E.mode() + len + "-" + idx,
+      onNext: function () { startPractice(len, Math.floor(Math.random() * 100)); } });
+    g.mount($("prac-board"));
+    ui.cur = g; ui.pracGame = g; window.setActiveGame(g);
+    $("pr-rand-sub").textContent = puz ? ("Now playing: " + puz[0].toUpperCase() + " → " + puz[1].toUpperCase() + " · " + (kid() ? "fewest " : "par ") + puz[3]) : "";
+  }
+
+  // ---------- archive ----------
+  function renderArchive() {
+    var now = new Date(), todayIdx = E.dayIndex(now);
+    var boards = E.st().boards || {};
+    var lens = kid() ? [4] : [4, 5];
+    var hosts = kid() ? ["arch-a"] : ["arch-a", "arch-b"];
+    if (kid()) $("arch-b").innerHTML = "";
+
+    lens.forEach(function (len, li) {
+      var host = $(hosts[li]), html = "";
+      for (var i = 59; i >= 0; i--) {
+        var idx = todayIdx - i;
+        var key = E.dailyKey(len, idx);
+        var isToday = i === 0;
+        var done = !!boards[key] && boards[key].done;
+        html += '<button class="' + (done ? "done" : "") + (isToday ? " today" : "") + '" data-len="' + len + '" data-idx="' + idx + '">' + E.puzzleNo(idx) + "</button>";
+      }
+      host.innerHTML = html;
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("#arch-a button, #arch-b button"), function (b) {
+      b.addEventListener("click", function () {
+        var len = +b.getAttribute("data-len"), idx = +b.getAttribute("data-idx");
+        switchTab("practice");
+        startPractice(len, idx, "Archive · No. " + E.puzzleNo(idx));
+      });
+    });
+  }
+
+  // ---------- stats ----------
+  function renderStats() {
+    var s = E.st();
+    var played = s.played || 0, solved = s.solved || 0;
+    var rate = played ? Math.round((solved / played) * 100) : 0;
+    var avgMoves = s.solved ? (s.moveSum / s.solved) : 0;
+    var avgPar = s.solved ? (s.parSum / s.solved) : 0;
+    var avgTime = s.timeCount ? Math.round(s.timeSum / s.timeCount) : 0;
+
+    function stat(v, k, hot) {
+      return '<div class="stat' + (hot ? " hot" : "") + '"><div class="v">' + v + '</div><div class="k">' + k + "</div></div>";
+    }
+    $("stat-grid").innerHTML =
+      stat(num(s.streak || 0), "day streak", true) +
+      stat(num(s.bestStreak || 0), "best streak") +
+      stat(num(played), "ladders played") +
+      stat(rate + "%", "win rate") +
+      stat(num(solved), "solved") +
+      stat(num(s.points), "points") +
+      stat(s.fastest ? s.fastest + "s" : "—", "fastest solve") +
+      stat(avgTime ? avgTime + "s" : "—", "avg solve time");
+
+    var u = s.underPar || 0, eq = s.exactPar || 0, ov = s.overPar || 0, fa = s.failed || 0;
+    var mx2 = Math.max(u, eq, ov, fa, 1);
+    $("bar-move").innerHTML =
+      '<div class="bar best"><span class="lab">Under par</span><span class="track"><i class="fill" style="width:' + (u / mx2 * 100) + '%"></i></span><span class="num">' + u + "</span></div>" +
+      '<div class="bar"><span class="lab">At par</span><span class="track"><i class="fill" style="width:' + (eq / mx2 * 100) + '%"></i></span><span class="num">' + eq + "</span></div>" +
+      '<div class="bar"><span class="lab">Spare steps</span><span class="track"><i class="fill" style="width:' + (ov / mx2 * 100) + '%"></i></span><span class="num">' + ov + "</span></div>" +
+      '<div class="bar"><span class="lab">Closed</span><span class="track"><i class="fill" style="width:' + (fa / mx2 * 100) + '%"></i></span><span class="num">' + fa + "</span></div>";
+
+    $("bar-len").innerHTML =
+      '<div class="bar best"><span class="lab">4 letters</span><span class="track"><i class="fill" style="width:' + (((s.fourSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fourSolved || 0) + "</span></div>" +
+      (kid() ? "" :
+        '<div class="bar"><span class="lab">5 letters</span><span class="track"><i class="fill" style="width:' + (((s.fiveSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fiveSolved || 0) + "</span></div>") +
+      '<p class="note-line">Average ' + (avgMoves ? avgMoves.toFixed(1) : "—") + " steps against a par of " + (avgPar ? avgPar.toFixed(1) : "—") + " across solved ladders.</p>";
+
+    var hist = s.history || {}, cells = [], today = new Date();
+    var start = new Date(today.getTime());
+    start.setDate(start.getDate() - 83);
+    for (var b = 0; b < start.getDay(); b++) cells.push('<i style="visibility:hidden"></i>');
+    for (var i = 0; i < 84; i++) {
+      var d = new Date(start.getTime());
+      d.setDate(start.getDate() + i);
+      var h = hist[E.ds(d)] || {};
+      var cls = "";
+      if (h.m && !h.m.ok) cls = "f";
+      else if (h.m && h.m.ok) cls = (h.m.m < h.m.par) ? "o" : "w";
+      else if (h.k && !h.k.ok) cls = "f";
+      else if (h.k && h.k.ok) cls = (h.k.m < h.k.par) ? "o" : "w";
+      else if (h.w && h.w.ok) cls = "w";
+      cells.push('<i class="' + cls + '" title="' + E.ds(d) + '"></i>');
+    }
+    $("heat").innerHTML = cells.join("");
+  }
+
+  // ---------- milestones ----------
+  function renderMiles() {
+    var s = E.st(), ms = E.milestoneState(s);
+    var done = ms.filter(function (m) { return m.done; }).length;
+    $("mile-count").textContent = done + " / " + ms.length;
+    $("mile-bar").style.width = (ms.length ? (done / ms.length) * 100 : 0) + "%";
+    $("mile-list").innerHTML = ms.map(function (m) {
+      return '<div class="mile' + (m.done ? (m.gold ? " done gold" : " done") : "") + '">' +
+        '<div class="mile-ic">' + icon(m.icon) + "</div>" +
+        '<div><div class="mile-t">' + m.title + "</div>" +
+        '<p class="mile-d">' + m.desc + "</p>" +
+        '<div class="mile-meta"><span class="' + (m.done ? "mile-done" : "") + '">' + (m.done ? "Earned" : m.cur + " / " + m.target) + "</span><span>" + m.pct + "%</span></div>" +
+        '<div class="prog"><i style="width:' + m.pct + '%"></i></div></div></div>';
+    }).join("");
+    $("mile-title").textContent = kid() ? "Badges" : "Milestones";
+  }
+
+  // ---------- tabs ----------
+  function switchTab(name) {
+    ui.tab = name;
+    ["daily", "practice", "archive", "stats", "mile"].forEach(function (t) {
+      var el = $("view-" + t), tab = $("tab-" + t);
+      if (!el) return;
+      var on = t === name;
+      el.classList.toggle("on", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (name === "daily") renderDaily();
+    if (name === "practice") {
+      if (ui.pracGame) { window.setActiveGame(ui.pracGame); ui.pracGame.draw(); }
+      else startPractice(kid() ? 4 : ui.pracLen, Math.floor(Math.random() * 100));
+    }
+    if (name === "archive") renderArchive();
+    if (name === "stats") renderStats();
+    if (name === "mile") renderMiles();
+    refreshHeader();
+  }
+
+  // ---------- modal ----------
+  function openModal(html) {
+    $("scrim").classList.add("on");
+    $("modal").innerHTML = html;
+  }
+  function closeModal() { $("scrim").classList.remove("on"); $("modal").innerHTML = ""; }
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+  $("scrim").addEventListener("click", function (e) { if (e.target.id === "scrim") closeModal(); });
+
+  function ladderRecap(words) {
+    var targ = words[words.length - 1];
+    return '<div class="recap">' + words.map(function (w, i) {
+      var rowCls = i === 0 ? "lock" : (i === words.length - 1 ? "goal" : "");
+      var letters = w.split("").map(function (c, k) {
+        var hit = (i > 0 && i < words.length - 1 && c === targ.charAt(k)) ? " hit" : "";
+        return '<b class="' + (rowCls ? rowCls : "") + hit + '">' + c.toUpperCase() + "</b>";
+      }).join("");
+      return '<div class="recap-row">' + letters + "</div>";
+    }).join("") + "</div>" +
+      '<p class="note-line" style="text-align:center">Blue letters already sat in the target spot</p>';
+  }
+
+  function scoreRows(b) {
+    var rows = [];
+    rows.push(["Base", "+" + b.base]);
+    if (b.bonus) rows.push(["Under par", "+" + b.bonus]);
+    if (b.overPen) rows.push(["Spare steps", "−" + b.overPen]);
+    if (b.undoPen) rows.push(["Undos", "−" + b.undoPen]);
+    if (b.hintPen) rows.push(["Hints", "−" + b.hintPen]);
+    return '<div class="score-table">' + rows.map(function (r) {
+      return '<div class="score-row"><span>' + r[0] + "</span><b>" + r[1] + "</b></div>";
+    }).join("") + '<div class="score-row total"><span>Total</span><b>+' + b.total + "</b></div></div>";
+  }
+
+  function shareText(g) {
+    var now = new Date(), idx = E.dayIndex(now);
+    var s = E.st();
+    var lines = [(kid() ? "Word Ladder for Kids" : "Word Ladder") + " No. " + E.puzzleNo(idx) + " · " + E.prettyDate(now)];
+    if (kid()) {
+      var hk = (s.history || {})[E.ds(now)] || {};
+      if (hk.k) {
+        var sq = "";
+        for (var i = 0; i < hk.k.m; i++) sq += (hk.k.m <= hk.k.par ? "\uD83D\uDFE6" : "\uD83D\uDFE7");
+        lines.push("4 letters  " + sq + "  " + hk.k.m + "/" + hk.k.par + (hk.k.ok ? "" : " ✕"));
+      }
+    } else {
+      var h = (s.history || {})[E.ds(now)] || {};
+      ["w", "m"].forEach(function (slot) {
+        var r = h[slot];
+        if (!r) return;
+        var squares = "";
+        if (r.ok) { for (var j = 0; j < r.m; j++) squares += (r.m <= r.par ? "\uD83D\uDFE9" : "\uD83D\uDFE8"); }
+        else squares = "\u2B1C\u2B1C\u2B1C";
+        lines.push((slot === "w" ? "4 letters" : "5 letters") + "  " + squares + "  " + r.m + "/" + r.par + (r.ok ? "" : " ✕"));
+      });
+    }
+    if (s.streak) lines.push("\uD83D\uDD25 " + s.streak + "-day streak");
+    lines.push(num(s.points) + " points · " + E.unlockedCount(s) + "/" + E.totalMilestones() + " badges");
+    return lines.join("\n");
+  }
+
+  function copyText(t) {
+    var done = false;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); done = true; } } catch (e) {}
+    if (!done) {
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done = true; } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    return done;
+  }
+
+  var UI = {};
+
+  UI.showWin = function (g) {
+    refreshHeader();
+    var kidMode = kid();
+    var over = g.moves.length > g.par;
+    var tag = over ? '<span class="tag over">Spare steps used</span>'
+      : (g.moves.length === g.par ? '<span class="tag">At par</span>' : '<span class="tag">Under par</span>');
+    var s = E.st();
+    var words = [g.start].concat(g.moves);
+    var html = tag +
+      "<h2>" + (kidMode ? "You did it!" : (over ? "Ladder closed, over par" : "Ladder complete")) + "</h2>" +
+      '<p class="sub">' + g.theme + " · " + g.len + " letters · " + (kidMode ? "fewest steps " : "par ") + g.par + "</p>" +
+      ladderRecap(words) +
+      (g.breakdown ? scoreRows(g.breakdown) : "");
+
+    if (g.o.mode === "daily" && g.o.slot !== "w") {
+      html += '<p class="note-line center">' +
+        (s.streak > 1 ? "\uD83D\uDD25 " + s.streak + "-day streak" : "Streak started today") + "</p>";
+    }
+    (g.newMiles || []).forEach(function (m) {
+      html += '<div class="unlock">' + icon(m.gold ? "trophy" : "bolt") +
+        "<div><b>Badge earned · " + m.title + "</b><span>" + m.desc + "</span></div></div>";
+    });
+
+    var nextLabel = g.o.mode === "practice" ? (kidMode ? "Another ladder" : "Next ladder")
+      : (g.len === 4 && !kidMode ? "Play the daily 5" : (kidMode ? "Done for today" : "Done for today"));
+    html += '<div class="modal-actions">' +
+      '<button class="btn ghost" id="m-share">Share</button>' +
+      '<button class="btn" id="m-next">' + nextLabel + "</button></div>";
+
+    openModal(html);
+    $("m-share").addEventListener("click", function () {
+      var ok = copyText(shareText(g));
+      H.toast(ok ? "Result copied." : "Copy failed — select the text manually.");
+    });
+    $("m-next").addEventListener("click", function () {
+      closeModal();
+      if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
+      if (!kidMode && g.len === 4) { ui.slot = "m"; renderDaily(); return; }
+      switchTab("stats");
+    });
+  };
+
+  UI.showLose = function (g) {
+    refreshHeader();
+    var path = E.optimalPath(g.start, g.target, g.len);
+    var html = '<span class="tag over">Out of rungs</span>' +
+      "<h2>" + (kid() ? "That ladder is full" : "That ladder is closed") + "</h2>" +
+      '<p class="sub">' + g.theme + " · " + g.len + " letters · " + (kid() ? "fewest steps " : "par ") + g.par + "</p>" +
+      '<p class="lede">You used all ' + (g.par + 3) + " rungs without reaching " + g.target.toUpperCase() +
+      ". No points for this one" + (g.o.mode === "daily" && g.o.slot !== "w" ? ", and the daily streak reset." : ".") + "</p>";
+    if (path) html += '<p class="note-line">Shortest route</p>' + ladderRecap(path);
+    html += '<div class="modal-actions">' +
+      '<button class="btn ghost" id="l-back">Close</button>' +
+      '<button class="btn" id="l-again">' + (g.o.mode === "practice" ? "New ladder" : "Practice instead") + "</button></div>";
+    openModal(html);
+    $("l-back").addEventListener("click", closeModal);
+    $("l-again").addEventListener("click", function () {
+      closeModal();
+      if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
+      switchTab("practice");
+    });
+  };
+
+  UI.showPath = function (path) {
+    openModal("<h2>Shortest route</h2><p class=\"sub\">The path the puzzle was built around.</p>" +
+      ladderRecap(path) +
+      '<div class="modal-actions"><button class="btn" id="p-close">Close</button></div>');
+    $("p-close").addEventListener("click", closeModal);
+  };
+
+  // ---------- help ----------
+  function showHelp() {
+    var kidMode = kid();
+    var rules = kidMode ? [
+      ["1. Change one letter", "Every step is one letter different from the step above it. Nothing moves around."],
+      ["2. Blue crayon", "When a letter is in the right spot, a blue crayon marks it. Empty spots still have to change."],
+      ["3. Fewest steps", "The number on the card is the fewest steps that solve the ladder."],
+      ["4. Spare steps", "You get three spare rungs. Each spare step takes 10 points off."],
+      ["5. Undo and hints", "Undo takes 5 points off. A hint takes 45 points off and still uses a step."],
+      ["6. Easy words only", "This ladder only accepts simple kid words. If a word is not accepted, try a shorter everyday word."]
+    ] : [
+      ["1. One letter moves you up", "Every rung is one letter away from the rung above it. Nothing moves: no adding, no dropping."],
+      ["2. Par is the shortest route", "Par comes from a computer search over the dictionary, so it is the true shortest ladder."],
+      ["3. Three spare rungs", "Spare rungs appear under par and take an amber outline. Each spare rung costs 10 points."],
+      ["4. Two daily ladders", "A four-letter daily and a five-letter daily. Solving the five-letter one keeps your streak."],
+      ["5. Undo costs 5", "Every undo takes 5 points off. Hints cost 45 and still use a rung."],
+      ["6. Blue letters", "A letter already in the target's place turns blue; white letters still have to move."],
+      ["7. Real words only", "About 3,900 four-letter and 14,800 five-letter words are accepted."]
+    ];
+    openModal("<h2>How to play</h2><p class=\"sub\">" + (kidMode ? "A ladder for younger players." : "Change one letter at a time. Reach the bottom word.") + "</p>" +
+      "<dl class=\"how\">" + rules.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" +
+      '<div class="modal-actions"><button class="btn" id="h-close">Got it</button></div>');
+    $("h-close").addEventListener("click", closeModal);
+  }
+
+  // ---------- profiles ----------
+  var COLORS = ["#2C5CFF", "#3FBF6E", "#FF7A3D", "#B25CFF", "#E4551B", "#0B0E12"];
+
+  function showProfiles() {
+    var store = E.loadStore(), s = E.st();
+    var html = "<h2>Players</h2><p class=\"sub\">Each player keeps their own points, streak and badges on this device.</p>";
+    html += store.profiles.map(function (p) {
+      var bucket = kid() ? (p.stats.kids || {}) : (p.stats.classic || {});
+      var active = p.id === store.active;
+      return '<div class="prof' + (active ? " active" : "") + '">' +
+        '<span class="avatar" style="background:' + p.color + '">' + p.name.charAt(0).toUpperCase() + "</span>" +
+        '<div class="prof-info"><div class="prof-n">' + p.name + (active ? " · playing" : "") + "</div>" +
+        '<div class="prof-m">' + (bucket.solved || 0) + " solved · " + (bucket.points || 0) + " pts · " + (bucket.streak || 0) + "-day streak</div></div>" +
+        (active ? "" : '<button class="btn ghost sm" data-switch="' + p.id + '">Play</button>') +
+        (store.profiles.length > 1 ? '<button class="btn ghost sm" data-del="' + p.id + '">Remove</button>' : "") +
+        "</div>";
+    }).join("");
+    html += '<div class="field"><label for="p-name">New player name</label><input id="p-name" maxlength="18" placeholder="e.g. Sam" autocomplete="off"></div>' +
+      '<div class="field"><label>Colour</label><div class="swatches" id="p-colors">' +
+      COLORS.map(function (c, i) { return '<button class="sw" data-c="' + c + '" aria-pressed="' + (i === 0) + '" style="background:' + c + '"></button>'; }).join("") +
+      '</div></div><div class="modal-actions"><button class="btn ghost" id="p-close">Close</button><button class="btn" id="p-add">Add player</button></div>';
+    openModal(html);
+    var chosen = COLORS[0];
+    $("p-colors").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-c]");
+      if (!b) return;
+      chosen = b.getAttribute("data-c");
+      Array.prototype.forEach.call($("p-colors").children, function (x) { x.setAttribute("aria-pressed", x === b); });
+    });
+    $("p-close").addEventListener("click", closeModal);
+    $("p-add").addEventListener("click", function () {
+      var n = ($("p-name").value || "").trim();
+      if (!n) { H.toast("Give the player a name first."); return; }
+      E.addProfile(n, chosen); closeModal(); switchTab(ui.tab); H.toast("Now playing as " + n);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#modal [data-switch]"), function (b) {
+      b.addEventListener("click", function () { E.setActive(b.getAttribute("data-switch")); closeModal(); switchTab(ui.tab); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#modal [data-del]"), function (b) {
+      b.addEventListener("click", function () {
+        if (window.confirm("Remove this player and their scores from this device?")) {
+          E.removeProfile(b.getAttribute("data-del")); closeModal(); switchTab(ui.tab);
+        }
+      });
+    });
+  }
+
+  // ---------- mode ----------
+  function applyMode(m, silent) {
+    E.setMode(m);
+    document.body.setAttribute("data-mode", m);
+    E.lsSet("wl_mode", m);
+    ui.slot = "w";
+    ui.pracGame = null;
+    ui.cur = null;
+    ui.pracLen = m === "kids" ? 4 : 4;
+    $("opt-len").style.display = m === "kids" ? "none" : "";
+    $("practice-lede").textContent = m === "kids"
+      ? "Unlimited kid ladders. Every word is a simple one, and each one counts toward badges."
+      : "Unlimited ladders. Practice counts toward badges and totals, but not toward the daily streak.";
+    switchTab(ui.tab);
+    if (!silent) H.toast(m === "kids" ? "Kids mode: simple words, crayons" : "Classic mode");
+  }
+
+  function tick() {
+    var now = new Date();
+    var mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+    var diff = Math.max(0, mid - now);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    var c = $("d-clock"), h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+    if (c) c.textContent = p(h) + ":" + p(m) + ":" + p(s);
+  }
+
+  // ---------- boot ----------
+  function boot() {
+    E.loadStore();
+    var savedMode = E.lsGet("wl_mode") || "classic";
+    E.setMode(savedMode);
+    document.body.setAttribute("data-mode", E.mode());
+    $("opt-len").style.display = kid() ? "none" : "";
+    refreshHeader();
+
+    ["daily", "practice", "archive", "stats", "mile"].forEach(function (t) {
+      $("tab-" + t).addEventListener("click", function () { switchTab(t); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".modesw button"), function (b) {
+      b.addEventListener("click", function () { applyMode(b.getAttribute("data-mode")); });
+    });
+
+    $("btn-help").addEventListener("click", showHelp);
+    $("btn-avatar").addEventListener("click", showProfiles);
+    $("btn-sound").addEventListener("click", function () {
+      var on = H.soundOn();
+      try { localStorage.setItem("wl_sound", on ? "off" : "on"); } catch (e) {}
+      $("btn-sound").classList.toggle("off", on);
+      if (!on) H.beep(880, 0.1, 0.04);
+      H.toast(on ? "Sound off" : "Sound on", 1200);
+    });
+    $("btn-sound").classList.toggle("off", !H.soundOn());
+
+    $("pr-rand").addEventListener("click", function () { startPractice(kid() ? 4 : ui.pracLen, Math.floor(Math.random() * 100)); });
+    $("pr-4").addEventListener("click", function () { startPractice(4, Math.floor(Math.random() * 100)); });
+    $("pr-5").addEventListener("click", function () { if (kid()) { H.toast("Kid mode uses four-letter ladders only."); return; } startPractice(5, Math.floor(Math.random() * 100)); });
+    $("pr-theme").addEventListener("click", function () {
+      var bank = kid() ? E.KPUZ[4] : (E.PUZ[ui.pracLen] || []);
+      var generic = ["Classic Ladder", "Five-Step Climb", "Six-Rung Bridge", "Master Challenge", "Open ladder", "Word Hop", "Letter Trail", "Crayon Climb", "Picture Path", "Riddle Rung", "Little Leap"];
+      var picks = [];
+      for (var i = 0; i < bank.length; i++) if (generic.indexOf(bank[i][2]) === -1) picks.push(i);
+      var idx = picks.length ? picks[Math.floor(Math.random() * picks.length)] : Math.floor(Math.random() * bank.length);
+      startPractice(kid() ? 4 : ui.pracLen, idx);
+      H.toast("Theme: " + bank[idx][2]);
+    });
+
+    // kids defaults
+    $("opt-len").style.display = kid() ? "none" : "";
+    if (kid()) { ui.pracLen = 4; }
+
+    startPractice(kid() ? 4 : 4, Math.floor(Math.random() * 100));
+    switchTab("daily");
+    tick();
+    setInterval(tick, 1000);
+
+    if (!E.lsGet("wl_seen_help_" + E.mode())) {
+      E.lsSet("wl_seen_help_" + E.mode(), "1");
+      setTimeout(showHelp, 700);
+    }
+  }
+
+  window.WLUI = UI;
+  window.WLShare = function () { return shareText(ui.cur || {}); };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+</script>
+</body>
+</html>
