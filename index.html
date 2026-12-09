@@ -838,6 +838,125 @@ body[data-mode="kids"] .tgo{background:#2F6BFF;color:#fff}
 .share-card .sc-r{font-size:18px;line-height:1.25;letter-spacing:1px}
 .share-card .sc-r:last-child{font-size:12px;letter-spacing:0;margin-top:8px;color:var(--ink-3);font-weight:700}
 
+/* ---- kids settings + skins ---- */
+.kids-only{display:none!important}
+body[data-mode="kids"] .kids-only{display:flex!important}
+body[data-mode="kids"] .icon-btn.kids-only{display:inline-grid!important}
+body[data-mode="kids"] .mfoot{grid-template-columns:repeat(4,1fr)}
+.skins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.skin{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;border:2px solid var(--line-2,#ddd);background:#fff;color:var(--ink);cursor:pointer;font:inherit}
+.skin.on{border-color:#2F6BFF;box-shadow:0 0 0 3px rgba(47,107,255,.2)}
+.skin b{font-size:13px}.skin small{font-size:10.5px;color:var(--ink-3);text-align:center;line-height:1.25}
+.sw{width:100%;aspect-ratio:4/3;border-radius:9px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:8px;box-sizing:border-box}
+.sw i{border-radius:3px}
+.sw-chalk{background:#2F5D46;box-shadow:inset 0 0 0 3px #A0703C}.sw-chalk i{border:1.5px solid #F4F1E6}.sw-chalk i.h{background:#6EC3FF;border-color:#fff}
+.sw-notebook{background:repeating-linear-gradient(#FDFDF8 0 7px,#BCD6F2 7px 8px)}.sw-notebook i{background:#EEF2F8;border:1.5px solid #8AA3C6}.sw-notebook i.h{background:#2F6BFF;border-color:#1C48C8}
+.sw-whiteboard{background:#fff;box-shadow:inset 0 0 0 3px #C9CED6}.sw-whiteboard i{background:#fff;border:2px solid #1B1F27}.sw-whiteboard i.h{background:#2F6BFF;border-color:#1D4FD6}
+
+/* CHALKBOARD */
+body[data-mode="kids"][data-kskin="chalk"]{background:#2F5D46;color:#F4F1E6;--ink:#F4F1E6;--ink-2:rgba(244,241,230,.82);--ink-3:rgba(244,241,230,.6);--line:rgba(244,241,230,.3);--line-2:rgba(244,241,230,.45);--surface:transparent;--field:rgba(255,255,255,.06);--accent:#F7D774;font-family:"Chalkboard SE","Comic Sans MS","Baloo 2",cursive}
+body[data-mode="kids"][data-kskin="chalk"] main{box-shadow:inset 0 0 0 6px #A0703C}
+body[data-mode="kids"][data-kskin="chalk"] .top,body[data-mode="kids"][data-kskin="chalk"] .mbar{background:transparent;border-color:rgba(244,241,230,.2)}
+body[data-mode="kids"][data-kskin="chalk"] .card,body[data-mode="kids"][data-kskin="chalk"] .card.play{background:transparent;border:1.5px dashed rgba(244,241,230,.35);box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .mrow,body[data-mode="kids"][data-kskin="chalk"] .mcell,body[data-mode="kids"][data-kskin="chalk"] .mfoot-btn,body[data-mode="kids"][data-kskin="chalk"] .mback{background:rgba(255,255,255,.06);border:1.5px dashed rgba(244,241,230,.55);color:#F4F1E6;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .mrow.primary{background:rgba(247,215,116,.15);border:2px solid #F7D774}
+body[data-mode="kids"][data-kskin="chalk"] .mrow-s,body[data-mode="kids"][data-kskin="chalk"] .mrow-c,body[data-mode="kids"][data-kskin="chalk"] .mc-s{color:rgba(244,241,230,.7)}
+body[data-mode="kids"][data-kskin="chalk"] .cell{background:transparent;border:2px solid rgba(244,241,230,.85);color:#F4F1E6;box-shadow:none;border-radius:5px}
+body[data-mode="kids"][data-kskin="chalk"] .cell.empty{border-style:dashed;border-color:rgba(244,241,230,.35)}
+body[data-mode="kids"][data-kskin="chalk"] .cell.lock{background:transparent;border-color:rgba(244,241,230,.85);color:#F4F1E6;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .cell.lock.goal{background:rgba(247,215,116,.12);border:2px dashed #F7D774;color:#F7D774;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .cell.cur{border:2px solid #F7D774;border-style:solid;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .cell.hit{background:#6EC3FF;border-color:#fff;color:#0B2A44;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .cell.hit .ch{color:#0B2A44;text-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .cell.filled{background:#7BD389;border-color:#fff;color:#123A1C}
+body[data-mode="kids"][data-kskin="chalk"] .cell.amber{border-color:#FFB37A;background:rgba(255,179,122,.1)}
+body[data-mode="kids"][data-kskin="chalk"] .cell .mark{display:none}
+body[data-mode="kids"][data-kskin="chalk"] .key{background:rgba(244,241,230,.14);border:1px solid rgba(244,241,230,.35);color:#F4F1E6;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .key.wide{background:#F7D774;color:#3A2A08;border-color:#F7D774}
+body[data-mode="kids"][data-kskin="chalk"] .modal{background:#2F5D46;color:#F4F1E6;border:4px solid #A0703C}
+body[data-mode="kids"][data-kskin="chalk"] .btn:not(.ghost){background:#F7D774;color:#3A2A08;border-color:#F7D774;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .btn.ghost{background:transparent;color:#F4F1E6;border:1.5px dashed rgba(244,241,230,.6)}
+body[data-mode="kids"][data-kskin="chalk"] .pill,body[data-mode="kids"][data-kskin="chalk"] .mpill,body[data-mode="kids"][data-kskin="chalk"] .chip{background:rgba(255,255,255,.1);color:#F4F1E6;border-color:rgba(244,241,230,.4)}
+body[data-mode="kids"][data-kskin="chalk"] .go-ov{background:rgba(47,93,70,.55)}
+body[data-mode="kids"][data-kskin="chalk"] .go-box,body[data-mode="kids"][data-kskin="chalk"] .tgo{background:#264D3A;color:#F4F1E6;border:3px solid #A0703C;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .go-par,body[data-mode="kids"][data-kskin="chalk"] .go-n.go{color:#F7D774}
+body[data-mode="kids"][data-kskin="chalk"] .tc{background:transparent;border-color:rgba(244,241,230,.85);color:#F4F1E6}
+body[data-mode="kids"][data-kskin="chalk"] .tc.t-lock{background:transparent;border-color:rgba(244,241,230,.85);color:#F4F1E6}
+body[data-mode="kids"][data-kskin="chalk"] .tc.t-hit{background:#6EC3FF;border-color:#fff;color:#0B2A44}
+body[data-mode="kids"][data-kskin="chalk"] .tc.t-goal{background:transparent;border:2px dashed #F7D774;color:#F7D774}
+body[data-mode="kids"][data-kskin="chalk"] .tc.t-cur{border:2px solid #F7D774}
+body[data-mode="kids"][data-kskin="chalk"] .share-card{background:#264D3A;border-color:#A0703C}
+body[data-mode="kids"][data-kskin="chalk"] .skin{background:#2F5D46;color:#F4F1E6}
+
+/* NOTEBOOK */
+body[data-mode="kids"][data-kskin="notebook"]{background:#FDFDF8 repeating-linear-gradient(transparent 0 27px,#BCD6F2 27px 28px);color:#1E3A6B;--ink:#1E3A6B;--ink-2:#34507F;--ink-3:#6C83A8;--line:#C9D8EC;--line-2:#9DBBE3;--surface:#fff;--field:#EEF4FC;--accent:#E5484D;font-family:"Marker Felt","Comic Sans MS","Baloo 2",cursive}
+body[data-mode="kids"][data-kskin="notebook"] main{background:linear-gradient(90deg,transparent 22px,#E58A8A 22px,#E58A8A 23.5px,transparent 23.5px)}
+body[data-mode="kids"][data-kskin="notebook"] .top,body[data-mode="kids"][data-kskin="notebook"] .mbar{background:rgba(253,253,248,.92);border-color:#C9D8EC}
+body[data-mode="kids"][data-kskin="notebook"] .card,body[data-mode="kids"][data-kskin="notebook"] .card.play{background:rgba(255,255,255,.88);border:1.5px solid #9DBBE3;box-shadow:none}
+body[data-mode="kids"][data-kskin="notebook"] .mrow,body[data-mode="kids"][data-kskin="notebook"] .mcell,body[data-mode="kids"][data-kskin="notebook"] .mfoot-btn,body[data-mode="kids"][data-kskin="notebook"] .mback{background:#fff;border:1.5px solid #9DBBE3;color:#1E3A6B;box-shadow:none}
+body[data-mode="kids"][data-kskin="notebook"] .mrow.primary{background:#2F6BFF;border-color:#1C48C8;color:#fff}
+body[data-mode="kids"][data-kskin="notebook"] .cell{background:#EEF2F8;border:1.5px solid #8AA3C6;color:#2B3A55;box-shadow:none;border-radius:3px}
+body[data-mode="kids"][data-kskin="notebook"] .cell.empty{background:#fff;border-style:dashed;border-color:#B8C6DA}
+body[data-mode="kids"][data-kskin="notebook"] .cell.lock{background:#EEF2F8;border-color:#8AA3C6;color:#2B3A55;box-shadow:none}
+body[data-mode="kids"][data-kskin="notebook"] .cell.lock.goal{background:#fff;border:2px dashed #2F6BFF;color:#2F6BFF;box-shadow:none}
+body[data-mode="kids"][data-kskin="notebook"] .cell.cur{background:#fff;border:2px solid #1E3A6B;box-shadow:none}
+body[data-mode="kids"][data-kskin="notebook"] .cell.hit{background:#2F6BFF;border-color:#1C48C8;color:#fff;box-shadow:none}
+body[data-mode="kids"][data-kskin="notebook"] .cell.filled{background:#2EB872;border-color:#228C57;color:#fff}
+body[data-mode="kids"][data-kskin="notebook"] .cell .mark{display:none}
+body[data-mode="kids"][data-kskin="notebook"] .key{background:#fff;border:1.5px solid #9DBBE3;color:#1E3A6B;box-shadow:0 2px 0 #C9D8EC}
+body[data-mode="kids"][data-kskin="notebook"] .key.wide{background:#1E3A6B;color:#fff;border-color:#1E3A6B}
+body[data-mode="kids"][data-kskin="notebook"] .modal{background:#FDFDF8 repeating-linear-gradient(transparent 0 23px,#DCE8F6 23px 24px);border:1.5px solid #9DBBE3}
+body[data-mode="kids"][data-kskin="notebook"] .btn:not(.ghost){background:#2F6BFF;color:#fff;border-color:#1C48C8;box-shadow:none}
+body[data-mode="kids"][data-kskin="notebook"] .go-box,body[data-mode="kids"][data-kskin="notebook"] .tgo{background:#fff;color:#1E3A6B;border:2px solid #1E3A6B;box-shadow:3px 3px 0 #9DBBE3}
+body[data-mode="kids"][data-kskin="notebook"] .go-par{color:#E5484D}
+body[data-mode="kids"][data-kskin="notebook"] .go-n.go{color:#2F6BFF}
+body[data-mode="kids"][data-kskin="notebook"] .tc,body[data-mode="kids"][data-kskin="notebook"] .tc.t-lock{background:#EEF2F8;border-color:#8AA3C6;color:#2B3A55}
+body[data-mode="kids"][data-kskin="notebook"] .tc.t-hit{background:#2F6BFF;border-color:#1C48C8;color:#fff}
+body[data-mode="kids"][data-kskin="notebook"] .tc.t-goal{background:#fff;border:2px dashed #2F6BFF;color:#2F6BFF}
+body[data-mode="kids"][data-kskin="notebook"] .tc.t-cur{border:2px solid #1E3A6B;background:#fff}
+
+/* WHITEBOARD */
+body[data-mode="kids"][data-kskin="whiteboard"]{background:#E9ECF0;color:#1B1F27;--ink:#1B1F27;--ink-2:#3A404B;--ink-3:#707784;--line:#D5DAE1;--line-2:#B7BEC8;--surface:#fff;--field:#F3F5F8;--accent:#FF5A5F;font-family:"Marker Felt","Comic Sans MS","Baloo 2",cursive}
+body[data-mode="kids"][data-kskin="whiteboard"] main{background:linear-gradient(160deg,#fff 0%,#F4F6F9 55%,#fff 100%);box-shadow:inset 0 0 0 6px #C9CED6,inset 0 0 0 7px #A9B0BA}
+body[data-mode="kids"][data-kskin="whiteboard"] .top,body[data-mode="kids"][data-kskin="whiteboard"] .mbar{background:rgba(255,255,255,.92);border-color:#D5DAE1}
+body[data-mode="kids"][data-kskin="whiteboard"] .card,body[data-mode="kids"][data-kskin="whiteboard"] .card.play{background:transparent;border:none;box-shadow:none}
+body[data-mode="kids"][data-kskin="whiteboard"] .mrow,body[data-mode="kids"][data-kskin="whiteboard"] .mcell,body[data-mode="kids"][data-kskin="whiteboard"] .mfoot-btn,body[data-mode="kids"][data-kskin="whiteboard"] .mback{background:#fff;border:2px solid #1B1F27;color:#1B1F27;border-radius:12px;box-shadow:0 2px 0 rgba(0,0,0,.08);position:relative}
+body[data-mode="kids"][data-kskin="whiteboard"] .mrow::before{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;border-radius:50%;background:#FF5A5F;box-shadow:0 1px 2px rgba(0,0,0,.3);transform:translateX(-50%)}
+body[data-mode="kids"][data-kskin="whiteboard"] .mrow:nth-child(2)::before{background:#2F6BFF}
+body[data-mode="kids"][data-kskin="whiteboard"] .mrow:nth-child(3)::before{background:#2EB872}
+body[data-mode="kids"][data-kskin="whiteboard"] .mrow.primary{background:#fff;border-color:#2F6BFF;color:#1B1F27}
+body[data-mode="kids"][data-kskin="whiteboard"] .mrow.primary .mrow-t,body[data-mode="kids"][data-kskin="whiteboard"] .mrow.primary .mrow-c{color:#1B1F27}
+body[data-mode="kids"][data-kskin="whiteboard"] .mrow.primary .mrow-s{color:#707784}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell{background:#fff;border:2.5px solid #1B1F27;color:#1B1F27;box-shadow:none;border-radius:6px}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell.empty{border-style:dashed;border-color:#C3C9D2}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell.lock{background:#fff;border-color:#1B1F27;color:#1B1F27;box-shadow:none}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell.lock.goal{background:#fff;border:2.5px dashed #2EB872;color:#2EB872;box-shadow:none}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell.cur{border:2.5px solid #2F6BFF;box-shadow:none}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell.hit{background:#2F6BFF;border-color:#1D4FD6;color:#fff;box-shadow:none}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell.filled{background:#2EB872;border-color:#228C57;color:#fff}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell.amber{border-color:#FF5A5F}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell .mark{display:none}
+body[data-mode="kids"][data-kskin="whiteboard"] .key{background:#fff;border:1.5px solid #1B1F27;color:#1B1F27;box-shadow:0 2px 0 #B7BEC8}
+body[data-mode="kids"][data-kskin="whiteboard"] .key.wide{background:#2F6BFF;color:#fff;border-color:#1D4FD6}
+body[data-mode="kids"][data-kskin="whiteboard"] .board-msg{color:#FF5A5F}
+body[data-mode="kids"][data-kskin="whiteboard"] .modal{background:#fff;border:3px solid #C9CED6}
+body[data-mode="kids"][data-kskin="whiteboard"] .btn:not(.ghost){background:#2F6BFF;color:#fff;border-color:#1D4FD6;box-shadow:none}
+body[data-mode="kids"][data-kskin="whiteboard"] .go-ov{background:rgba(255,255,255,.6)}
+body[data-mode="kids"][data-kskin="whiteboard"] .go-box,body[data-mode="kids"][data-kskin="whiteboard"] .tgo{background:#fff;color:#1B1F27;border:3px solid #1B1F27;box-shadow:none}
+body[data-mode="kids"][data-kskin="whiteboard"] .go-par{color:#FF5A5F}
+body[data-mode="kids"][data-kskin="whiteboard"] .go-n.go{color:#2EB872}
+body[data-mode="kids"][data-kskin="whiteboard"] .tc,body[data-mode="kids"][data-kskin="whiteboard"] .tc.t-lock{background:#fff;border:2px solid #1B1F27;color:#1B1F27}
+body[data-mode="kids"][data-kskin="whiteboard"] .tc.t-hit{background:#2F6BFF;border-color:#1D4FD6;color:#fff}
+body[data-mode="kids"][data-kskin="whiteboard"] .tc.t-goal{background:#fff;border:2px dashed #2EB872;color:#2EB872}
+body[data-mode="kids"][data-kskin="whiteboard"] .tc.t-cur{border:2px solid #2F6BFF}
+
+body[data-mode="kids"][data-kskin="chalk"] .modesw{background:rgba(255,255,255,.1);border:1.5px dashed rgba(244,241,230,.5)}
+body[data-mode="kids"][data-kskin="chalk"] .modesw button{color:rgba(244,241,230,.75)}
+body[data-mode="kids"][data-kskin="chalk"] .modesw button[aria-pressed="true"]{background:#F7D774;color:#3A2A08;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .skin{background:#264D3A;color:#F4F1E6;border-color:rgba(244,241,230,.4)}
+body[data-mode="kids"][data-kskin="chalk"] .skin small{color:rgba(244,241,230,.7)}
+body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-shadow:0 0 0 3px rgba(247,215,116,.3)}
+
 </style>
 </head>
 <header class="top">
@@ -859,6 +978,7 @@ body[data-mode="kids"] .tgo{background:#2F6BFF;color:#fff}
     <span class="chip streak" title="Current streak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3s4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.6-2.8 1.4-3.8C10 5.6 12 3 12 3z"/></svg><b id="streak-n">0</b></span>
     <span class="chip pts" title="Points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6L20.5 9l-4.3 4.2 1 6-5.2-2.8L6.8 19.2l1-6L3.5 9l5.9-.4z"/></svg><b id="pts-n">0</b></span>
     <button class="icon-btn" id="btn-sound" aria-label="Toggle sound" title="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9.5c1.1.9 1.1 3.1 0 4"/><path d="M18.5 7c2 1.7 2 5.6 0 7.3"/></svg></button>
+    <button class="icon-btn kids-only" id="btn-settings" aria-label="Kids settings" title="Kids settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 6.6l1.8 1.3M18 16.1l1.8 1.3M2.8 12h2.4M18.8 12h2.4M4.2 17.4l1.8-1.3M18 7.9l1.8-1.3"/></svg></button>
     <button class="icon-btn" id="btn-help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1 1-1 1.7"/><path d="M12 17.2h.01"/></svg></button>
     <button class="avatar" id="btn-avatar" aria-label="Switch player" title="Switch player">Y</button>
   </div>
@@ -897,6 +1017,7 @@ body[data-mode="kids"] .tgo{background:#2F6BFF;color:#fff}
     <div class="mfoot">
       <button class="mfoot-btn" id="m-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1 1-1 1.7"/><path d="M12 17.2h.01"/></svg>How to play</button>
       <button class="mfoot-btn" id="m-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9.5c1.1.9 1.1 3.1 0 4"/></svg>Sound</button>
+      <button class="mfoot-btn kids-only" id="m-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 6.6l1.8 1.3M18 16.1l1.8 1.3M2.8 12h2.4M18.8 12h2.4M4.2 17.4l1.8-1.3M18 7.9l1.8-1.3"/></svg>Settings</button>
       <button class="mfoot-btn" id="m-player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1-3.6 3.8-5.6 7.2-5.6s6.2 2 7.2 5.6"/></svg>Player</button>
     </div>
   </section>
@@ -1315,7 +1436,7 @@ body[data-mode="kids"] .tgo{background:#2F6BFF;color:#fff}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210c",
+    build: "RW-1210d",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2612,6 +2733,32 @@ body[data-mode="kids"] .tgo{background:#2F6BFF;color:#fff}
   }
   UI.showTutorial = showTutorial;
 
+  // ---------- kids look ----------
+  var SKINS = [
+    { id: "chalk", name: "Chalkboard", sub: "Green slate and chalk" },
+    { id: "notebook", name: "Notebook", sub: "Lined paper and pencil" },
+    { id: "whiteboard", name: "Whiteboard", sub: "Markers and magnets" }
+  ];
+  function kidSkin() { var s = E.lsGet("wl_kskin"); return SKINS.some(function (x) { return x.id === s; }) ? s : "chalk"; }
+  function applySkin() { document.body.setAttribute("data-kskin", kidSkin()); }
+  function showSettings() {
+    var cur = kidSkin();
+    openModal("<h2>Kids settings</h2><p class=\"sub\">Pick how your board looks.</p>" +
+      '<div class="skins">' + SKINS.map(function (s) {
+        return '<button class="skin' + (s.id === cur ? " on" : "") + '" data-skin="' + s.id + '"><span class="sw sw-' + s.id + '"><i></i><i></i><i class="h"></i><i></i></span><b>' + s.name + "</b><small>" + s.sub + "</small></button>";
+      }).join("") + "</div>" +
+      '<div class="modal-actions"><span></span><button class="btn" id="st-done">Done</button></div>');
+    Array.prototype.forEach.call(document.querySelectorAll(".skin"), function (btn) {
+      btn.addEventListener("click", function () {
+        E.lsSet("wl_kskin", btn.getAttribute("data-skin"));
+        applySkin();
+        Array.prototype.forEach.call(document.querySelectorAll(".skin"), function (x) { x.classList.toggle("on", x === btn); });
+      });
+    });
+    $("st-done").addEventListener("click", closeModal);
+  }
+  UI.showSettings = showSettings;
+
   // ---------- profiles ----------
   var COLORS = ["#2C5CFF", "#3FBF6E", "#FF7A3D", "#B25CFF", "#E4551B", "#0B0E12"];
 
@@ -2783,6 +2930,9 @@ body[data-mode="kids"] .tgo{background:#2F6BFF;color:#fff}
 
     $("m-back").addEventListener("click", openMenu);
     $("m-help").addEventListener("click", showHelp);
+    $("m-settings").addEventListener("click", showSettings);
+    if ($("btn-settings")) $("btn-settings").addEventListener("click", showSettings);
+    applySkin();
     $("m-player").addEventListener("click", showProfiles);
     $("m-sound").addEventListener("click", function () {
       $("btn-sound").click();
