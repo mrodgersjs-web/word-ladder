@@ -499,7 +499,9 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
   .tabs{display:none}
   .mbar{display:none;flex:0 0 auto;align-items:center;gap:8px;padding:2px 4px 4px}
   body[data-mscreen="game"] .mbar,body[data-mscreen="page"] .mbar{display:flex}
-  #build-tag{display:none}
+  #upd{display:none}
+#upd.on{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;border:0;border-radius:999px;padding:9px 16px;font:700 12px var(--ui);background:#103C3A;color:#FBF3E2;box-shadow:0 6px 18px rgba(16,60,58,.28);cursor:pointer}
+#build-tag{display:none}
 #mbar{position:relative}
 @media(max-width:640px){#build-tag{display:block;font-size:9px;font-weight:800;letter-spacing:.03em;color:var(--ink-3);margin-left:auto;align-self:center;white-space:nowrap;padding-right:4px}}
 .mback{width:36px;height:36px;flex:0 0 auto;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);box-shadow:0 1px 2px rgba(10,13,18,.06)}
@@ -1212,7 +1214,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ds(d); }
 
   window.WLEngine = {
-    build: "RW-1209c",
+    build: "RW-1209d",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2433,6 +2435,38 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   }
   window.WLPaintTag = paintTag;
 
+  var seenBuild = E.build || "?";
+  function showUpdate(b) {
+    var host = document.body;
+    var pill = document.getElementById('upd');
+    if (!pill) {
+      pill = document.createElement('button');
+      pill.id = 'upd';
+      pill.type = 'button';
+      host.appendChild(pill);
+      pill.addEventListener('click', function () { window.location.reload(); });
+    }
+    pill.textContent = 'New version ' + b + ' is ready. Tap to reload.';
+    pill.classList.add('on');
+  }
+  window.WLShowUpdate = showUpdate;
+
+  function checkUpdate() {
+    var url = window.location.origin + window.location.pathname;
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var m = t.match(/build:\s*"([^"]+)"/);
+        if (m && m[1] !== seenBuild) showUpdate(m[1]);
+      })
+      .catch(function () {});
+  }
+  function watchBuild() {
+    setTimeout(checkUpdate, 4000);
+    setInterval(checkUpdate, 120000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+  }
+
   function boot() {
     E.loadStore();
     var savedMode = E.lsGet("wl_mode") || "classic";
@@ -2516,8 +2550,8 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   window.WLUI = UI;
   window.WLShare = function () { return shareText(ui.cur || {}); };
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { boot(); watchBuild(); });
+  else { boot(); watchBuild(); }
 })();
 </script>
 </body>
