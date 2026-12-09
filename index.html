@@ -201,7 +201,7 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   .slots{margin-bottom:6px; gap:6px}
   .slots-note{display:none}
   .seg button{padding:5px 12px; font-size:11px}
-  .board{flex:1 1 auto; justify-content:center}
+  .board{flex:1 1 0%;min-height:0;justify-content:center;container-type:size;overflow:hidden}
   .banner{flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:8px;padding:0}
   .banner-k{display:none}
   .banner-l{gap:3px}
@@ -213,7 +213,13 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   .card{padding:10px 8px;border-radius:14px}
   .hud{display:none}
   .mark-note{display:none}
-  .board{gap:var(--gap);padding:0}
+    .card.play{--len:5;--rows:7}
+  .cells{
+    --tile:clamp(18px,calc((100cqb - (var(--rows) - 1) * var(--gap)) / var(--rows)),92px);
+    --cell-w:min(calc((100cqi - (var(--len) - 1) * var(--gap)) / var(--len)),calc(var(--tile) * 1.5));
+  }
+  .cell{width:var(--cell-w);height:var(--tile);font-size:clamp(11px,calc(var(--tile) * .42),30px)}
+.board{gap:var(--gap);padding:0}
   .rung-n{font-size:8.5px;right:calc(100% + 5px);min-width:8px}
   .cell{border-width:1.5px;border-radius:9px}
   .board-msg{margin:3px 0 0;min-height:15px;font-size:11px}
@@ -503,6 +509,7 @@ body[data-mode="kids"] .mark-note{font-size:12px;font-weight:700;color:#7A6550}
 #upd.on{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;border:0;border-radius:999px;padding:9px 16px;font:700 12px var(--ui);background:#103C3A;color:#FBF3E2;box-shadow:0 6px 18px rgba(16,60,58,.28);cursor:pointer}
 #build-tag{display:none}
 #mbar{position:relative}
+#mbar #build-tag{position:absolute;right:6px;top:50%;transform:translateY(-50%);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 @media(max-width:640px){#build-tag{display:block;font-size:9px;font-weight:800;letter-spacing:.03em;color:var(--ink-3);margin-left:auto;align-self:center;white-space:nowrap;padding-right:4px}}
 .mback{width:36px;height:36px;flex:0 0 auto;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);box-shadow:0 1px 2px rgba(10,13,18,.06)}
   .mback:active{transform:scale(.96)}
@@ -1214,7 +1221,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ds(d); }
 
   window.WLEngine = {
-    build: "RW-1209d",
+    build: "RW-1209e",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1476,82 +1483,41 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     if (window.innerWidth > 640) {
       card.style.removeProperty("--tile");
       card.style.removeProperty("--cell-w");
+      card.style.removeProperty("--len");
+      card.style.removeProperty("--rows");
       document.body.style.removeProperty("height");
       return;
     }
     var board = card.querySelector(".board");
     var rows = card.querySelectorAll(".rung").length;
     if (!board || !rows) return;
-    var len = this.len;
-    var cs = getComputedStyle(card);
-    var gap = (window.visualViewport ? window.visualViewport.height : window.innerHeight) >= 820 ? 7 : (rows >= 7 ? 5 : 6);
-    board.style.rowGap = gap + "px";
-    var cellRows = card.querySelectorAll(".cells");
-    for (var ci = 0; ci < cellRows.length; ci++) cellRows[ci].style.columnGap = gap + "px";
-    var box = function (el) {
-      if (!el) return 0;
-      var s = getComputedStyle(el);
-      return el.getBoundingClientRect().height + parseFloat(s.marginTop || 0) + parseFloat(s.marginBottom || 0);
-    };
-    var main = document.querySelector("main");
-    var ms = main ? getComputedStyle(main) : null;
-    var chrome =
-      box(document.querySelector(".top")) +
-      box(document.querySelector(".mbar")) +
-      box(document.querySelector(".banner")) +
-      box(document.querySelector(".slots")) +
-      box(card.querySelector(".kb")) +
-      box(card.querySelector(".controls")) +
-      box(card.querySelector(".board-msg")) +
-      parseFloat(cs.paddingTop || 0) + parseFloat(cs.paddingBottom || 0) +
-      (ms ? parseFloat(ms.paddingTop || 0) + parseFloat(ms.paddingBottom || 0) : 0) +
-      6;
     var vvh = Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight);
     if (window.innerHeight) vvh = Math.min(vvh, Math.round(window.innerHeight));
     document.body.style.height = vvh + "px";
-    var shellH = document.body.getBoundingClientRect().height;
-    if (!shellH || shellH > vvh + 1) shellH = vvh;
-    var avail = shellH - chrome - 14;
-    var maxH = this.kid() ? 96 : 92;
-    var h = Math.floor((avail - (rows - 1) * gap) / rows);
-    h = Math.max(18, Math.min(maxH, h));
-    var mainEl = document.querySelector("main");
-    var msW2 = mainEl ? getComputedStyle(mainEl) : null;
-    var boardPad = parseFloat(getComputedStyle(board).paddingLeft || 0) + parseFloat(getComputedStyle(board).paddingRight || 0);
-    var cardPad = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
-    var mainW = (mainEl ? mainEl.clientWidth : window.innerWidth) -
-      (msW2 ? parseFloat(msW2.paddingLeft || 0) + parseFloat(msW2.paddingRight || 0) : 0);
-    var usableW = Math.min(card.clientWidth - cardPad, mainW - cardPad) - boardPad - 2;
-    usableW = Math.max(120, usableW);
-    var wFit = Math.floor((usableW - (len - 1) * gap) / len);
-    h = Math.max(20, Math.min(h, maxH, Math.floor(wFit * 1.22)));
-    var w = Math.max(Math.floor(h / 1.22), Math.min(wFit, Math.floor(h * 1.5)));
-    card.style.setProperty("--tile", h + "px");
-    card.style.setProperty("--cell-w", w + "px");
-    this.fit = {
-      cellW: w, cellH: h, len: len, rows: rows, gap: gap,
-      rowW: len * w + (len - 1) * gap, limit: usableW,
-      fillPct: Math.round(((len * w + (len - 1) * gap) / usableW) * 100)
-    };
-    // hard guard: the last key row must sit inside the visible shell
-    var kbEl = card.querySelector(".kb");
-    for (var guard = 0; guard < 10 && kbEl; guard++) {
-      if (kbEl.getBoundingClientRect().bottom <= shellH - 8) break;
-      h = Math.max(16, h - 2);
-      w = Math.max(Math.floor(h / 1.22), Math.min(wFit, Math.floor(h * 1.5)));
-      card.style.setProperty("--tile", h + "px");
-      card.style.setProperty("--cell-w", w + "px");
-      if (this.fit) {
-        this.fit.cellW = w; this.fit.cellH = h;
-        this.fit.rowW = len * w + (len - 1) * gap;
-        this.fit.fillPct = Math.round(((len * w + (len - 1) * gap) / usableW) * 100);
-      }
-    }
-    if (this.fit && kbEl) {
-      this.fit.kbBottom = Math.round(kbEl.getBoundingClientRect().bottom);
-      this.fit.shellH = Math.round(shellH);
+    card.style.setProperty("--len", this.len);
+    card.style.setProperty("--rows", rows);
+    card.style.removeProperty("--tile");
+    card.style.removeProperty("--cell-w");
+    var self = this;
+    requestAnimationFrame(function () {
+      var cells = card.querySelector(".cells");
+      var cellEl = card.querySelector(".cell");
+      var kbEl = card.querySelector(".kb");
+      if (!cellEl) return;
+      var cr = cellEl.getBoundingClientRect();
+      var rung = cells ? cells.parentElement : null;
+      var limW = rung ? rung.getBoundingClientRect().width : board.getBoundingClientRect().width;
+      self.fit = {
+        cellW: Math.round(cr.width), cellH: Math.round(cr.height), len: self.len, rows: rows,
+        rowW: cells ? Math.round(cells.getBoundingClientRect().width) : 0,
+        limit: Math.round(limW),
+        fillPct: cells && limW ? Math.round(cells.getBoundingClientRect().width / limW * 100) : 0,
+        kbBottom: kbEl ? Math.round(kbEl.getBoundingClientRect().bottom) : 0,
+        shellH: Math.round(document.body.getBoundingClientRect().height),
+        boardH: Math.round(board.getBoundingClientRect().height)
+      };
       if (window.WLPaintTag) window.WLPaintTag();
-    }
+    });
   };
 
   var active = null;
