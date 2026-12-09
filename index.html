@@ -220,7 +220,7 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   .controls{margin:5px 0 0;gap:6px}
   .btn{padding:7px 12px;font-size:11.5px;border-radius:8px}
   .btn.sm{padding:5px 9px;font-size:11px}
-  .kb{margin:8px auto 0;gap:5px;width:100%;max-width:360px}
+  .kb{margin:8px auto 0;gap:5px;width:100%;max-width:360px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
   .kb-row{gap:4px;width:100%}
   .key{flex:1 1 0;min-width:0;height:44px;padding:0;border-radius:8px;font-size:12px}
   .key.wide{flex:0 0 44px;min-width:44px;font-size:8.5px;letter-spacing:.04em}
@@ -1209,6 +1209,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ds(d); }
 
   window.WLEngine = {
+    build: "RW-1209b",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1500,7 +1501,8 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
       parseFloat(cs.paddingTop || 0) + parseFloat(cs.paddingBottom || 0) +
       (ms ? parseFloat(ms.paddingTop || 0) + parseFloat(ms.paddingBottom || 0) : 0) +
       6;
-    var vvh = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+    var vvh = Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    if (window.innerHeight) vvh = Math.min(vvh, Math.round(window.innerHeight));
     document.body.style.height = vvh + "px";
     var shellH = document.body.getBoundingClientRect().height;
     if (!shellH || shellH > vvh + 1) shellH = vvh;
@@ -1517,16 +1519,16 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     var usableW = Math.min(card.clientWidth - cardPad, mainW - cardPad) - boardPad - 2;
     usableW = Math.max(120, usableW);
     var wFit = Math.floor((usableW - (len - 1) * gap) / len);
-    h = Math.max(20, Math.min(h, maxH, wFit));
-    var w = Math.max(h, Math.min(wFit, Math.floor(h * 1.5)));
+    h = Math.max(20, Math.min(h, maxH, Math.floor(wFit * 1.22)));
+    var w = Math.max(Math.floor(h / 1.22), Math.min(wFit, Math.floor(h * 1.5)));
     card.style.setProperty("--tile", h + "px");
     card.style.setProperty("--cell-w", w + "px");
     // hard guard: the last key row must sit inside the visible shell
     var kbEl = card.querySelector(".kb");
     for (var guard = 0; guard < 10 && kbEl; guard++) {
-      if (kbEl.getBoundingClientRect().bottom <= shellH - 2) break;
+      if (kbEl.getBoundingClientRect().bottom <= shellH - 8) break;
       h = Math.max(16, h - 2);
-      w = Math.max(h, Math.min(wFit, Math.floor(h * 1.5)));
+      w = Math.max(Math.floor(h / 1.22), Math.min(wFit, Math.floor(h * 1.5)));
       card.style.setProperty("--tile", h + "px");
       card.style.setProperty("--cell-w", w + "px");
     }
@@ -2055,7 +2057,8 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     $("m-list").innerHTML = html;
     $("m-meta").innerHTML = "<span>Streak <b>" + (st.streak || 0) + "</b></span>" +
       "<span>Points <b>" + num(st.points) + "</b></span>" +
-      "<span>Player <b>" + (E.profile().name || "You") + "</b></span>";
+      "<span>Player <b>" + (E.profile().name || "You") + "</b></span>" +
+      "<span>Build <b>" + (E.build || "?") + " · " + window.innerWidth + "px</b></span>";
     $("m-sound").classList.toggle("off", !H.soundOn());
   }
 
