@@ -770,6 +770,8 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   .cell{transition:none}
   .board-msg{height:15px;min-height:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 }
+#build-tag{display:none!important}
+
 </style>
 </head>
 <header class="top">
@@ -1233,7 +1235,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ds(d); }
 
   window.WLEngine = {
-    build: "RW-1209i",
+    build: "RW-1209j",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2114,8 +2116,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     paintTag();
     var mx = "<span>Streak <b>" + (st.streak || 0) + "</b></span>" +
       "<span>Points <b>" + num(st.points) + "</b></span>" +
-      "<span>Player <b>" + (E.profile().name || "You") + "</b></span>" +
-      "<span>Build <b>" + (E.build || "?") + " · " + window.innerWidth + "x" + window.innerHeight + "</b></span>";
+      "<span>Player <b>" + (E.profile().name || "You") + "</b></span>";
     var ax = window.WLMobileAudit ? window.WLMobileAudit() : null;
     if (ax) {
       mx += "<span>Tiles <b>" + ax.cellW + "x" + ax.cellH + "</b></span>" +
