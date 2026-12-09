@@ -1063,7 +1063,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     </div>
     <div class="mmeta" id="m-meta"></div>
     <div class="mlist" id="m-list"></div>
-    <div class="mnext"><span>Next puzzles in</span><b id="m-next">--:--:--</b></div>
+    <div class="mnext"><span>Next puzzles in</span><b id="m-countdown">--:--:--</b></div>
     <div class="mfoot">
       <button class="mfoot-btn" id="m-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1 1-1 1.7"/><path d="M12 17.2h.01"/></svg>How to play</button>
       <button class="mfoot-btn" id="m-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9.5c1.1.9 1.1 3.1 0 4"/></svg>Sound</button>
@@ -1486,7 +1486,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210e",
+    build: "RW-1210f",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2881,7 +2881,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     var diff = Math.max(0, mid - now);
     function p(n) { return (n < 10 ? "0" : "") + n; }
     var h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-    var mn = $("m-next"); if (mn) mn.textContent = p(h) + ":" + p(m) + ":" + p(s);
+    var mn = $("m-countdown"); if (mn) mn.textContent = p(h) + ":" + p(m) + ":" + p(s);
     var dn = $("d-next"); if (dn) dn.textContent = p(h) + ":" + p(m) + ":" + p(s);
     if (window.WLSolveClock) window.WLSolveClock();
   }
