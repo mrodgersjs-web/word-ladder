@@ -1227,7 +1227,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ds(d); }
 
   window.WLEngine = {
-    build: "RW-1209g",
+    build: "RW-1209h",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1508,8 +1508,32 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     card.style.setProperty("--rows", rows);
     card.style.removeProperty("--tile");
     card.style.removeProperty("--cell-w");
+    board.style.removeProperty("max-height");
+    board.style.removeProperty("height");
+    board.style.removeProperty("flex");
+    var mainEl0 = document.querySelector("main");
+    if (mainEl0) mainEl0.scrollTop = 0;
     var self = this;
-    requestAnimationFrame(function () {
+    var clampTries = 0;
+    function clampToScreen() {
+      var kbX = card.querySelector(".kb");
+      if (!kbX) return;
+      var limitY = Math.min(svh || 99999, window.innerHeight, window.visualViewport ? window.visualViewport.height : 99999) - 6;
+      var over = kbX.getBoundingClientRect().bottom - limitY;
+      if (over > 0 && clampTries < 6) {
+        clampTries++;
+        var bh = board.getBoundingClientRect().height;
+        board.style.flex = "0 0 auto";
+        board.style.maxHeight = Math.max(80, Math.floor(bh - over - 2)) + "px";
+        board.style.height = board.style.maxHeight;
+        if (mainEl0) mainEl0.scrollTop = 0;
+        requestAnimationFrame(clampToScreen);
+      }
+    }
+    requestAnimationFrame(function () { requestAnimationFrame(clampToScreen); });
+    setTimeout(clampToScreen, 300);
+    setTimeout(function () { clampToScreen(); setTimeout(function () { self.fitReport && self.fitReport(); }, 60); }, 900);
+    self.fitReport = function () {
       var cells = card.querySelector(".cells");
       var cellEl = card.querySelector(".cell");
       var kbEl = card.querySelector(".kb");
@@ -1528,7 +1552,8 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
         boardH: Math.round(board.getBoundingClientRect().height)
       };
       if (window.WLPaintTag) window.WLPaintTag();
-    });
+    };
+    requestAnimationFrame(self.fitReport);
   };
 
   var active = null;
