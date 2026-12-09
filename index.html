@@ -1004,6 +1004,8 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
 
 #upd.on{top:calc(8px + env(safe-area-inset-top));bottom:auto}
 
+.revisit{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--ink-3)}
+
 </style>
 </head>
 <header class="top">
@@ -1486,7 +1488,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210f",
+    build: "RW-1210g",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1603,6 +1605,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       this.ts = saved.ts || 0;
       this.gain = saved.gain || 0;
       this.elapsed = saved.elapsed || 0;
+      this.breakdown = saved.breakdown || null;
       this.started = !!saved.started || this.done || this.failed || this.moves.length > 0;
     }
   }
@@ -1666,7 +1669,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     var s = E.st();
     if (!s.boards) s.boards = {};
     s.boards[this.key] = { moves: this.moves.slice(), hints: this.hints, undos: this.undos,
-      done: this.done, failed: this.failed, ts: this.ts, gain: this.gain || 0, elapsed: this.timeMs(), started: this.started };
+      done: this.done, failed: this.failed, ts: this.ts, gain: this.gain || 0, elapsed: this.timeMs(), started: this.started, breakdown: this.breakdown || null };
     E.saveStore();
   };
 
@@ -1763,7 +1766,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
         "</div>";
     } else {
       ctrl = '<div class="controls">' +
-        (this.done ? '<button class="btn g-share">Share result</button>' : '<button class="btn ghost g-reveal">Show shortest path</button>') +
+        (this.done || this.failed ? '<button class="btn g-result">See result &amp; share</button>' : '<button class="btn ghost g-reveal">Show shortest path</button>') +
         (this.o.mode === "practice" ? '<button class="btn ghost g-next">Next ladder</button>' : "") +
         "</div>";
     }
@@ -1794,6 +1797,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     var hint = q(".g-hint"); if (hint) hint.addEventListener("click", function () { self.hint(); });
     var restart = q(".g-restart"); if (restart) restart.addEventListener("click", function () { self.restart(); });
     var shareBtn = q(".g-share"); if (shareBtn) shareBtn.addEventListener("click", function () { self.share(); });
+    var resBtn = q(".g-result"); if (resBtn) resBtn.addEventListener("click", function () { self.showResult(); });
     var reveal = q(".g-reveal"); if (reveal) reveal.addEventListener("click", function () { self.reveal(); });
     var next = q(".g-next"); if (next) next.addEventListener("click", function () { if (self.o.onNext) self.o.onNext(); });
 
@@ -2112,6 +2116,17 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     if (window.WLUI) window.WLUI.showPath(path, this);
   };
 
+  Game.prototype.showResult = function () {
+    if (!window.WLUI) return;
+    if (this.done) {
+      if (!this.breakdown) this.breakdown = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos);
+      this.newMiles = [];
+      window.WLUI.showWin(this, true);
+    } else if (this.failed) {
+      window.WLUI.showLose(this, true);
+    }
+  };
+
   Game.prototype.share = function () { if (window.WLUI) window.WLUI.showWin(this); };
 
   window.addEventListener('load', function () { setTimeout(function () { Game.fitCache = null; refitActive(); }, 150); });
@@ -2195,6 +2210,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       var kg = new G({ len: 4, idx: idx, mode: "daily", slot: "k", key: E.dailyKey(4, idx) });
       kg.mount($("daily-board"));
       ui.cur = kg; window.setActiveGame(kg);
+      reopenResult(kg);
       return;
     }
 
@@ -2227,7 +2243,22 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     var g = new G({ len: activeLen, idx: idx, mode: "daily", slot: ui.slot === "w" ? "w" : "m", key: E.dailyKey(activeLen, idx) });
     g.mount($("daily-board"));
     ui.cur = g; window.setActiveGame(g);
+    reopenResult(g);
   }
+
+  // reopen the result card when a finished daily is opened again
+  var resultShownFor = null;
+  function reopenResult(g) {
+    if (!g || !(g.done || g.failed)) { resultShownFor = null; return; }
+    if (resultShownFor === g.key) return;   // don't re-pop while it's already been shown this visit
+    resultShownFor = g.key;
+    setTimeout(function () {
+      if (ui.cur !== g) return;
+      if ($("scrim").classList.contains("on")) return;
+      g.showResult();
+    }, 250);
+  }
+  UI.reopenResult = reopenResult;
 
   // ---------- practice ----------
   function startPractice(len, idx, note) {
@@ -2621,7 +2652,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     if ($("s-close")) $("s-close").addEventListener("click", closeModal);
   }
 
-  UI.showWin = function (g) {
+  UI.showWin = function (g, revisit) {
     refreshHeader();
     var kidMode = kid();
     var over = g.moves.length > (kidMode ? (g.best || g.par) : g.par);
@@ -2652,12 +2683,15 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
 
     var nextLabel = g.o.mode === "practice" ? (kidMode ? "Another ladder" : "Next ladder")
       : (g.len === 4 && !kidMode ? "Play the daily 5" : (kidMode ? "Done for today" : "Done for today"));
+    if (revisit) html = '<p class="revisit">Already solved today. Share it again any time.</p>' + html;
     html += '<div class="modal-actions">' +
+      (revisit ? '<button class="btn ghost" id="m-close">Close</button>' : '') +
       '<button class="btn ghost" id="m-share">Share</button>' +
       '<button class="btn" id="m-next">' + nextLabel + "</button></div>";
 
     openModal(html);
     $("m-share").addEventListener("click", function () { openShare(g); });
+    if ($("m-close")) $("m-close").addEventListener("click", closeModal);
     $("m-next").addEventListener("click", function () {
       closeModal();
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
@@ -2667,7 +2701,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     });
   };
 
-  UI.showLose = function (g) {
+  UI.showLose = function (g, revisit) {
     refreshHeader();
     var path = E.optimalPath(g.start, g.target, g.len);
     var html = '<span class="tag over">Out of rungs</span>' +
