@@ -1488,7 +1488,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210h",
+    build: "RW-1210i",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2258,7 +2258,6 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       g.showResult();
     }, 250);
   }
-  UI.reopenResult = reopenResult;
 
   // ---------- practice ----------
   function startPractice(len, idx, note) {
@@ -3065,6 +3064,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     }
   }
 
+  UI.reopenResult = reopenResult;
   window.WLUI = UI;
   window.WLShare = function () { return shareText(ui.cur || {}); };
 
