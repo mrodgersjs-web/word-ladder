@@ -957,6 +957,53 @@ body[data-mode="kids"][data-kskin="chalk"] .skin{background:#264D3A;color:#F4F1E
 body[data-mode="kids"][data-kskin="chalk"] .skin small{color:rgba(244,241,230,.7)}
 body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-shadow:0 0 0 3px rgba(247,215,116,.3)}
 
+.key .kb-back{width:22px;height:22px;display:block;margin:auto}
+@media(max-width:640px){.key .kb-back{width:20px;height:20px}}
+.key.wide{text-transform:uppercase;letter-spacing:.06em}
+
+/* ---- chalkboard readability pass ---- */
+body[data-mode="kids"][data-kskin="chalk"]{--ink-2:rgba(244,241,230,.92);--ink-3:rgba(244,241,230,.86);background:#2B5641}
+body[data-mode="kids"][data-kskin="chalk"] main{box-shadow:inset 0 0 0 6px #9A6A38}
+body[data-mode="kids"][data-kskin="chalk"] .mh-sub,body[data-mode="kids"][data-kskin="chalk"] .mmeta,body[data-mode="kids"][data-kskin="chalk"] .mmeta span,body[data-mode="kids"][data-kskin="chalk"] .mnext,body[data-mode="kids"][data-kskin="chalk"] .mnext span,body[data-mode="kids"][data-kskin="chalk"] .mrow-s,body[data-mode="kids"][data-kskin="chalk"] .mrow-c,body[data-mode="kids"][data-kskin="chalk"] .mc-s,body[data-mode="kids"][data-kskin="chalk"] .mclock,body[data-mode="kids"][data-kskin="chalk"] .rung-n{color:#E9E4D4}
+body[data-mode="kids"][data-kskin="chalk"] .rung-n{font-size:10px;opacity:1}
+body[data-mode="kids"][data-kskin="chalk"] .mrow,body[data-mode="kids"][data-kskin="chalk"] .mcell,body[data-mode="kids"][data-kskin="chalk"] .mfoot-btn,body[data-mode="kids"][data-kskin="chalk"] .mback{background:rgba(255,255,255,.07);border:1.5px solid rgba(244,241,230,.32)}
+body[data-mode="kids"][data-kskin="chalk"] .mrow.primary{background:rgba(247,215,116,.14);border:2px solid #F7D774}
+body[data-mode="kids"][data-kskin="chalk"] .card.play{border:none}
+/* board: played rows = solid chalk fill, empty rows = faint dashes, current row = yellow */
+body[data-mode="kids"][data-kskin="chalk"] .cell.empty{background:transparent;border:1.5px dashed rgba(244,241,230,.22)}
+body[data-mode="kids"][data-kskin="chalk"] .cell.lock{background:rgba(244,241,230,.16);border:2px solid rgba(244,241,230,.75);color:#FFFFFF}
+body[data-mode="kids"][data-kskin="chalk"] .cell.cur{background:rgba(247,215,116,.08);border:2.5px solid #F7D774;color:#FFFFFF}
+body[data-mode="kids"][data-kskin="chalk"] .cell.lock.goal{background:rgba(247,215,116,.16);border:2px dashed #F7D774;color:#FFE59A}
+body[data-mode="kids"][data-kskin="chalk"] .cell.hit{background:#7CC8FF;border:2px solid #FFFFFF;color:#0A2540}
+body[data-mode="kids"][data-kskin="chalk"] .cell.hit .ch{color:#0A2540}
+body[data-mode="kids"][data-kskin="chalk"] .cell.filled{background:#86D99A;border-color:#FFFFFF;color:#0F3A1B}
+/* keyboard */
+body[data-mode="kids"][data-kskin="chalk"] .key{background:rgba(244,241,230,.18);border:1px solid rgba(244,241,230,.4);color:#FFFFFF;font-size:15px;font-weight:800}
+body[data-mode="kids"][data-kskin="chalk"] .key.wide{background:#F7D774;border-color:#F7D774;color:#2C2106;font-size:12px}
+body[data-mode="kids"][data-kskin="chalk"] .key:active{background:rgba(244,241,230,.32)}
+/* controls: one clean border */
+body[data-mode="kids"][data-kskin="chalk"] .btn.ghost,body[data-mode="kids"][data-kskin="chalk"] .btn.ghost.sm{background:rgba(255,255,255,.08);border:1.5px solid rgba(244,241,230,.45);box-shadow:none;color:#FFFFFF}
+body[data-mode="kids"][data-kskin="chalk"] .btn .soft{color:#E9E4D4;opacity:1}
+body[data-mode="kids"][data-kskin="chalk"] .modesw{border-style:solid;border-color:rgba(244,241,230,.35)}
+body[data-mode="kids"][data-kskin="chalk"] .modesw button{color:#E9E4D4}
+body[data-mode="kids"][data-kskin="chalk"] .mpill,body[data-mode="kids"][data-kskin="chalk"] .pill{background:rgba(255,255,255,.1);border:1.5px solid rgba(244,241,230,.4);color:#FFFFFF}
+body[data-mode="kids"][data-kskin="chalk"] .board-msg{color:#FFE59A}
+body[data-mode="kids"][data-kskin="chalk"] .modal .sub,body[data-mode="kids"][data-kskin="chalk"] .how dd,body[data-mode="kids"][data-kskin="chalk"] .modal p{color:#E9E4D4}
+
+.mh-r{display:flex;align-items:center;gap:8px}
+.mgear{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line-2);background:#fff;color:var(--ink);place-items:center;padding:0;cursor:pointer}
+body[data-mode="kids"] .mgear.kids-only{display:grid!important}
+.mgear svg{width:18px;height:18px}
+body[data-mode="kids"][data-kskin="chalk"] .mgear{background:#F7D774;border-color:#F7D774;color:#2C2106}
+body[data-mode="kids"][data-kskin="notebook"] .mgear{background:#2F6BFF;border-color:#1C48C8;color:#fff}
+body[data-mode="kids"][data-kskin="whiteboard"] .mgear{background:#2F6BFF;border-color:#1D4FD6;color:#fff}
+
+body[data-mode="kids"][data-kskin="chalk"] .cell{background:transparent;border:1.5px dashed rgba(244,241,230,.24);color:#FFFFFF}
+body[data-mode="kids"][data-kskin="chalk"] .cell:not(.cur):not(.lock):not(.hit):not(.filled):not(.empty):not(.amber):not(:empty){background:rgba(244,241,230,.16);border:2px solid rgba(244,241,230,.78)}
+body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
+
+#upd.on{top:calc(8px + env(safe-area-inset-top));bottom:auto}
+
 </style>
 </head>
 <header class="top">
@@ -1006,9 +1053,12 @@ body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-sha
         </span>
         <div class="mh-t"><span class="mh-name">Rung Word</span><span class="mh-sub">one letter at a time</span></div>
       </div>
+      <div class="mh-r">
+      <button class="mgear kids-only" id="m-gear" aria-label="Kids settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 6.6l1.8 1.3M18 16.1l1.8 1.3M2.8 12h2.4M18.8 12h2.4M4.2 17.4l1.8-1.3M18 7.9l1.8-1.3"/></svg></button>
       <div class="modesw mmodesw" role="group" aria-label="Game mode">
         <button data-mode="classic" aria-pressed="true">Classic</button>
         <button data-mode="kids" aria-pressed="false">Kids</button>
+      </div>
       </div>
     </div>
     <div class="mmeta" id="m-meta"></div>
@@ -1436,7 +1486,7 @@ body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-sha
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210d",
+    build: "RW-1210e",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1696,9 +1746,9 @@ body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-sha
       kb = '<div class="kb">';
       KEYS.forEach(function (row, ri) {
         kb += '<div class="kb-row">';
-        if (ri === 2) kb += '<button class="key wide" data-k="ENTER">' + (kid ? "go" : "enter") + "</button>";
+        if (ri === 2) kb += '<button class="key wide" data-k="ENTER" aria-label="Go">go</button>';
         row.split("").forEach(function (ch) { kb += '<button class="key" data-k="' + ch + '">' + ch + "</button>"; });
-        if (ri === 2) kb += '<button class="key wide" data-k="DEL">' + (kid ? "erase" : "delete") + "</button>";
+        if (ri === 2) kb += '<button class="key wide" data-k="DEL" aria-label="Delete"><svg class="kb-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6z"/><path d="m12 10 4 4m0-4-4 4"/></svg></button>';
         kb += "</div>";
       });
       kb += "</div>";
@@ -1932,7 +1982,7 @@ body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-sha
 
     var self = this;
     if (this.input.length === this.len) {
-      this.msg = (this.kid() ? "Press go to send " : "Press enter to send ") + this.input.toUpperCase() + ".";
+      this.msg = "Press go to send " + this.input.toUpperCase() + ".";
       this.msgKind = "info";
     }
     this.draw();
@@ -2611,7 +2661,8 @@ body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-sha
     $("m-next").addEventListener("click", function () {
       closeModal();
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
-      if (!kidMode && g.len === 4) { ui.slot = "m"; renderDaily(); return; }
+      if (!kidMode && g.len === 4) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; renderDaily(); } return; }
+      if (isPhone()) { openMenu(); return; }
       switchTab("stats");
     });
   };
@@ -2635,6 +2686,7 @@ body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-sha
     $("l-again").addEventListener("click", function () {
       closeModal();
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
+      if (isPhone()) { openPractice(g.len); return; }
       switchTab("practice");
     });
   };
@@ -2651,7 +2703,7 @@ body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-sha
     var k = kid();
     var rules = [
       ["Change one letter", "Each new word is one letter different from the word above it."],
-      ["Press " + (k ? "Go" : "Enter"), "Type the whole word, then press " + (k ? "Go" : "Enter") + " to send it."],
+      ["Press " + ("Go"), "Type the whole word, then press " + ("Go") + " to send it."],
       [k ? "Blue = right spot" : "Gold = right spot", "That letter is already where it belongs in the final word."],
       ["Par", k ? "Par is 6. Every ladder can be done in fewer." : "Par is one step more than the shortest climb."],
       ["Points", "Steps under par earn " + (k ? "+40" : "+25") + " each. Over par −10, undo −5, hint −45."],
@@ -2693,7 +2745,7 @@ body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-sha
     return '<div class="tlad">' + rows.join("") + "</div>";
   }
   function tutSlides() {
-    var k = kid(), T = k ? TUT.kids : TUT.classic, key = k ? "Go" : "Enter";
+    var k = kid(), T = k ? TUT.kids : TUT.classic, key = "Go";
     var Up = function (w) { return w.toUpperCase(); };
     var base = 100, best = T.route.length - 1, bonus = (T.par - best) * (k ? 40 : 25);
     return [
@@ -2931,6 +2983,7 @@ body[data-mode="kids"][data-kskin="chalk"] .skin.on{border-color:#F7D774;box-sha
     $("m-back").addEventListener("click", openMenu);
     $("m-help").addEventListener("click", showHelp);
     $("m-settings").addEventListener("click", showSettings);
+    if ($("m-gear")) $("m-gear").addEventListener("click", showSettings);
     if ($("btn-settings")) $("btn-settings").addEventListener("click", showSettings);
     applySkin();
     $("m-player").addEventListener("click", showProfiles);
