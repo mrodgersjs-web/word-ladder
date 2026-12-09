@@ -213,7 +213,7 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   .card{padding:10px 8px;border-radius:14px}
   .hud{display:none}
   .mark-note{display:none}
-  .board{gap:var(--gap);padding:0 20px 0}
+  .board{gap:var(--gap);padding:0}
   .rung-n{font-size:8.5px;right:calc(100% + 5px);min-width:8px}
   .cell{border-width:1.5px;border-radius:9px}
   .board-msg{margin:3px 0 0;min-height:15px;font-size:11px}
@@ -1505,19 +1505,20 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     var shellH = document.body.getBoundingClientRect().height;
     if (!shellH || shellH > vvh + 1) shellH = vvh;
     var avail = shellH - chrome - 14;
-    var maxH = this.kid() ? 70 : 66;
+    var maxH = this.kid() ? 96 : 92;
     var h = Math.floor((avail - (rows - 1) * gap) / rows);
     h = Math.max(18, Math.min(maxH, h));
-    var usableW = card.clientWidth - 26;
     var mainEl = document.querySelector("main");
     var msW2 = mainEl ? getComputedStyle(mainEl) : null;
     var boardPad = parseFloat(getComputedStyle(board).paddingLeft || 0) + parseFloat(getComputedStyle(board).paddingRight || 0);
+    var cardPad = parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0);
     var mainW = (mainEl ? mainEl.clientWidth : window.innerWidth) -
       (msW2 ? parseFloat(msW2.paddingLeft || 0) + parseFloat(msW2.paddingRight || 0) : 0);
-    var tightW = mainW - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0) - boardPad - 10;
-    if (tightW > 40 && tightW < usableW) usableW = tightW;
-    var w = Math.floor((usableW - (len - 1) * gap) / len);
-    w = Math.max(h, Math.min(w, Math.floor(h * 1.55)));
+    var usableW = Math.min(card.clientWidth - cardPad, mainW - cardPad) - boardPad - 2;
+    usableW = Math.max(120, usableW);
+    var wFit = Math.floor((usableW - (len - 1) * gap) / len);
+    h = Math.max(20, Math.min(h, maxH, wFit));
+    var w = Math.max(h, Math.min(wFit, Math.floor(h * 1.5)));
     card.style.setProperty("--tile", h + "px");
     card.style.setProperty("--cell-w", w + "px");
     // hard guard: the last key row must sit inside the visible shell
@@ -1525,7 +1526,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     for (var guard = 0; guard < 10 && kbEl; guard++) {
       if (kbEl.getBoundingClientRect().bottom <= shellH - 2) break;
       h = Math.max(16, h - 2);
-      w = Math.max(h, Math.min(Math.floor((usableW - (len - 1) * gap) / len), Math.floor(h * 1.55)));
+      w = Math.max(h, Math.min(wFit, Math.floor(h * 1.5)));
       card.style.setProperty("--tile", h + "px");
       card.style.setProperty("--cell-w", w + "px");
     }
@@ -1534,6 +1535,43 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   var active = null;
   function setActive(g) { active = g; }
   window.setActiveGame = setActive;
+
+  // one-line geometry audit for phone QA: window.WLMobileAudit()
+  window.WLMobileAudit = function () {
+    var g = active;
+    if (!g || !g.el) return null;
+    var card = g.el.querySelector('.card');
+    if (!card) return null;
+    var board = card.querySelector('.board');
+    var kb = card.querySelector('.kb');
+    var cells = card.querySelector('.cells');
+    var cs = getComputedStyle(card);
+    var mainEl = document.querySelector('main');
+    var ms = getComputedStyle(mainEl);
+    var inner = Math.min(
+      card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      mainEl.clientWidth - parseFloat(ms.paddingLeft) - parseFloat(ms.paddingRight)
+    ) - parseFloat(getComputedStyle(board).paddingLeft) - parseFloat(getComputedStyle(board).paddingRight);
+    var vvh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    var rowW = cells ? cells.getBoundingClientRect().width : 0;
+    return {
+      vw: window.innerWidth,
+      ih: window.innerHeight,
+      vvh: Math.round(vvh),
+      bodyInlineH: document.body.style.height || null,
+      cellW: Math.round(card.querySelector('.cell').getBoundingClientRect().width),
+      cellH: Math.round(card.querySelector('.cell').getBoundingClientRect().height),
+      rowW: Math.round(rowW),
+      rowLimit: Math.round(inner),
+      rowFits: rowW <= inner + 1,
+      fillPct: Math.round(rowW / inner * 100),
+      boardH: Math.round(board.getBoundingClientRect().height),
+      kbBottom: Math.round(kb.getBoundingClientRect().bottom),
+      keysOffScreen: Array.prototype.filter.call(kb.querySelectorAll('.key'), function (k) {
+        return k.getBoundingClientRect().bottom > Math.min(window.innerHeight, vvh) + 1;
+      }).length
+    };
+  };
 
   Game.prototype.press = function (k) {
     if (this.done || this.failed) return;
