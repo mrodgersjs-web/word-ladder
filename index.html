@@ -675,7 +675,10 @@ body:not([data-mode="kids"]) .bars .bar i{background:var(--ink)}
 body:not([data-mode="kids"]) .modal{background:var(--surface);border:1.5px solid var(--line-2);border-radius:18px}
 body:not([data-mode="kids"]) .modal h2{font-family:var(--sign);font-size:17px;letter-spacing:.01em;line-height:1.25}
 body:not([data-mode="kids"]) .modal p.sub{color:var(--ink-3)}
-body:not([data-mode="kids"]) .recap-row b{background:var(--gold);color:#2C2513}
+body:not([data-mode="kids"]) .recap-row b{background:#FFFDF6;border:1.5px solid var(--line-2);color:var(--ink)}
+body:not([data-mode="kids"]) .recap-row b.hit{background:var(--gold);border-color:#C99A36;color:#2C2513}
+body:not([data-mode="kids"]) .recap-row b.lock{background:var(--ink);border-color:var(--ink);color:#FFF9EC}
+body:not([data-mode="kids"]) .recap-row b.goal{background:var(--gold-soft);border:2px solid var(--gold);color:#6F5312}
 body:not([data-mode="kids"]) .score-row{background:#FFFBF0;border-color:var(--line-2)}
 body:not([data-mode="kids"]) .toast{background:var(--ink);color:#FFF9EC;border-radius:12px}
 
@@ -1429,7 +1432,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
 
     this.el.innerHTML = '<div class="card play">' + hud +
       '<div class="board">' + this.rowsHtml() + "</div>" +
-      '<p class="mark-note">' + (kid ? "Blue crayon = that letter is in the right spot" : "Blue letters are already in the target&#39;s place") + "</p>" +
+      '<p class="mark-note">' + (kid ? "Blue crayon = that letter is in the right spot" : "Gold letters are already in the target&#39;s place") + "</p>" +
       status + ctrl + kb + "</div>";
 
     var q = function (sel) { return self.el.querySelector(sel); };
@@ -2029,7 +2032,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
       }).join("");
       return '<div class="recap-row">' + letters + "</div>";
     }).join("") + "</div>" +
-      (noLegend ? "" : '<p class="note-line" style="text-align:center">Blue letters already sat in the target spot</p>');
+      (noLegend ? "" : '<p class="note-line" style="text-align:center">' + (kid() ? "Blue crayon letters are already in the target spot" : "Gold letters already sit in the target spot") + "</p>");
   }
 
   function scoreRows(b) {
@@ -2249,10 +2252,10 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
       ["1. One letter moves you up", "Every rung is one letter away from the rung above it. Nothing moves: no adding, no dropping."],
       ["2. Type, then press Enter", "The game waits for you. Fill the row, check it, then press Enter (or the enter key) to send it."],
       ["3. Par is the shortest route", "Par comes from a computer search over the dictionary, so it is the true shortest ladder."],
-      ["4. Three spare rungs", "Spare rungs appear under par and take an amber outline. Each spare rung costs 10 points."],
+    ["4. Three spare rungs", "Spare rungs appear under par with a gold outline. Each spare rung costs 10 points."],
       ["5. Two daily ladders", "A four-letter daily and a five-letter daily. Solving the five-letter one keeps your streak."],
       ["6. Undo costs 5", "Every undo takes 5 points off. Hints cost 45 and still use a rung."],
-      ["7. Blue letters", "A letter already in the target's place turns blue; white letters still have to move."],
+    ["7. Gold letters", "A letter already in the target\u2019s place turns gold; the cream letters still have to move."],
       ["8. Real words only", "About 3,900 four-letter and 14,800 five-letter words are accepted."]
     ];
     openModal("<h2>How to play</h2><p class=\"sub\">" + (kidMode ? "A ladder for younger players." : "Change one letter at a time. Reach the bottom word.") + "</p>" +
