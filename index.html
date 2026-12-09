@@ -1488,7 +1488,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210g",
+    build: "RW-1210h",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3036,15 +3036,26 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       if (act === "archive" || act === "stats" || act === "mile") { setScreen("page"); switchTab(act); return; }
     });
 
-    if (isPhone()) openMenu();
+    var lastPhone = isPhone();
+    if (lastPhone) openMenu();
     else switchTab("daily");
     tick();
 
-    window.addEventListener("resize", function () {
+    // keep the layout right if the width settles after boot (in-app browsers, rotation, split screen)
+    function syncLayout() {
       var ph = isPhone();
-      if (ph && !document.body.getAttribute("data-mscreen")) openMenu();
-      else if (!ph && document.body.getAttribute("data-mscreen") === "menu") switchTab("daily");
-    });
+      if (ph === lastPhone && (!ph || document.body.getAttribute("data-mscreen"))) return;
+      lastPhone = ph;
+      if (ph) { if (!document.body.getAttribute("data-mscreen")) openMenu(); }
+      else {
+        if (document.body.getAttribute("data-mscreen") === "menu") switchTab("daily");
+        document.body.removeAttribute("data-mscreen");
+      }
+    }
+    window.addEventListener("resize", syncLayout);
+    window.matchMedia("(max-width:640px)").addEventListener("change", syncLayout);
+    setTimeout(syncLayout, 300);
+    setTimeout(syncLayout, 1200);
     setInterval(tick, 1000);
 
     var todayKey = E.ds(new Date());
