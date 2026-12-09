@@ -772,6 +772,72 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
 }
 #build-tag{display:none!important}
 
+/* ---- solve clock + PAR / 3-2-1-GO ---- */
+.card.play{position:relative}
+.go-ov{position:absolute;inset:0;display:grid;place-items:center;z-index:40;background:rgba(251,243,226,.55);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);border-radius:inherit;transition:opacity .2s ease}
+.go-ov.out{opacity:0}
+.go-box{background:#103C3A;color:#FBF3E2;border-radius:18px;padding:18px 28px 16px;min-width:180px;text-align:center;box-shadow:0 10px 30px rgba(16,60,58,.28)}
+.go-par{font:700 13px var(--ui,system-ui);letter-spacing:.14em;color:#E9B44C}
+.go-par b{font-family:var(--display,inherit);font-size:30px;letter-spacing:0;color:#FBF3E2;margin-left:6px;vertical-align:-3px}
+.go-sub{font:700 12px var(--ui,system-ui);letter-spacing:.08em;opacity:.75;margin-top:4px}
+.go-n{font-family:var(--display,inherit);font-size:64px;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums}
+.go-n.go{color:#E9B44C}
+.go-n.pop{animation:goPop .55s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes goPop{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+body[data-mode="kids"] .go-ov{background:rgba(255,248,238,.6)}
+body[data-mode="kids"] .go-box{background:#2F6BFF;color:#fff;border-radius:22px}
+body[data-mode="kids"] .go-par{color:#FFE08A}
+body[data-mode="kids"] .go-n.go{color:#FFE08A}
+.countdown.solve .big{font-variant-numeric:tabular-nums}
+.mclock{font-variant-numeric:tabular-nums}
+.mclock.stopped{color:var(--green,#2E9E62)}
+.mnext{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--ink-3);padding:10px 2px 0;margin-top:4px;border-top:1px solid var(--line,rgba(0,0,0,.08))}
+.mnext b{font-variant-numeric:tabular-nums;color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.go-n.pop{animation:none}}
+
+/* ---- tutorial ---- */
+.tut h2{margin:6px 0 2px}
+.tut .sub{min-height:38px}
+.tdots{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
+.tdots span{width:6px;height:6px;border-radius:50%;background:var(--line-2,rgba(0,0,0,.15))}
+.tdots span.on{width:18px;border-radius:4px;background:var(--ink)}
+.tvis{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:250px;justify-content:center;margin:6px 0 2px}
+.tlad{display:flex;flex-direction:column;gap:5px}
+.trow{display:flex;gap:5px}
+.tc{width:36px;height:36px;border-radius:8px;display:inline-grid;place-items:center;font:800 16px var(--display,system-ui);border:1.5px solid var(--line-2,#ddd);background:#fff;color:var(--ink);animation:tIn .35s ease-out both}
+.tc.t-lock{background:#103C3A;border-color:#103C3A;color:#FFF9EC}
+.tc.t-goal{background:var(--gold-soft,#FBEBC4);border:2px solid var(--gold,#E9B44C);color:#7A5A12}
+.tc.t-cur{border:2px solid var(--ink);box-shadow:inset 0 -3px 0 var(--gold,#E9B44C)}
+.tc.t-hit{background:var(--gold,#E9B44C);border-color:#C99A36;color:#2C2513}
+.tc.t-done{background:var(--green,#2E9E62);border-color:var(--green,#2E9E62);color:#fff}
+.tc.t-empty{background:transparent;border-style:dashed}
+.tlegend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+.tlegend .tc{width:22px;height:22px;font-size:11px;border-radius:5px}
+.tkey{font:800 13px var(--ui,system-ui);letter-spacing:.08em;padding:9px 22px;border-radius:9px;background:var(--ink);color:#fff;animation:tPulse 1.2s ease-in-out infinite}
+.tscore{width:100%;max-width:260px;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.tscore td{padding:5px 0}.tscore td:last-child{text-align:right;font-weight:700}
+.tscore tr.tot td{border-top:1.5px solid var(--ink);padding-top:8px;font-weight:800}
+.tgo{background:#103C3A;color:#FBF3E2;border-radius:18px;padding:18px 34px;text-align:center}
+.tnav{display:flex;gap:8px}
+.how.short dt{margin-top:10px}
+@keyframes tIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes tPulse{50%{transform:scale(1.06)}}
+body[data-mode="kids"] .tc.t-hit{background:#2F6BFF;border-color:#2149C8;color:#fff}
+body[data-mode="kids"] .tc.t-lock{background:#FFE2C7;border-color:#F0BE8A;color:#6B3F12}
+body[data-mode="kids"] .tc.t-goal{background:#DFF5E7;border-color:#9CDCB4;color:#1F7040}
+body[data-mode="kids"] .tc.t-cur{border-color:var(--accent);border-style:dashed}
+body[data-mode="kids"] .tgo{background:#2F6BFF;color:#fff}
+@media (max-height:700px){.tc{width:30px;height:30px;font-size:14px}.tvis{min-height:210px}}
+@media (prefers-reduced-motion: reduce){.tc,.tkey{animation:none}}
+
+/* ---- share card ---- */
+.share-card{background:var(--paper,#FFFBF0);border:1.5px solid var(--line-2,#e5dcc6);border-radius:14px;padding:16px 18px;font-family:var(--ui,system-ui)}
+.share-card .sc-h{font:800 20px var(--display,system-ui);letter-spacing:-.01em;color:var(--ink)}
+.share-card .sc-t{font-size:13px;font-weight:700;color:var(--ink-2);margin-top:2px}
+.share-card .sc-s{font:700 13px var(--mono,ui-monospace,monospace);color:var(--ink);margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.share-card .sc-r{font-size:18px;line-height:1.25;letter-spacing:1px}
+.share-card .sc-r:last-child{font-size:12px;letter-spacing:0;margin-top:8px;color:var(--ink-3);font-weight:700}
+
 </style>
 </head>
 <header class="top">
@@ -809,7 +875,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   <div class="mbar" id="mbar">
     <button class="mback" id="m-back" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span class="mpill" id="m-par">Par 5</span>
-    <span class="mclock" id="m-clock">--:--:--</span>
+    <span class="mclock" id="m-clock" aria-label="Solve time">0:00</span>
   </div>
 
   <section class="view" id="view-menu" role="region" aria-label="Main menu">
@@ -827,6 +893,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     </div>
     <div class="mmeta" id="m-meta"></div>
     <div class="mlist" id="m-list"></div>
+    <div class="mnext"><span>Next puzzles in</span><b id="m-next">--:--:--</b></div>
     <div class="mfoot">
       <button class="mfoot-btn" id="m-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1 1-1 1.7"/><path d="M12 17.2h.01"/></svg>How to play</button>
       <button class="mfoot-btn" id="m-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9.5c1.1.9 1.1 3.1 0 4"/></svg>Sound</button>
@@ -844,9 +911,9 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
           <span class="pill par" id="d-par">Par 4</span>
         </div>
       </div>
-      <div class="countdown">
-        <div class="big" id="d-clock">--:--:--</div>
-        <div class="sm">next ladder</div>
+      <div class="countdown solve">
+        <div class="big" id="d-clock">0:00</div>
+        <div class="sm">solve time</div>
       </div>
     </div>
     <div id="daily-stage"></div>
@@ -990,6 +1057,14 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     return b.length ? b[mod(idx, b.length)] : null;
   }
 
+  // par rule (from Dec 10, 2026): kids always 6; classic = shortest route + 1. Older days keep their original par.
+  var PAR_PLUS_FROM = 131;
+  function parFor(p, idx) {
+    if (MODE === "kids") return 6;
+    var shortest = p[3];
+    if (typeof idx !== "number" || idx >= PAR_PLUS_FROM) return shortest + 1;
+    return shortest;
+  }
   function isValid(w, len) { if (isBanned(w)) return false; var s = len === 4 ? dict().v4 : dict().v5; return !!s && s.has(w); }
   function isEveryday(w, len) { var s = len === 4 ? dict().c4 : dict().c5; return !!s && s.has(w); }
   function oneLetter(a, b) {
@@ -1203,8 +1278,8 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
       s.undos = (s.undos || 0) + (res.undos || 0);
       s.moveSum = (s.moveSum || 0) + res.moves;
       s.parSum = (s.parSum || 0) + res.par;
-      if (res.ts) {
-        var dur = Math.round((Date.now() - res.ts) / 1000);
+      if (res.secs || res.ts) {
+        var dur = res.secs ? res.secs : Math.round((Date.now() - res.ts) / 1000);
         if (dur > 1) { s.timeSum = (s.timeSum || 0) + dur; s.timeCount = (s.timeCount || 0) + 1; if (!s.fastest || dur < s.fastest) s.fastest = dur; }
       }
       if (o.mode === "practice") s.practiceSolved = (s.practiceSolved || 0) + 1;
@@ -1214,7 +1289,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
       var slot = o.slot === "w" ? "w" : (o.slot === "m" ? "m" : "k");
       if (!s.history) s.history = {};
       s.history[today] = s.history[today] || {};
-      s.history[today][slot] = { m: res.moves, par: res.par, ok: !!res.ok, gain: res.gain || 0, h: res.hints || 0, u: res.undos || 0 };
+      s.history[today][slot] = { m: res.moves, par: res.par, ok: !!res.ok, gain: res.gain || 0, t: res.secs || 0, h: res.hints || 0, u: res.undos || 0 };
       if (slot !== "w") {
         if (res.ok) {
           if (s.lastDaily !== today) {
@@ -1238,8 +1313,9 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ds(d); }
 
   window.WLEngine = {
+    parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210b",
+    build: "RW-1210c",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1324,7 +1400,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     this.target = puzzle[1];
     this.theme = puzzle[2];
     this.best = puzzle[3];
-    this.par = E.mode() === "kids" ? 6 : puzzle[3];
+    this.par = E.parFor ? E.parFor(puzzle, opts.mode === "daily" ? opts.idx : 9999) : (E.mode() === "kids" ? 6 : puzzle[3]);
     this.key = opts.key;
     this.input = "";
     this.msg = "";
@@ -1340,6 +1416,10 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     this.ts = 0;
     this.gain = 0;
     this.breakdown = null;
+    this.elapsed = 0;      // ms of play time banked
+    this.runFrom = 0;      // when the clock last resumed
+    this.started = false;  // countdown finished
+    this.counting = false; // countdown on screen
 
     var s = E.st();
     var saved = s.boards && s.boards[this.key];
@@ -1351,10 +1431,63 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
       this.failed = !!saved.failed;
       this.ts = saved.ts || 0;
       this.gain = saved.gain || 0;
+      this.elapsed = saved.elapsed || 0;
+      this.started = !!saved.started || this.done || this.failed || this.moves.length > 0;
     }
   }
 
   Game.prototype.kid = function () { return E.mode() === "kids"; };
+
+  // ---------- solve timer ----------
+  Game.prototype.timeMs = function () {
+    return this.elapsed + (this.runFrom ? Date.now() - this.runFrom : 0);
+  };
+  Game.prototype.clockText = function () {
+    var s = Math.floor(this.timeMs() / 1000), m = Math.floor(s / 60);
+    return m + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+  };
+  Game.prototype.resume = function () {
+    if (this.started && !this.done && !this.failed && !this.runFrom && !document.hidden) this.runFrom = Date.now();
+  };
+  Game.prototype.pause = function () {
+    if (this.runFrom) { this.elapsed += Date.now() - this.runFrom; this.runFrom = 0; this.save(); }
+  };
+  Game.prototype.stopClock = function () { this.pause(); };
+  Game.prototype.startCountdown = function () {
+    if (this.started || this.counting || this.done || this.failed || !this.el) return;
+    var scr = document.getElementById("scrim");
+    if (scr && scr.classList.contains("on")) { var me = this; clearTimeout(this._waitT); this._waitT = setTimeout(function () { if (active === me) me.startCountdown(); }, 400); return; }
+    if (this.el.offsetParent === null) return;
+    var self = this;
+    this.counting = true;
+    var card = this.el.querySelector(".card");
+    var ov = document.createElement("div");
+    ov.className = "go-ov";
+    ov.innerHTML = '<div class="go-box"><div class="go-par">PAR <b>' + this.par + '</b></div>' +
+      '<div class="go-sub">' + this.start.toUpperCase() + ' → ' + this.target.toUpperCase() + '</div>' +
+      '<div class="go-n">3</div></div>';
+    (card || this.el).appendChild(ov);
+    var n = ov.querySelector(".go-n"), seq = ["3", "2", "1", "GO!"], i = 0;
+    function step() {
+      n.textContent = seq[i];
+      n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop");
+      if (seq[i] === "GO!") n.classList.add("go");
+      H.beep(seq[i] === "GO!" ? 880 : 520, 0.08, 0.03);
+      i++;
+      if (i < seq.length) setTimeout(step, 800);
+      else setTimeout(function () {
+        ov.classList.add("out");
+        setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 220);
+        self.counting = false;
+        self.started = true;
+        if (!self.ts) self.ts = Date.now();
+        self.resume();
+        self.save();
+        if (window.WLSolveClock) window.WLSolveClock();
+      }, 650);
+    }
+    setTimeout(step, 900);
+  };
   Game.prototype.maxMoves = function () { return this.kid() ? 6 : this.par + 3; };
   Game.prototype.cur = function () { return this.moves.length ? this.moves[this.moves.length - 1] : this.start; };
 
@@ -1362,14 +1495,19 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     var s = E.st();
     if (!s.boards) s.boards = {};
     s.boards[this.key] = { moves: this.moves.slice(), hints: this.hints, undos: this.undos,
-      done: this.done, failed: this.failed, ts: this.ts, gain: this.gain || 0 };
+      done: this.done, failed: this.failed, ts: this.ts, gain: this.gain || 0, elapsed: this.timeMs(), started: this.started };
     E.saveStore();
   };
 
   Game.prototype.mount = function (el) {
+    if (active && active !== this && active.pause) active.pause();
     this.el = el;
     this.draw();
     active = this;
+    var self = this;
+    if (!this.started && !this.done && !this.failed) setTimeout(function () { if (active === self) self.startCountdown(); }, 350);
+    else this.resume();
+    if (window.WLSolveClock) window.WLSolveClock();
     return this;
   };
 
@@ -1582,8 +1720,20 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   };
 
   var active = null;
-  function setActive(g) { active = g; }
+  function setActive(g) { if (active && active !== g && active.pause) active.pause(); active = g; if (g && g.resume) g.resume(); }
   window.setActiveGame = setActive;
+
+  window.WLSolveClock = function () {
+    var t = active && active.clockText ? active.clockText() : "0:00";
+    var a = document.getElementById("m-clock"), b = document.getElementById("d-clock");
+    if (a) { a.textContent = t; a.classList.toggle("stopped", !!(active && (active.done || active.failed))); }
+    if (b) b.textContent = t;
+  };
+  document.addEventListener("visibilitychange", function () {
+    if (!active) return;
+    if (document.hidden) active.pause && active.pause(); else active.resume && active.resume();
+  });
+  setInterval(function () { if (window.WLSolveClock) window.WLSolveClock(); }, 500);
 
   function refitActive() {
     if (active && active.el && window.innerWidth <= 640) {
@@ -1612,6 +1762,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     if (!card) return null;
     var board = card.querySelector('.board');
     var kb = card.querySelector('.kb');
+    if (!kb || !board || !card.querySelector('.cell')) return null;
     var cells = card.querySelector('.cells');
     var cs = getComputedStyle(card);
     var mainEl = document.querySelector('main');
@@ -1646,7 +1797,8 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   };
 
   Game.prototype.press = function (k) {
-    if (this.done || this.failed) return;
+    if (this.done || this.failed || this.counting) return;
+    if (!this.started) { this.startCountdown(); return; }
     if (k === "ENTER") { this.submit(); return; }
     if (k === "DEL") { this.input = this.input.slice(0, -1); this.hintActive = false; this.draw(); return; }
     if (this.input.length >= this.len) return;
@@ -1748,18 +1900,20 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   Game.prototype.restart = function () {
     this.moves = []; this.input = ""; this.hints = 0; this.undos = 0;
     this.done = false; this.failed = false; this.ts = 0;
+    this.elapsed = 0; this.runFrom = 0; this.started = false;
     this.msg = "Fresh ladder."; this.msgKind = "info";
     this.save(); this.draw();
   };
 
   Game.prototype.win = function () {
+    this.stopClock();
     this.done = true;
     var b = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos);
     this.breakdown = b;
     this.gain = b.total;
     this.newMiles = E.record(this.o, {
       ok: true, moves: this.moves.length, par: this.par, hints: this.hints, undos: this.undos,
-      gain: b.total, ts: this.ts, len: this.len, mode: this.o.mode
+      gain: b.total, ts: this.ts, secs: Math.round(this.timeMs() / 1000), len: this.len, mode: this.o.mode
     });
     this.save();
     this.draw();
@@ -1770,6 +1924,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   };
 
   Game.prototype.lose = function () {
+    this.stopClock();
     this.failed = true;
     this.newMiles = E.record(this.o, {
       ok: false, moves: this.moves.length, par: this.par, hints: this.hints, undos: this.undos,
@@ -1862,7 +2017,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
       $("d-num").textContent = "No. " + E.puzzleNo(idx);
       $("d-len").textContent = "4 letters";
       $("d-theme").textContent = p[2];
-      $("d-par").textContent = "Par 6 · can be done in " + p[3];
+      $("d-par").textContent = "Par 6";
       if ($("m-par")) $("m-par").textContent = "Par 6";
       stage.innerHTML = '<div id="daily-board"></div>';
       if (kid()) stage.classList.add("mstage");
@@ -1879,8 +2034,8 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     $("d-num").textContent = "No. " + E.puzzleNo(idx);
     $("d-len").textContent = activeLen + " letters";
     $("d-theme").textContent = puz[2];
-    $("d-par").textContent = "Par " + puz[3];
-    if ($("m-par")) $("m-par").textContent = "Par " + puz[3];
+    $("d-par").textContent = "Par " + E.parFor(puz, idx);
+    if ($("m-par")) $("m-par").textContent = "Par " + E.parFor(puz, idx);
 
     var st = E.st(), today = E.ds(now), hist = (st.history || {})[today] || {};
     var wOk = hist.w && hist.w.ok, mOk = hist.m && hist.m.ok;
@@ -1911,10 +2066,10 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     stage.innerHTML = (note ? '<p class="stage-note">' + note + "</p>" : "") + '<div id="prac-board"></div>';
     var g = new G({ len: len, idx: idx, mode: "practice", key: "p" + E.mode() + len + "-" + idx,
       onNext: function () { startPractice(len, Math.floor(Math.random() * 100)); } });
-    if ($("m-par")) $("m-par").textContent = puz ? "Par " + puz[3] : "Practice";
+    if ($("m-par")) $("m-par").textContent = puz ? "Par " + E.parFor(puz, 9999) : "Practice";
     g.mount($("prac-board"));
     ui.cur = g; ui.pracGame = g; window.setActiveGame(g);
-    $("pr-rand-sub").textContent = puz ? ("Now playing: " + puz[0].toUpperCase() + " → " + puz[1].toUpperCase() + " · " + (kid() ? "fewest " : "par ") + puz[3]) : "";
+    $("pr-rand-sub").textContent = puz ? ("Now playing: " + puz[0].toUpperCase() + " → " + puz[1].toUpperCase() + " · " + "par " + E.parFor(puz, 9999)) : "";
   }
 
   // ---------- archive ----------
@@ -2094,12 +2249,12 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     var daily = [], practice = [];
     if (kid()) {
       var pk = E.pick(4, idx);
-      daily.push({ act: "daily", t: "Daily ladder", s: "No. " + E.puzzleNo(idx) + " · " + pk[2] + " · fewest " + pk[3], ok: hist.k && hist.k.ok });
+      daily.push({ act: "daily", t: "Daily ladder", s: "No. " + E.puzzleNo(idx) + " · " + pk[2] + " · par 6", ok: hist.k && hist.k.ok });
       practice.push({ act: "practice4", t: "Practice", s: "Unlimited kid ladders" });
     } else {
       var p4 = E.pick(4, idx), p5 = E.pick(5, idx);
-      daily.push({ act: "daily4", t: "Daily 4", s: "No. " + E.puzzleNo(idx) + " · " + p4[2] + " · par " + p4[3], ok: hist.w && hist.w.ok });
-      daily.push({ act: "daily5", t: "Daily 5", s: "No. " + E.puzzleNo(idx) + " · " + p5[2] + " · par " + p5[3], ok: hist.m && hist.m.ok });
+      daily.push({ act: "daily4", t: "Daily 4", s: "No. " + E.puzzleNo(idx) + " · " + p4[2] + " · par " + E.parFor(p4, idx), ok: hist.w && hist.w.ok });
+      daily.push({ act: "daily5", t: "Daily 5", s: "No. " + E.puzzleNo(idx) + " · " + p5[2] + " · par " + E.parFor(p5, idx), ok: hist.m && hist.m.ok });
       practice.push({ act: "practice4", t: "Practice 4", s: "Four letters" });
       practice.push({ act: "practice5", t: "Practice 5", s: "Five letters" });
     }
@@ -2172,30 +2327,41 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
 
   var SHARE_URL = "https://www.rungword.com/";
 
+  function fmtTime(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+  function shareHeadline(moves, par, ok, k) {
+    if (!ok) return k ? "Almost! Try again tomorrow" : "Ladder closed";
+    var d = moves - par;
+    if (d <= -2) return k ? "Super climb!" : "Way under par!";
+    if (d === -1) return k ? "Great climb!" : "Under par!";
+    if (d === 0) return "Right on par!";
+    if (d === 1) return "One over par";
+    return d + " over par";
+  }
   function shareText(g) {
-    var now = new Date(), idx = E.dayIndex(now), s = E.st();
-    var lines = [];
-    var mode = g && g.o ? g.o.mode : "daily";
-    if (mode === "practice" && g) {
-      lines.push("Rung Word \u00b7 practice ladder");
-      lines.push(g.len + " letters: " + g.start.toUpperCase() + " to " + g.target.toUpperCase() +
-        " in " + g.moves.length + " step" + (g.moves.length === 1 ? "" : "s") + " (par " + g.par + ")");
-    } else {
-      lines.push((kid() ? "Rung Word Kids" : "Rung Word") + " \u00b7 No. " + E.puzzleNo(idx) + " \u00b7 " + E.prettyDate(now));
-      var h = (s.history || {})[E.ds(now)] || {};
-      if (kid()) {
-        if (h.k) lines.push("4 letters: " + h.k.m + " steps, par " + h.k.par + (h.k.ok ? "" : " \u00b7 closed"));
-      } else {
-        ["w", "m"].forEach(function (slot) {
-          var r = h[slot];
-          if (r) lines.push((slot === "w" ? "4 letters: " : "5 letters: ") + r.m + " steps, par " + r.par + (r.ok ? "" : " \u00b7 closed"));
-        });
-      }
-      if (s.streak > 1) lines.push(s.streak + "-day streak");
-      lines.push(num(s.points) + " points \u00b7 " + E.unlockedCount(s) + "/" + E.totalMilestones() + " badges");
+    var now = new Date(), idx = E.dayIndex(now), k = kid();
+    if (!g || !g.start) {
+      // no active game: plain daily summary
+      var s0 = E.st();
+      return (k ? "Rung Word Kids" : "Rung Word") + " #" + E.puzzleNo(idx) + "\n" + num(s0.points) + " points" + (s0.streak > 1 ? " · " + s0.streak + "-day streak" : "") + "\n" + SHARE_URL;
     }
-    lines.push(SHARE_URL);
-    return lines.join("\n");
+    var hitEmoji = k ? "\uD83D\uDFE6" : "\uD83D\uDFE8", blank = "\u2B1C", win = "\uD83D\uDFE9", miss = "\uD83D\uDFE5";
+    var ok = !!g.done, moves = g.moves.length, par = g.par, d = moves - par;
+    var secs = Math.round((g.timeMs ? g.timeMs() : 0) / 1000);
+    var head = shareHeadline(moves, par, ok, k);
+    var title = g.o && g.o.mode === "practice"
+      ? (k ? "Rung Word Kids practice" : "Rung Word practice")
+      : (k ? "Rung Word Kids #" : "Rung Word #") + E.puzzleNo(idx) + (k ? "" : " (" + g.len + " letters)");
+    var stepLine = "Steps " + moves + "/" + par + " " + (d === 0 ? "(par)" : d < 0 ? "(" + d + ")" : "(+" + d + ")") + " \u00b7 Time " + fmtTime(secs);
+    var rows = [blank.repeat ? blank.repeat(g.len) : new Array(g.len + 1).join(blank)];
+    g.moves.forEach(function (w, i) {
+      var r = "";
+      if (ok && i === g.moves.length - 1) { for (var j = 0; j < g.len; j++) r += win; }
+      else for (var j2 = 0; j2 < g.len; j2++) r += w.charAt(j2) === g.target.charAt(j2) ? hitEmoji : blank;
+      rows.push(r);
+    });
+    if (!ok) { var mr = ""; for (var j3 = 0; j3 < g.len; j3++) mr += miss; rows.push(mr); }
+    var pts = ok && g.gain ? " \u00b7 " + g.gain + " pts" : "";
+    return [head, title + pts, stepLine].concat(rows).concat([SHARE_URL]).join("\n");
   }
 
   function copyText(t) {
@@ -2266,7 +2432,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
           '<span class="share-ic">' + SHARE_ICONS[l.id] + "</span><span>" + l.label + "</span></a>";
       }).join("") +
       "</div>" +
-      '<div class="share-preview">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>") + "</div>" +
+      '<div class="share-preview share-card">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").split("\n").map(function (l, i) { return '<div class="' + (i === 0 ? "sc-h" : i === 1 ? "sc-t" : i === 2 ? "sc-s" : "sc-r") + '">' + l + "</div>"; }).join("") + "</div>" +
       '<div class="modal-actions">' +
       '<button class="btn ghost" id="s-copy">Copy text</button>' +
       (navigator.share && !isPhone() ? '<button class="btn" id="s-native">Device share</button>' : '<button class="btn" id="s-close">Done</button>') +
@@ -2288,13 +2454,12 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     refreshHeader();
     var kidMode = kid();
     var over = g.moves.length > (kidMode ? (g.best || g.par) : g.par);
-    var tag = over ? '<span class="tag over">Spare steps used</span>'
-      : (g.moves.length === g.par ? '<span class="tag">At par</span>' : '<span class="tag">Under par</span>');
+    var tag = '';
     var s = E.st();
     var words = [g.start].concat(g.moves);
     var html = tag +
-      "<h2>" + (kidMode ? "You did it!" : (over ? "Ladder closed, over par" : "Ladder complete")) + "</h2>" +
-      '<p class="sub">' + g.theme + " · " + g.len + " letters · " + (kidMode ? "fewest steps " : "par ") + g.par + "</p>" +
+      "<h2>" + shareHeadline(g.moves.length, g.par, true, kidMode) + "</h2>" +
+      '<p class="sub">' + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " steps · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + "</p>" +
       ladderRecap(words) +
       (g.breakdown ? scoreRows(g.breakdown) : "");
 
@@ -2335,8 +2500,8 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     var path = E.optimalPath(g.start, g.target, g.len);
     var html = '<span class="tag over">Out of rungs</span>' +
       "<h2>" + (kid() ? "That ladder is full" : "That ladder is closed") + "</h2>" +
-      '<p class="sub">' + g.theme + " · " + g.len + " letters · " + (kid() ? "fewest steps " : "par ") + g.par + "</p>" +
-      '<p class="lede">You used all ' + (g.par + 3) + " rungs without reaching " + g.target.toUpperCase() +
+      '<p class="sub">' + g.theme + " · " + g.len + " letters · par " + g.par + "</p>" +
+      '<p class="lede">You used all ' + g.maxMoves() + " rungs without reaching " + g.target.toUpperCase() +
       ". No points for this one" + (g.o.mode === "daily" && g.o.slot !== "w" ? ", and the daily streak reset." : ".") + "</p>";
     if (path) html += '<p class="note-line">Shortest route</p>' + ladderRecap(path);
     html += '<div class="modal-actions">' +
@@ -2362,30 +2527,90 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
 
   // ---------- help ----------
   function showHelp() {
-    var kidMode = kid();
-    var rules = kidMode ? [
-      ["1. Change one letter", "Every step is one letter different from the step above it. Nothing moves around."],
-      ["2. Type, then press go", "Fill the row, look at it, then press the go key to send it. The game waits for you."],
-      ["3. Blue crayon", "When a letter is in the right spot, a blue crayon marks it. Empty spots still have to change."],
-      ["4. Par is 6", "You get 6 rungs. Every ladder can be done in 4 steps."],
-      ["5. Beat par for big points", "Each step under 6 earns 40 bonus points. Solve it in 4 to earn the most."],
-      ["6. Undo and hints", "Undo takes 5 points off. A hint takes 45 points off and still uses a step."],
-      ["7. Any real word works", "You can use any real word, even big ones. Rude words are not allowed."]
-    ] : [
-      ["1. One letter moves you up", "Every rung is one letter away from the rung above it. Nothing moves: no adding, no dropping."],
-      ["2. Type, then press Enter", "The game waits for you. Fill the row, check it, then press Enter (or the enter key) to send it."],
-      ["3. Par is the shortest route", "Par comes from a computer search over the dictionary, so it is the true shortest ladder."],
-    ["4. Three spare rungs", "Spare rungs appear under par with a gold outline. Each spare rung costs 10 points."],
-      ["5. Two daily ladders", "A four-letter daily and a five-letter daily. Solving the five-letter one keeps your streak."],
-      ["6. Undo costs 5", "Every undo takes 5 points off. Hints cost 45 and still use a rung."],
-    ["7. Gold letters", "A letter already in the target\u2019s place turns gold; the cream letters still have to move."],
-      ["8. Real words only", "About 3,900 four-letter and 14,800 five-letter words are accepted."]
+    var k = kid();
+    var rules = [
+      ["Change one letter", "Each new word is one letter different from the word above it."],
+      ["Press " + (k ? "Go" : "Enter"), "Type the whole word, then press " + (k ? "Go" : "Enter") + " to send it."],
+      [k ? "Blue = right spot" : "Gold = right spot", "That letter is already where it belongs in the final word."],
+      ["Par", k ? "Par is 6. Every ladder can be done in fewer." : "Par is one step more than the shortest climb."],
+      ["Points", "Steps under par earn " + (k ? "+40" : "+25") + " each. Over par −10, undo −5, hint −45."],
+      ["Clock", "Counts up from GO. Fastest climbs go on your share card."]
     ];
-    openModal("<h2>How to play</h2><p class=\"sub\">" + (kidMode ? "A ladder for younger players." : "Change one letter at a time. Reach the bottom word.") + "</p>" +
-      "<dl class=\"how\">" + rules.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" +
-      '<div class="modal-actions"><button class="btn" id="h-close">Got it</button></div>');
+    openModal("<h2>How to play</h2>" +
+      '<dl class="how short">' + rules.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" +
+      '<div class="modal-actions"><button class="btn ghost" id="h-tut">Replay tutorial</button><button class="btn" id="h-close">Got it</button></div>');
     $("h-close").addEventListener("click", closeModal);
+    $("h-tut").addEventListener("click", function () { showTutorial(true); });
   }
+
+  // ---------- tutorial ----------
+  var TUT = {
+    classic: { from: "rung", to: "word", par: 6, route: ["rung", "rang", "rand", "wand", "ward", "word"], cls: "hit", name: "gold" },
+    kids: { from: "word", to: "game", par: 6, route: ["word", "ward", "ware", "care", "came", "game"], cls: "hit", name: "blue" }
+  };
+  function tutCells(word, target, kind, hitsOn) {
+    var out = "";
+    for (var i = 0; i < word.length; i++) {
+      var ch = word.charAt(i), cls = "tc";
+      if (kind === "start") cls += " t-lock";
+      else if (kind === "goal") cls += " t-goal";
+      else if (kind === "cur") cls += " t-cur";
+      else if (kind === "done") cls += " t-done";
+      else if (kind === "row") cls += (hitsOn && ch === target.charAt(i)) ? " t-hit" : " t-lock";
+      else if (kind === "empty") { cls += " t-empty"; ch = ""; }
+      out += '<span class="' + cls + '">' + ch.toUpperCase() + "</span>";
+    }
+    return '<div class="trow">' + out + "</div>";
+  }
+  function tutLadder(T, upTo, opts) {
+    opts = opts || {};
+    var rows = [tutCells(T.from, T.to, "start")];
+    for (var i = 1; i <= upTo && i < T.route.length - 1; i++) rows.push(tutCells(T.route[i], T.to, i === opts.cur ? "cur" : "row", opts.hits));
+    if (opts.typing) rows.push(tutCells(opts.typing, T.to, "cur"));
+    if (opts.solved) rows.push(tutCells(T.to, T.to, "done"));
+    else { if (opts.blank) rows.push(tutCells("    ".slice(0, T.to.length), T.to, "empty")); rows.push(tutCells(T.to, T.to, "goal")); }
+    return '<div class="tlad">' + rows.join("") + "</div>";
+  }
+  function tutSlides() {
+    var k = kid(), T = k ? TUT.kids : TUT.classic, key = k ? "Go" : "Enter";
+    var Up = function (w) { return w.toUpperCase(); };
+    var base = 100, best = T.route.length - 1, bonus = (T.par - best) * (k ? 40 : 25);
+    return [
+      { t: "Climb the ladder", d: "Start at " + Up(T.from) + ". Finish at " + Up(T.to) + ".", v: tutLadder(T, 0, { blank: true }) },
+      { t: "Change one letter", d: Up(T.from) + " becomes " + Up(T.route[1]) + ". Only one letter changes each step.", v: tutLadder(T, 0, { typing: T.route[1] }) },
+      { t: "Press " + key + " to send it", d: "Type the whole word, then press " + key + ". Nothing is sent until you do.", v: tutLadder(T, 1, {}) + '<div class="tkey">' + key + "</div>" },
+      { t: (k ? "Blue" : "Gold") + " = right spot", d: "A letter already where it belongs in " + Up(T.to) + " turns " + T.name + ". Keep it and change the others.", v: tutLadder(T, 3, { hits: true }) + '<div class="tlegend"><span class="tc t-hit">' + Up(T.to.charAt(T.to.length - 1)) + "</span> right spot <span class=\"tc t-lock\">X</span> still to change</div>" },
+      { t: "Solved!", d: Up(T.from) + " to " + Up(T.to) + " in " + best + " steps.", v: tutLadder(T, T.route.length - 2, { hits: true, solved: true }) },
+      { t: "Beat par for points", d: "Par is " + T.par + ". Every step under par earns a bonus.", v:
+          '<table class="tscore"><tr><td>Base</td><td>' + base + "</td></tr>" +
+          "<tr><td>" + (T.par - best) + " under par × " + (k ? 40 : 25) + "</td><td>+" + bonus + "</td></tr>" +
+          "<tr><td>Each step over par</td><td>−10</td></tr><tr><td>Undo</td><td>−5</td></tr><tr><td>Hint</td><td>−45</td></tr>" +
+          '<tr class="tot"><td>This climb</td><td>' + (base + bonus) + "</td></tr></table>" },
+      { t: "3, 2, 1, GO!", d: "Each puzzle shows its par, then counts down. Your clock starts on GO.", v: '<div class="tgo"><div class="go-par">PAR <b>' + T.par + '</b></div><div class="go-n">GO!</div></div>' }
+    ];
+  }
+  function showTutorial(fromHelp) {
+    var S = tutSlides(), i = 0;
+    function paint() {
+      var s = S[i], last = i === S.length - 1;
+      openModal('<div class="tut">' +
+        '<div class="tdots">' + S.map(function (_, j) { return '<span class="' + (j === i ? "on" : "") + '"></span>'; }).join("") + "</div>" +
+        "<h2>" + s.t + '</h2><p class="sub">' + s.d + "</p>" +
+        '<div class="tvis">' + s.v + "</div>" +
+        '<div class="modal-actions">' +
+          (fromHelp ? '<button class="btn ghost" id="t-close">Close</button>' : '<button class="btn ghost" id="t-skip">Skip tutorial</button>') +
+          '<span class="tnav">' + (i ? '<button class="btn ghost" id="t-back">Back</button>' : "") +
+          '<button class="btn" id="t-next">' + (last ? "Play" : "Next") + "</button></span>" +
+        "</div></div>");
+      var nx = $("t-next"), bk = $("t-back"), sk = $("t-skip"), cl = $("t-close");
+      nx.addEventListener("click", function () { if (last) { closeModal(); } else { i++; paint(); } });
+      if (bk) bk.addEventListener("click", function () { i--; paint(); });
+      if (cl) cl.addEventListener("click", closeModal);
+      if (sk) sk.addEventListener("click", function () { E.lsSet("wl_tut_off", "1"); closeModal(); H.toast("Tutorial off. Replay it from How to play."); });
+    }
+    paint();
+  }
+  UI.showTutorial = showTutorial;
 
   // ---------- profiles ----------
   var COLORS = ["#2C5CFF", "#3FBF6E", "#FF7A3D", "#B25CFF", "#E4551B", "#0B0E12"];
@@ -2456,10 +2681,10 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     var mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
     var diff = Math.max(0, mid - now);
     function p(n) { return (n < 10 ? "0" : "") + n; }
-    var c = $("d-clock"), h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-    if (c) c.textContent = p(h) + ":" + p(m) + ":" + p(s);
-    var mc = $("m-clock");
-    if (mc) mc.textContent = p(h) + ":" + p(m) + ":" + p(s);
+    var h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+    var mn = $("m-next"); if (mn) mn.textContent = p(h) + ":" + p(m) + ":" + p(s);
+    var dn = $("d-next"); if (dn) dn.textContent = p(h) + ":" + p(m) + ":" + p(s);
+    if (window.WLSolveClock) window.WLSolveClock();
   }
 
   // ---------- boot ----------
@@ -2585,9 +2810,10 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     });
     setInterval(tick, 1000);
 
-    if (!E.lsGet("wl_seen_help_" + E.mode())) {
-      E.lsSet("wl_seen_help_" + E.mode(), "1");
-      setTimeout(showHelp, 700);
+    var todayKey = E.ds(new Date());
+    if (!E.lsGet("wl_tut_off") && E.lsGet("wl_tut_day") !== todayKey) {
+      E.lsSet("wl_tut_day", todayKey);
+      setTimeout(function () { showTutorial(false); }, 500);
     }
   }
 
