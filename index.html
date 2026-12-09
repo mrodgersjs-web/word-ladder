@@ -764,6 +764,12 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   .key{height:40px}
   .board-msg{min-height:13px;margin:2px 0 0}
 }
+@media(max-width:640px){
+  html,body{overscroll-behavior:none;touch-action:manipulation}
+  .kb,.key{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  .cell{transition:none}
+  .board-msg{height:15px;min-height:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
 </style>
 </head>
 <header class="top">
@@ -1227,7 +1233,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
   function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ds(d); }
 
   window.WLEngine = {
-    build: "RW-1209h",
+    build: "RW-1209i",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1477,9 +1483,6 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
 
     this.anim = [];
     this.fitTiles();
-    var self = this;
-    requestAnimationFrame(function () { self.fitTiles(); });
-    setTimeout(function () { self.fitTiles(); }, 80);
   };
 
   // on phones: work out the exact vertical budget, then fill the width with wider cells
@@ -1506,6 +1509,17 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
     var vvh = svh || Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight);
     card.style.setProperty("--len", this.len);
     card.style.setProperty("--rows", rows);
+    var sizeKey = window.innerWidth + "x" + window.innerHeight + "x" + svh + "x" + rows + "x" + this.len + "x" + (this.kid() ? "k" : "c");
+    if (Game.fitCache && Game.fitCache.key === sizeKey) {
+      // same screen, same rows: reapply the settled size before paint, no re-measure, no jump
+      if (Game.fitCache.boardH) {
+        board.style.flex = "0 0 auto";
+        board.style.height = Game.fitCache.boardH + "px";
+        board.style.maxHeight = Game.fitCache.boardH + "px";
+      }
+      if (window.WLPaintTag) window.WLPaintTag();
+      return;
+    }
     card.style.removeProperty("--tile");
     card.style.removeProperty("--cell-w");
     board.style.removeProperty("max-height");
@@ -1520,6 +1534,10 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
       if (!kbX) return;
       var limitY = Math.min(svh || 99999, window.innerHeight, window.visualViewport ? window.visualViewport.height : 99999) - 6;
       var over = kbX.getBoundingClientRect().bottom - limitY;
+      if (over <= 0) {
+        Game.fitCache = { key: sizeKey, boardH: board.style.height ? Math.round(parseFloat(board.style.height)) : 0 };
+        return;
+      }
       if (over > 0 && clampTries < 6) {
         clampTries++;
         var bh = board.getBoundingClientRect().height;
@@ -1566,10 +1584,17 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
       if (window.WLPaintTag) window.WLPaintTag();
     }
   }
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", refitActive);
-    window.visualViewport.addEventListener("scroll", refitActive);
+  var refitTimer = null, lastVV = "";
+  function refitSoon() {
+    var vv = window.visualViewport;
+    var k = window.innerWidth + "x" + Math.round(vv ? vv.height : window.innerHeight);
+    if (k === lastVV) return;
+    lastVV = k;
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(function () { Game.fitCache = null; refitActive(); }, 150);
   }
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", refitSoon);
+  window.addEventListener("resize", refitSoon);
   window.addEventListener("orientationchange", function () { setTimeout(refitActive, 250); });
 
   // one-line geometry audit for phone QA: window.WLMobileAudit()
@@ -1752,14 +1777,7 @@ body[data-mode="kids"] .share-preview{border-style:dashed;border-width:2px;borde
 
   Game.prototype.share = function () { if (window.WLUI) window.WLUI.showWin(this); };
 
-  function refit() { if (active && active.fitTiles) active.fitTiles(); }
-  window.addEventListener('resize', refit);
-  window.addEventListener('orientationchange', function () { setTimeout(refit, 260); });
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', refit);
-    window.visualViewport.addEventListener('scroll', refit);
-  }
-  window.addEventListener('load', function () { setTimeout(refit, 120); });
+  window.addEventListener('load', function () { setTimeout(function () { Game.fitCache = null; refitActive(); }, 150); });
 
   window.WLGame = Game;
 
