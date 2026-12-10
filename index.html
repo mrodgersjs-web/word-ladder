@@ -1360,6 +1360,29 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
   body[data-mode="kids"][data-kskin="whiteboard"] #mbar{background:#FFFFFF}
 }
 
+/* ---- phones: Undo / Hint in the top bar ---- */
+@media(max-width:640px){
+  #mbar{display:flex;align-items:center;gap:6px}
+  #mbar .mtools{display:flex;gap:5px;margin:0 0 0 auto;padding:0;flex:0 0 auto}
+  #mbar .mtools .btn{min-height:32px;padding:4px 9px;font-size:12.5px;font-weight:800;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  #mbar .mtools .btn svg{width:15px;height:15px}
+  #mbar .mtools .btn[disabled]{opacity:.4}
+  #mbar .mtools + .mclock{margin-left:4px}
+  .view.on .card.play:not(.ended) > .controls:empty{display:none}
+}
+@media(max-width:360px){ #mbar .mtools .btn{padding:4px 7px;font-size:11.5px} #mbar .mpill{display:none} }
+
+.tbar{display:flex;align-items:center;gap:6px;width:min(260px,100%);margin:0 auto 6px;padding:6px 8px;border:1.5px solid var(--line,#D9D2C3);border-radius:12px;font:800 12px var(--ui,system-ui)}
+.tb-back{font-size:18px;line-height:1;opacity:.6}
+.tb-tools{display:flex;gap:5px;margin-left:auto}
+.tb-btn{padding:3px 8px;border-radius:999px;border:1.5px solid var(--line,#D9D2C3)}
+.tb-hot{border-color:#E8731A;color:#E8731A;box-shadow:0 0 0 3px rgba(232,115,26,.18)}
+.tb-clock{opacity:.6;font-variant-numeric:tabular-nums}
+.tbar-desk{justify-content:center;border:0;margin-top:8px}
+.tbar-arrow{font:800 11px var(--ui,system-ui);color:#E8731A;margin:-2px 0 8px;text-align:center;letter-spacing:.03em}
+body[data-mode="kids"][data-kskin="chalk"] .tbar,body[data-mode="kids"][data-kskin="chalk"] .tb-btn{border-color:rgba(244,241,230,.6);color:#fff}
+body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F7D774}
+
 </style>
 </head>
 <header class="top">
@@ -1896,7 +1919,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211i",
+    build: "RW-1211j",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2355,6 +2378,19 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
     var next = q(".g-next"); if (next) next.addEventListener("click", function () { if (self.o.onNext) self.o.onNext(); });
 
     this.anim = [];
+    // phones: Undo / Hint / Restart live in the top bar, away from the keyboard
+    var oldTools = document.querySelectorAll("#mbar .mtools");
+    Array.prototype.forEach.call(oldTools, function (n) { n.remove(); });
+    var mbar = document.getElementById("mbar");
+    var tools = q(".controls");
+    if (mbar && tools && !this.done && !this.failed && window.innerWidth <= 640 && this.el.closest(".view.on")) {
+      tools.classList.add("mtools");
+      var u0 = tools.querySelector(".g-undo"); if (u0) { u0.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo'; u0.setAttribute("aria-label", "Undo last word, minus 5 points"); }
+      var h0 = tools.querySelector(".g-hint"); if (h0) { h0.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Hint'; h0.setAttribute("aria-label", "Hint, minus 45 points"); }
+      var r0 = tools.querySelector(".g-restart"); if (r0) { r0.textContent = "Restart"; }
+      var clock = document.getElementById("m-clock");
+      mbar.insertBefore(tools, clock);
+    }
     this.fitTiles();
   };
 
@@ -3542,6 +3578,15 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
       { t: "Climb the ladder", d: "Start on the bottom rung at " + Up(T.from) + ". Climb to " + Up(T.to) + " at the top.", v: tutLadder(T, 0, { blank: true }) },
       { t: "Change one letter", d: Up(T.from) + " becomes " + Up(T.route[1]) + ". Only one letter changes each step.", v: tutLadder(T, 0, { typing: T.route[1] }) },
       { t: "Press " + key + " to send it", d: "Type the whole word, then press " + key + ". Nothing is sent until you do.", v: tutLadder(T, 1, {}) + '<div class="tkey">' + key + "</div>" },
+      (function () {
+        var phone = window.innerWidth <= 640;
+        var bar = '<div class="tbar"><span class="tb-back">‹</span><span class="tb-tools"><span class="tb-btn tb-hot">↶ Undo</span><span class="tb-btn">Hint</span></span><span class="tb-clock">0:42</span></div>';
+        return { t: "Undo and Hint", d: phone
+          ? "They live at the top of the screen, away from the keys. Undo takes back your last word (−5). Hint fills in the next step (−45)."
+          : "They sit under the ladder. Undo takes back your last word (−5). Hint fills in the next step (−45).",
+          v: (phone ? bar + '<div class="tbar-arrow">↑ top of the screen</div>' : "") + tutLadder(T, 1, {}) +
+             (phone ? "" : '<div class="tbar tbar-desk"><span class="tb-btn tb-hot">Undo −5</span><span class="tb-btn">Hint −45</span></div>') };
+      })(),
       { t: (k ? "Blue" : "Gold") + " = right spot", d: "A letter already where it belongs in " + Up(T.to) + " turns " + T.name + ". Keep it and change the others.", v: tutLadder(T, 3, { hits: true }) + '<div class="tlegend"><span class="tc t-hit">' + Up(T.to.charAt(T.to.length - 1)) + "</span> right spot <span class=\"tc t-lock\">X</span> still to change</div>" },
       { t: "Solved!", d: Up(T.from) + " to " + Up(T.to) + " in " + best + " steps.", v: tutLadder(T, T.route.length - 2, { hits: true, solved: true }) },
       { t: "Beat par for points", d: "Par is " + T.par + ". Every step under par earns a bonus.", v:
