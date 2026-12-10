@@ -1165,7 +1165,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7
 /* finished board: compact, square tiles, centred (no keyboard to fill the space) */
 @media(max-width:640px){
   .card.play.ended .board{flex:0 0 auto;justify-content:flex-start;margin:auto 0;overflow:visible}
-  .card.play.ended .cells{--tile:min(calc((100cqi - (var(--len) - 1) * var(--gap)) / var(--len)),56px);--cell-w:var(--tile)}
+  .card.play.ended .cells{--tile:min(calc((100cqi - (var(--len) - 1) * var(--gap)) / var(--len)),56px,var(--end-tile,56px));--cell-w:var(--tile)}
   .card.play.ended .cell{width:var(--tile);height:var(--tile);font-size:calc(var(--tile) * .44)}
   .card.play.ended .board{container-type:inline-size}
   .card.play.ended .board-msg{margin-top:10px}
@@ -1334,6 +1334,13 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
   .kroo-svg{width:64px;height:72px}
   .kroo-bubble{margin-bottom:20px;font-size:12.5px}
   body[data-mode="kids"] #view-play .card.play.ended,body[data-mode="kids"] .view.on .card.play.ended{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+
+@media(max-width:640px) and (max-height:560px){
+  .kroo{margin:2px auto 0}
+  .kroo-svg{width:46px;height:52px}
+  .kroo-bubble{font-size:11px;padding:5px 8px;margin-bottom:12px}
+  .card.play.ended .board-msg{margin-top:4px}
 }
 
 </style>
@@ -1872,7 +1879,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211g",
+    build: "RW-1211h",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2349,6 +2356,39 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
     var board = card.querySelector(".board");
     var rows = card.querySelectorAll(".rung").length;
     if (!board || !rows) return;
+    if (this.done || this.failed) {
+      // finished board: shrink tiles so every rung, the kangaroo and the buttons fit between the header and the screen bottom
+      card.style.removeProperty("--end-tile");
+      board.style.removeProperty("max-height"); board.style.removeProperty("height"); board.style.removeProperty("flex");
+      var selfE = this;
+      var fitEnd = function () {
+        var pr = document.createElement("div");
+        pr.style.cssText = "position:absolute;height:100svh;width:0;visibility:hidden;pointer-events:none";
+        document.body.appendChild(pr); var sv = Math.round(pr.getBoundingClientRect().height); pr.remove();
+        var bottomLimit = Math.min(sv || 99999, window.innerHeight, window.visualViewport ? window.visualViewport.height : 99999) - 8;
+        var cr = card.getBoundingClientRect();
+        var padB = parseFloat(getComputedStyle(card).paddingBottom) || 0;
+        var other = 0;
+        Array.prototype.forEach.call(card.children, function (ch) {
+          if (ch === board || ch.offsetParent === null) return;
+          var st = getComputedStyle(ch);
+          other += ch.getBoundingClientRect().height + (parseFloat(st.marginTop) || 0) + (parseFloat(st.marginBottom) || 0);
+        });
+        var bst = getComputedStyle(board);
+        var avail = bottomLimit - cr.top - (parseFloat(getComputedStyle(card).paddingTop) || 0) - padB - other - (parseFloat(bst.marginTop) || 0) - (parseFloat(bst.marginBottom) || 0);
+        var rungEl = board.querySelector(".rung");
+        var gapY = rungEl ? (parseFloat(getComputedStyle(board).rowGap) || parseFloat(getComputedStyle(board).gap) || 4) : 4;
+        var tile = Math.floor((avail - gapY * (rows - 1)) / rows);
+        tile = Math.max(16, Math.min(56, tile));
+        card.style.setProperty("--end-tile", tile + "px");
+        selfE.endTile = tile;
+      };
+      fitEnd();
+      requestAnimationFrame(fitEnd);
+      setTimeout(fitEnd, 250);
+      if (window.WLPaintTag) window.WLPaintTag();
+      return;
+    }
     document.body.style.removeProperty("height");
     var probe = document.createElement("div");
     probe.style.cssText = "position:absolute;height:100svh;width:0;visibility:hidden;pointer-events:none";
@@ -2358,7 +2398,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
     var vvh = svh || Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight);
     card.style.setProperty("--len", this.len);
     card.style.setProperty("--rows", rows);
-    var sizeKey = window.innerWidth + "x" + window.innerHeight + "x" + svh + "x" + rows + "x" + this.len + "x" + (this.kid() ? "k" : "c");
+    var sizeKey = window.innerWidth + "x" + window.innerHeight + "x" + svh + "x" + rows + "x" + this.len + "x" + (this.kid() ? "k" : "c") + "x" + (this.done || this.failed ? "end" : "play");
     if (Game.fitCache && Game.fitCache.key === sizeKey) {
       // same screen, same rows: reapply the settled size before paint, no re-measure, no jump
       if (Game.fitCache.boardH) {
@@ -2379,10 +2419,13 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
     var self = this;
     var clampTries = 0;
     function clampToScreen() {
-      var kbX = card.querySelector(".kb");
-      if (!kbX) return;
-      var limitY = Math.min(svh || 99999, window.innerHeight, window.visualViewport ? window.visualViewport.height : 99999) - 6;
-      var over = kbX.getBoundingClientRect().bottom - limitY;
+      // fit to the keyboard while playing; on a finished board fit to the lowest thing on the card (kangaroo / buttons)
+      var lowest = 0;
+      Array.prototype.forEach.call(card.children, function (ch) { if (ch.offsetParent !== null) lowest = Math.max(lowest, ch.getBoundingClientRect().bottom); });
+      if (!lowest) return;
+      var padB = parseFloat(getComputedStyle(card).paddingBottom) || 0;
+      var limitY = Math.min(svh || 99999, window.innerHeight, window.visualViewport ? window.visualViewport.height : 99999) - 6 - (card.querySelector(".kb") ? 0 : padB);
+      var over = lowest - limitY;
       if (over <= 0) {
         Game.fitCache = { key: sizeKey, boardH: board.style.height ? Math.round(parseFloat(board.style.height)) : 0 };
         return;
