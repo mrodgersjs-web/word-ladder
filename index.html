@@ -1430,6 +1430,59 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
 
 @media(min-width:641px){.stat-seg{max-width:360px}#stat-top .stat-grid.two{max-width:360px}}
 
+/* ================= Kids Badge Case (Treasure Chest) ================= */
+.kb-open{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:4px 0 14px;padding:14px 16px;border:0;border-radius:16px;background:#F08A2C;color:#fff;font:900 16px var(--kid-display,var(--ui,system-ui));box-shadow:0 4px 0 #B85F12;cursor:pointer}
+.kb-open:active{transform:translateY(2px);box-shadow:0 2px 0 #B85F12}
+.kb-open-ic{width:30px;height:22px;position:relative;display:inline-block}
+.kb-open-ic::before{content:"";position:absolute;left:0;right:0;bottom:0;height:13px;border-radius:2px 2px 5px 5px;background:linear-gradient(90deg,transparent 18%,#FFD54A 18% 26%,transparent 26% 74%,#FFD54A 74% 82%,transparent 82%),#8B4E1F}
+.kb-open-ic::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:12px 12px 2px 2px;background:linear-gradient(90deg,transparent 18%,#FFD54A 18% 26%,transparent 26% 74%,#FFD54A 74% 82%,transparent 82%),#A65E27}
+.modal.kb-modal{max-width:420px}
+.kb-case-wrap h2{text-align:center;margin-bottom:2px}
+.kb-case-wrap .sub{text-align:center}
+.kb-stage{position:relative;height:340px;margin:8px 0 6px;border-radius:18px;overflow:hidden;background:linear-gradient(#FFF6E0,#FFE3B8)}
+.kb-grid{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,52px);gap:12px 14px;z-index:3}
+.kb-bd{width:52px;height:52px;display:grid;place-items:center;background:var(--c);color:#fff;border:0;padding:0;cursor:pointer}
+.kb-bd svg{width:26px;height:26px;pointer-events:none}
+.kb-bd.circle{border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.18)}
+.kb-bd.hex{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+.kb-bd.shield{clip-path:polygon(50% 0,100% 14%,93% 62%,50% 100%,7% 62%,0 14%)}
+.kb-bd.star{clip-path:polygon(50% 0,62% 34%,98% 36%,69% 57%,80% 92%,50% 71%,20% 92%,31% 57%,2% 36%,38% 34%)}
+.kb-bd.star svg{width:20px;height:20px;margin-top:5px}
+.kb-bd.lk{background:#CBD5E1;color:#64748B;box-shadow:none}
+.kb-stage.go .kb-bd{animation:kbRise .6s var(--d) both}
+@keyframes kbRise{0%{opacity:0;transform:translateY(200px) scale(.3)}70%{opacity:1;transform:translateY(-6px) scale(1.1)}100%{transform:none}}
+.kb-chest{position:absolute;left:50%;bottom:16px;width:140px;height:88px;margin-left:-70px;z-index:2}
+.kb-stage.go .kb-chest{animation:kbIn .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes kbIn{0%{transform:translateY(220px) scale(.4);opacity:0}70%{transform:translateY(-8px) scale(1.05);opacity:1}100%{transform:none}}
+.kb-chest .body{position:absolute;inset:30px 0 0;border-radius:6px 6px 12px 12px;background:linear-gradient(90deg,transparent 16%,#E9B44C 16% 23%,transparent 23% 77%,#E9B44C 77% 84%,transparent 84%),#9A5B2A;box-shadow:inset 0 -7px 0 rgba(0,0,0,.2)}
+.kb-chest .key{position:absolute;left:50%;top:10px;width:16px;height:20px;margin-left:-8px;background:#E9B44C;border-radius:4px}
+.kb-chest .lid{position:absolute;left:0;right:0;top:0;height:34px;border-radius:34px 34px 4px 4px;background:linear-gradient(90deg,transparent 16%,#E9B44C 16% 23%,transparent 23% 77%,#E9B44C 77% 84%,transparent 84%),#B06A30;transform-origin:0 100%}
+.kb-chest .glow{position:absolute;left:6px;right:6px;top:4px;height:46px;background:radial-gradient(#FFE58A,transparent 70%);opacity:0}
+.kb-stage.go .kb-chest .lid{animation:kbLid .45s .65s both}
+@keyframes kbLid{to{transform:rotate(-38deg) translate(-6px,-6px)}}
+.kb-stage.go .kb-chest .glow{animation:kbGlow .4s .85s both}
+@keyframes kbGlow{to{opacity:1}}
+.kb-info{min-height:40px;text-align:center;font-size:13.5px;line-height:1.4;margin:4px 0}
+.kb-info .kb-ok{color:#15803D;font-weight:800}
+@media(max-width:380px){.kb-grid{grid-template-columns:repeat(4,46px);gap:10px 10px}.kb-bd{width:46px;height:46px}.kb-stage{height:320px}}
+@media (prefers-reduced-motion: reduce){.kb-stage.go .kb-bd,.kb-stage.go .kb-chest,.kb-stage.go .kb-chest .lid{animation:none}.kb-chest .lid{transform:rotate(-38deg) translate(-6px,-6px)}.kb-chest .glow{opacity:1}}
+body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
+
+/* badge case fixes: room for 4 rows above the chest; lid tips back instead of swinging across */
+.kb-stage{height:392px}
+.kb-chest{width:124px;height:74px;margin-left:-62px;bottom:14px}
+.kb-chest .body{inset:26px 0 0}
+.kb-chest .lid{height:30px;transform-origin:50% 100%}
+@keyframes kbLid{to{transform:translateY(-16px) scaleY(.45) rotate(0)}}
+.kb-chest .glow{top:-8px;height:44px}
+@media(max-width:380px){.kb-stage{height:360px}}
+@media (prefers-reduced-motion: reduce){.kb-chest .lid{transform:translateY(-16px) scaleY(.45)}}
+
+/* badge case: always fits the visible screen */
+.modal.kb-modal{max-height:calc(100svh - 24px);overflow:auto}
+.kb-stage{height:min(392px,calc(100svh - 236px));min-height:300px}
+@media(max-height:640px){.kb-grid{grid-template-columns:repeat(4,42px);gap:8px 12px;top:10px}.kb-bd{width:42px;height:42px}.kb-bd svg{width:22px;height:22px}.kb-chest{transform:scale(.85);transform-origin:50% 100%}.kb-case-wrap h2{font-size:20px}.kb-info{min-height:34px;font-size:12.5px}}
+
 </style>
 </head>
 <header class="top">
@@ -2034,7 +2087,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1212c",
+    build: "RW-1212d",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3410,6 +3463,59 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   }
 
   // ---------- milestones ----------
+  // ---------- Kids Badge Case (Treasure Chest) ----------
+  var KB_G = {
+    ladder: '<path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    flame: '<path d="M12 2c3 4 6 6.5 6 11.5a6 6 0 0 1-12 0c0-3 1.6-5 3-7 .8 2 1.6 3 3 3 0-3-1-5.5 0-7.5z" fill="currentColor"/>',
+    star: '<path d="M12 2l3 7 7.4.6-5.6 4.8 1.8 7.3L12 17.8l-6.6 3.9 1.8-7.3L1.6 9.6 9 9z" fill="currentColor"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    book: '<path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z" fill="currentColor"/>',
+    compass: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z" fill="currentColor"/>',
+    crown: '<path d="M3 8l4.5 4 4.5-7 4.5 7L21 8l-2 11H5z" fill="currentColor"/>',
+    trophy: '<path d="M7 3h10v4a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4a3 3 0 0 0 3.5 4M17 5h3a3 3 0 0 1-3.5 4M12 12v4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 17h8v4H8z" fill="currentColor"/>',
+    feet: '<ellipse cx="8.5" cy="8" rx="3" ry="4.5" fill="currentColor"/><ellipse cx="15.5" cy="15.5" rx="3" ry="4.5" fill="currentColor"/>'
+  };
+  function kbNum(t) { return '<text x="12" y="16.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="' + (t.length > 2 ? 9 : 11.5) + '" fill="currentColor">' + t + "</text>"; }
+  // ladder with a number on a round tag (10 / 50 Ladders)
+  function kbLadderNum(t) { return '<g opacity=".45">' + KB_G.ladder + '</g><text x="12" y="16.6" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="12" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1.6" paint-order="stroke">' + t + "</text>"; }
+  var KB_BURST = (function () { var p = []; for (var i = 0; i < 24; i++) { var a = i / 24 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 38 : 50; p.push((50 + r * Math.cos(a)).toFixed(1) + "% " + (50 + r * Math.sin(a)).toFixed(1) + "%"); } return "polygon(" + p.join(",") + ")"; })();
+  // id -> [shape, color, glyph]
+  var KB_LOOK = {
+    first: ["circle", "#3CC46A", "ladder"], ten: ["circle", "#29A3E8", "L:10"], fifty: ["circle", "#8B5CF6", "L:50"],
+    hundred: ["star", "#F5B301", "trophy"], streak7: ["shield", "#F08A2C", "flame"], streak14: ["shield", "#E9A100", "n:14"],
+    wins5: ["circle", "#EF4444", "bolt"], rungo10: ["burst", "#EC4899", "star"], under25: ["circle", "#14B8A6", "feet"],
+    clean10: ["shield", "#1E40AF", "check"], words100: ["hex", "#22C55E", "book"], words150: ["hex", "#F97316", "compass"],
+    words200: ["star", "#E9A100", "crown"]
+  };
+  function kbBadge(m, d) {
+    var lk = KB_LOOK[m.id] || ["circle", "#64748B", "star"], locked = !m.done;
+    var g = locked ? kbNum("?") : (lk[2].indexOf("L:") === 0 ? kbLadderNum(lk[2].slice(2)) : (lk[2].indexOf("n:") === 0 ? kbNum(lk[2].slice(2)) : KB_G[lk[2]]));
+    var st = (lk[0] === "burst" ? "clip-path:" + KB_BURST + ";" : "") + "--c:" + lk[1] + ";" + (d != null ? "--d:" + d + "s;" : "");
+    return '<button class="kb-bd ' + (lk[0] === "burst" ? "" : lk[0]) + (locked ? " lk" : "") + '" style="' + st + '" data-id="' + m.id + '" aria-label="' + m.title + (locked ? " (not earned yet)" : "") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + g + "</svg></button>";
+  }
+  function openBadgeCase() {
+    var ms = E.milestoneState(E.st());
+    var earned = ms.filter(function (m) { return m.done; }).length;
+    var order = ms.filter(function (m) { return m.done; }).concat(ms.filter(function (m) { return !m.done; }));
+    var html = '<div class="kb-case-wrap"><h2>My Badge Case</h2><p class="sub">' + earned + " of " + ms.length + " collected</p>" +
+      '<div class="kb-stage go"><div class="kb-grid">' + order.map(function (m, i) { return kbBadge(m, (0.9 + i * 0.06).toFixed(2)); }).join("") + "</div>" +
+      '<div class="kb-chest"><div class="glow"></div><div class="body"><i class="key"></i></div><div class="lid"></div></div></div>' +
+      '<p class="kb-info" id="kb-info">Tap a badge to see how you earned it.</p>' +
+      '<div class="modal-actions"><button class="btn ghost" id="kb-replay">Open again</button><button class="btn" id="kb-close">Close</button></div></div>';
+    openModal(html);
+    $("modal").classList.add("kb-modal");
+    var byId = {}; ms.forEach(function (m) { byId[m.id] = m; });
+    Array.prototype.forEach.call(document.querySelectorAll("#modal .kb-bd"), function (b) {
+      b.addEventListener("click", function () {
+        var m = byId[b.getAttribute("data-id")];
+        $("kb-info").innerHTML = "<b>" + m.title + "</b> " + m.desc + " " + (m.done ? "<span class=\"kb-ok\">Earned!</span>" : "<span>" + m.cur + " / " + m.target + "</span>");
+      });
+    });
+    $("kb-replay").addEventListener("click", function () { var st = document.querySelector("#modal .kb-stage"); st.classList.remove("go"); void st.offsetWidth; st.classList.add("go"); });
+    $("kb-close").addEventListener("click", function () { $("modal").classList.remove("kb-modal"); closeModal(); });
+  }
+
   function renderMiles() {
     var s = E.st(), ms = E.milestoneState(s);
     var done = ms.filter(function (m) { return m.done; }).length;
@@ -3424,6 +3530,16 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
         '<div class="prog"><i style="width:' + m.pct + '%"></i></div></div></div>';
     }).join("");
     $("mile-title").textContent = kid() ? "Badges" : "Milestones";
+    var caseBtn = $("kb-open");
+    if (kid()) {
+      if (!caseBtn) {
+        caseBtn = document.createElement("button"); caseBtn.id = "kb-open"; caseBtn.className = "kb-open";
+        caseBtn.innerHTML = '<span class="kb-open-ic" aria-hidden="true"></span>Open My Badge Case';
+        caseBtn.addEventListener("click", openBadgeCase);
+        $("mile-list").parentNode.insertBefore(caseBtn, $("mile-list"));
+      }
+      caseBtn.style.display = "";
+    } else if (caseBtn) caseBtn.style.display = "none";
   }
 
   // ---------- tabs ----------
@@ -3515,7 +3631,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     $("modal").innerHTML = html;
   }
   function closeModal() {
-    $("scrim").classList.remove("on"); $("modal").innerHTML = "";
+    $("scrim").classList.remove("on"); $("modal").innerHTML = ""; $("modal").classList.remove("kb-modal");
     // the share/result box can leave the page scrolled or mis-sized; settle the board again
     var g = ui && ui.cur;
     if (g && (g.done || g.failed) && g.fitTiles) {
