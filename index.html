@@ -1429,6 +1429,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
 .stat-seg button.on{background:#103C3A;color:#FBF3E2}
 
 @media(min-width:641px){.stat-seg{max-width:360px}#stat-top .stat-grid.two{max-width:360px}}
+
 </style>
 </head>
 <header class="top">
@@ -1979,7 +1980,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211w",
+    build: "RW-1211x",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3197,8 +3198,9 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
 
   // ---------- stats ----------
   // per-size numbers are rebuilt from the daily history (history[day].w = Daily 4, .m = Daily 5)
-  function sizeStats(s, len) {
-    var slot = len === 4 ? "w" : "m", h = s.history || {};
+  function sizeStats(s, len) { return sizeStatsSlot(s, len === 4 ? "w" : "m"); }
+  function sizeStatsSlot(s, slot) {
+    var h = s.history || {};
     var o = { played: 0, solved: 0, points: 0, rungos: 0, timeSum: 0, timeCount: 0, fastest: 0, moveSum: 0, parSum: 0, failed: 0,
       finish: { rungo: 0, under: 0, par: 0, p1: 0, p2: 0, p3: 0, out: 0 } };
     Object.keys(h).forEach(function (day) {
@@ -3212,6 +3214,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       if (r.t > 1) { o.timeSum += r.t; o.timeCount++; if (!o.fastest || r.t < o.fastest) o.fastest = r.t; }
       var d = (r.m || 0) - (r.par || 0);
       if (r.r) { o.rungos++; o.finish.rungo++; }
+      else if (d < 0 && slot === "k") o.finish.under++;
       else if (d <= 0) o.finish.par++;
       else o.finish[d >= 3 ? "p3" : "p" + d]++;
     });
@@ -3226,11 +3229,18 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
 
     // the numbers this view shows
     var n;
-    if (view === "all") {
-      n = { played: s.played || 0, solved: s.solved || 0, points: s.points || 0, rungos: s.rungos || 0,
-        timeSum: s.timeSum || 0, timeCount: s.timeCount || 0, fastest: s.fastest || 0,
-        moveSum: s.moveSum || 0, parSum: s.parSum || 0, finish: s.finish ? JSON.parse(JSON.stringify(s.finish)) : {} };
-      n.finish.out = n.finish.out || s.failed || 0;
+    if (kidMode) {
+      // Kids: its own stats bucket, one daily
+      n = sizeStatsSlot(s, "k");
+    } else if (view === "all") {
+      // Combined = Daily 4 + Daily 5 exactly (daily games only; old practice/archive replays are not counted)
+      var a4 = sizeStats(s, 4), a5 = sizeStats(s, 5);
+      n = { played: a4.played + a5.played, solved: a4.solved + a5.solved, points: a4.points + a5.points, rungos: a4.rungos + a5.rungos,
+        timeSum: a4.timeSum + a5.timeSum, timeCount: a4.timeCount + a5.timeCount,
+        fastest: Math.min(a4.fastest || 1e9, a5.fastest || 1e9) === 1e9 ? 0 : Math.min(a4.fastest || 1e9, a5.fastest || 1e9),
+        moveSum: a4.moveSum + a5.moveSum, parSum: a4.parSum + a5.parSum, finish: {} };
+      ["rungo", "under", "par", "p1", "p2", "p3", "out"].forEach(function (k) { n.finish[k] = (a4.finish[k] || 0) + (a5.finish[k] || 0); });
+      n.four = a4.solved; n.five = a5.solved;
     } else n = sizeStats(s, +view);
     var rate = n.played ? Math.round((n.solved / n.played) * 100) : 0;
     var avgMoves = n.solved ? (n.moveSum / n.solved) : 0;
@@ -3290,9 +3300,9 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     if (kidMode || view === "all") {
       if (lenCard) lenCard.style.display = "";
       $("bar-len").innerHTML =
-        '<div class="bar best"><span class="lab">4 letters</span><span class="track"><i class="fill" style="width:' + (((s.fourSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fourSolved || 0) + "</span></div>" +
+        '<div class="bar best"><span class="lab">4 letters</span><span class="track"><i class="fill" style="width:' + (((n.four || 0) / Math.max(n.four || 0, n.five || 0, 1)) * 100) + '%"></i></span><span class="num">' + (kidMode ? n.solved : (n.four || 0)) + "</span></div>" +
         (kidMode ? "" :
-          '<div class="bar"><span class="lab">5 letters</span><span class="track"><i class="fill" style="width:' + (((s.fiveSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fiveSolved || 0) + "</span></div>") +
+          '<div class="bar"><span class="lab">5 letters</span><span class="track"><i class="fill" style="width:' + (((n.five || 0) / Math.max(n.four || 0, n.five || 0, 1)) * 100) + '%"></i></span><span class="num">' + (n.five || 0) + "</span></div>") +
         '<p class="note-line">Average ' + (avgMoves ? avgMoves.toFixed(1) : "—") + " rungs against a par of " + (avgPar ? avgPar.toFixed(1) : "—") + " across solved ladders.</p>";
     } else {
       if (lenCard) lenCard.style.display = "";
