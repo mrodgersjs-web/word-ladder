@@ -1736,7 +1736,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   }
 
   function scoreBreakdown(len, par, moves, hints, undos) {
-    var base = len === 4 ? 100 : 160;
+    var base = 100;   // same base for every game
     var under = Math.max(0, par - moves), over = Math.max(0, moves - par);
     var bonus = under * (MODE === "kids" ? 40 : 25), overPen = over * 10;
     var undoPen = (undos || 0) * 5, hintPen = (hints || 0) * 45;
@@ -1956,7 +1956,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211r",
+    build: "RW-1211s",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3631,7 +3631,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       ["Press " + ("Go"), "Type the whole word, then press " + ("Go") + " to send it."],
       [k ? "Blue = right spot" : "Gold = right spot", "That letter is already where it belongs in the final word."],
       ["Par", k ? "Par is 6, and you get up to 9 rungs. Every ladder can be done in fewer than 6." : "Par is one step more than the shortest climb."],
-      ["Points", "Steps under par earn " + (k ? "+40" : "+25") + " each. Over par −10, undo −5, hint −45."],
+      ["Points", "Every game starts at 100. Each rung under par earns " + (k ? "+40" : "+25") + ". Over par −10, undo −5, hint −45."],
       ["Clock", "Counts up from GO. Fastest climbs go on your share card."]
     ];
     openModal("<h2>How to play</h2>" +
