@@ -1343,6 +1343,23 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
   .card.play.ended .board-msg{margin-top:4px}
 }
 
+/* ---- finished boards on phones: natural height, scroll the page instead of squeezing ---- */
+@media(max-width:640px){
+  .view.on:has(.card.play.ended){flex:0 0 auto;min-height:auto}
+  .card.play.ended{flex:0 0 auto!important;min-height:auto!important;height:auto!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .card.play.ended .board{flex:0 0 auto!important;height:auto!important;max-height:none!important;margin:8px 0 0!important}
+  .card.play.ended .cells{--tile:min(calc((100cqi - (var(--len) - 1) * var(--gap)) / var(--len)),52px)}
+  main:has(.card.play.ended){overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+}
+
+/* phone top bar (back, title, clock) stays pinned while a finished board scrolls */
+@media(max-width:640px){
+  #mbar{position:sticky;top:0;z-index:20;background:var(--bg,#FAF7F0)}
+  body[data-mode="kids"][data-kskin="chalk"] #mbar{background:#2B5641}
+  body[data-mode="kids"][data-kskin="notebook"] #mbar{background:#FDFBF4}
+  body[data-mode="kids"][data-kskin="whiteboard"] #mbar{background:#FFFFFF}
+}
+
 </style>
 </head>
 <header class="top">
@@ -1879,7 +1896,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211h",
+    build: "RW-1211i",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2357,35 +2374,13 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
     var rows = card.querySelectorAll(".rung").length;
     if (!board || !rows) return;
     if (this.done || this.failed) {
-      // finished board: shrink tiles so every rung, the kangaroo and the buttons fit between the header and the screen bottom
+      // finished board: natural size, page scrolls if it is taller than the screen (no squeezing)
       card.style.removeProperty("--end-tile");
+      card.style.removeProperty("--tile");
+      card.style.removeProperty("--cell-w");
       board.style.removeProperty("max-height"); board.style.removeProperty("height"); board.style.removeProperty("flex");
-      var selfE = this;
-      var fitEnd = function () {
-        var pr = document.createElement("div");
-        pr.style.cssText = "position:absolute;height:100svh;width:0;visibility:hidden;pointer-events:none";
-        document.body.appendChild(pr); var sv = Math.round(pr.getBoundingClientRect().height); pr.remove();
-        var bottomLimit = Math.min(sv || 99999, window.innerHeight, window.visualViewport ? window.visualViewport.height : 99999) - 8;
-        var cr = card.getBoundingClientRect();
-        var padB = parseFloat(getComputedStyle(card).paddingBottom) || 0;
-        var other = 0;
-        Array.prototype.forEach.call(card.children, function (ch) {
-          if (ch === board || ch.offsetParent === null) return;
-          var st = getComputedStyle(ch);
-          other += ch.getBoundingClientRect().height + (parseFloat(st.marginTop) || 0) + (parseFloat(st.marginBottom) || 0);
-        });
-        var bst = getComputedStyle(board);
-        var avail = bottomLimit - cr.top - (parseFloat(getComputedStyle(card).paddingTop) || 0) - padB - other - (parseFloat(bst.marginTop) || 0) - (parseFloat(bst.marginBottom) || 0);
-        var rungEl = board.querySelector(".rung");
-        var gapY = rungEl ? (parseFloat(getComputedStyle(board).rowGap) || parseFloat(getComputedStyle(board).gap) || 4) : 4;
-        var tile = Math.floor((avail - gapY * (rows - 1)) / rows);
-        tile = Math.max(16, Math.min(56, tile));
-        card.style.setProperty("--end-tile", tile + "px");
-        selfE.endTile = tile;
-      };
-      fitEnd();
-      requestAnimationFrame(fitEnd);
-      setTimeout(fitEnd, 250);
+      document.body.style.removeProperty("height");
+      Game.fitCache = null;
       if (window.WLPaintTag) window.WLPaintTag();
       return;
     }
@@ -3234,7 +3229,16 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
     $("scrim").classList.add("on");
     $("modal").innerHTML = html;
   }
-  function closeModal() { $("scrim").classList.remove("on"); $("modal").innerHTML = ""; }
+  function closeModal() {
+    $("scrim").classList.remove("on"); $("modal").innerHTML = "";
+    // the share/result box can leave the page scrolled or mis-sized; settle the board again
+    var g = ui && ui.cur;
+    if (g && (g.done || g.failed) && g.fitTiles) {
+      g.fitTiles();
+      var m = document.querySelector("main"); if (m) m.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
+  }
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
   $("scrim").addEventListener("click", function (e) { if (e.target.id === "scrim") closeModal(); });
 
