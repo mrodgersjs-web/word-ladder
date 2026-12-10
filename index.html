@@ -1162,6 +1162,15 @@ body[data-mode="kids"] .help-tip::after{border-top-color:#1C48C8}
 body[data-mode="kids"][data-kskin="chalk"] .help-tip{background:#F7D774!important;color:#2C2106!important}
 body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7D774}
 
+/* finished board: compact, square tiles, centred (no keyboard to fill the space) */
+@media(max-width:640px){
+  .card.play.ended .board{flex:0 0 auto;justify-content:flex-start;margin:auto 0;overflow:visible}
+  .card.play.ended .cells{--tile:min(calc((100cqi - (var(--len) - 1) * var(--gap)) / var(--len)),56px);--cell-w:var(--tile)}
+  .card.play.ended .cell{width:var(--tile);height:var(--tile);font-size:calc(var(--tile) * .44)}
+  .card.play.ended .board{container-type:inline-size}
+  .card.play.ended .board-msg{margin-top:10px}
+}
+
 </style>
 </head>
 <header class="top">
@@ -1652,7 +1661,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210p",
+    build: "RW-1210q",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2038,7 +2047,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7
       '<span class="pill">' + this.moves.length + " steps</span>" + pens +
       "</div>";
 
-    this.el.innerHTML = '<div class="card play">' + hud +
+    this.el.innerHTML = '<div class="card play' + (this.done || this.failed ? " ended" : "") + '">' + hud +
       '<div class="board">' + this.rowsHtml() + "</div>" +
       '<p class="mark-note">' + (kid ? "Blue crayon = that letter is in the right spot" : "Gold letters are already in the target&#39;s place") + "</p>" +
       status + ctrl + kb + "</div>";
