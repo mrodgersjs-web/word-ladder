@@ -1319,6 +1319,15 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
 @media(max-height:620px){.kroo-svg{width:58px;height:66px}.kroo-bubble{font-size:12px;margin-bottom:18px}}
 @media (prefers-reduced-motion: reduce){.kroo-svg,.kroo.done .kroo-arm{animation:none}}
 
+/* first-time tapping finger on the top word (Kids) */
+.card.play .rung .cell{position:relative}
+.kfinger{position:absolute;left:55%;top:55%;width:34px;height:40px;pointer-events:none;z-index:5;animation:kfTap 1.5s ease-in-out infinite}
+.kfinger svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.kf-ring{position:absolute;left:4px;top:-2px;width:22px;height:22px;border-radius:50%;border:3px solid #F08A2C;opacity:0;animation:kfRing 1.5s ease-out infinite}
+@keyframes kfTap{0%,100%{transform:translate(14px,16px)}40%{transform:translate(0,0)}50%{transform:translate(0,0) scale(.88)}60%{transform:translate(0,0)}}
+@keyframes kfRing{0%,45%{opacity:0;transform:scale(.4)}52%{opacity:1;transform:scale(.6)}80%{opacity:0;transform:scale(1.4)}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.kfinger{animation:none;transform:translate(6px,8px)}.kf-ring{display:none}}
+
 </style>
 </head>
 <header class="top">
@@ -1855,7 +1864,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211e",
+    build: "RW-1211f",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2047,6 +2056,8 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
   }
   // after a few word taps the kangaroo waves and steps back
   window.WLRooTap = function () {
+    try { localStorage.setItem("wl_finger_done", "1"); } catch (x) {}
+    Array.prototype.forEach.call(document.querySelectorAll(".kfinger"), function (f) { f.remove(); });
     var r = document.querySelector(".view.on .kroo");
     if (!r) return;
     var n = (+r.getAttribute("data-n") || 0) + 1;
@@ -2294,6 +2305,15 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
     var restart = q(".g-restart"); if (restart) restart.addEventListener("click", function () { self.restart(); });
     var shareBtn = q(".g-share"); if (shareBtn) shareBtn.addEventListener("click", function () { self.share(); });
     var resBtn = q(".g-result"); if (resBtn) resBtn.addEventListener("click", function () { self.showResult(); });
+    // first finished Kids puzzle only: a finger taps the top word until the child tries it
+    var fingerDone = false; try { fingerDone = localStorage.getItem("wl_finger_done") === "1"; } catch (x) {}
+    if (q(".kroo") && !fingerDone) {
+      var topRow = q(".rung");
+      var cell = topRow && topRow.querySelectorAll(".cell")[1];
+      if (cell) { var fg = document.createElement("div"); fg.className = "kfinger"; fg.setAttribute("aria-hidden", "true");
+        fg.innerHTML = '<svg viewBox="0 0 40 48"><path d="M14 4c2.5 0 4 1.8 4 4v14l2-1.2c1.8-.9 3.8 0 4.4 1.7l.4 1.1 1.6-.7c1.8-.7 3.7.3 4.2 2l.3 1 1.2-.4c1.9-.5 3.8.8 3.9 2.8L36 40c0 3.6-3 6.5-6.6 6.5H19.8c-2 0-3.9-.9-5.1-2.5L5.2 31.4c-1.2-1.6-.8-3.9.9-4.9 1.4-.9 3.2-.6 4.3.6L10 30V8c0-2.2 1.8-4 4-4z" fill="#FFE2C4" stroke="#3A2414" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="kf-ring"></span>';
+        cell.appendChild(fg); }
+    }
     var rooBtn = q(".kroo-btn"); if (rooBtn) rooBtn.addEventListener("click", function (e) {
       e.stopPropagation();
       try { var u = new SpeechSynthesisUtterance(ROO_SAY); u.rate = 0.9; u.pitch = 1.15; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (x) {}
