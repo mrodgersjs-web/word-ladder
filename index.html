@@ -1582,9 +1582,9 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
 
   <section class="view" id="view-mile" role="tabpanel" aria-labelledby="tab-mile">
     <h1 class="h1" id="mile-title">Badges</h1>
-    <p class="lede" id="mile-lede">Twelve badges for the habits that make a good ladder player. Each opens as you hit the number.</p>
+    <p class="lede" id="mile-lede">Badges for the habits that make a good ladder player. Each opens as you hit the number.</p>
     <div class="mile-top">
-      <span class="pill par" id="mile-count">0 / 12</span>
+      <span class="pill par" id="mile-count">0</span>
       <div class="prog wide"><i id="mile-bar" style="width:0%"></i></div>
     </div>
     <div id="mile-list"></div>
@@ -1783,6 +1783,20 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   }
 
   // one-time: build finish buckets from older stats so nothing earlier is lost
+  function backfillBadges(s, isKids) {
+    if (!s || s.badgeFill2) return;
+    s.badgeFill2 = 1;
+    if (s.cleanSolves == null) {
+      var c = 0, h = s.history || {};
+      Object.keys(h).forEach(function (d) { ["w", "m", "k"].forEach(function (k) { var r = h[d][k]; if (r && r.ok && !r.h && !r.u) c++; }); });
+      s.cleanSolves = c;
+    }
+    if (!isKids && !s.uniqueWords) {
+      var u = {}, b = s.boards || {};
+      Object.keys(b).forEach(function (key) { if (/^c[45]-/.test(key)) (b[key].moves || []).forEach(function (w) { u[w] = 1; }); });
+      s.uniqueWords = u;
+    }
+  }
   function backfillFinish(s) {
     if (!s || s.finish) return;
     var f = {}, d = s.deltas || {};
@@ -1844,6 +1858,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     if (!p.stats[bucket]) p.stats[bucket] = defaultStats();
     var d = defaultStats();
     for (var k in d) if (!(k in p.stats[bucket])) p.stats[bucket][k] = d[k];
+    backfillBadges(p.stats[bucket], bucket === "kids");
     return p.stats[bucket];
   }
   function setActive(id) { loadStore().active = id; saveStore(); }
@@ -1872,12 +1887,13 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       { id: "fifty", title: "Ladder Legs", desc: "Solve 50 ladders.", target: 50, gold: false, icon: "legs", cur: function (s) { return s.solved; } },
       { id: "hundred", title: "Century Club", desc: "Solve 100 ladders.", target: 100, gold: true, icon: "trophy", cur: function (s) { return s.solved; } },
       { id: "par10", title: "On Par", desc: "Finish 10 ladders at par or better.", target: 10, gold: false, icon: "target", cur: function (s) { return s.exactPar + s.underPar; } },
-      { id: "under25", title: "Underdog", desc: "Beat par 25 times.", target: 25, gold: false, icon: "bolt", cur: function (s) { return s.underPar; } },
+      { id: "under25", title: "RUNGO Master", desc: "Get 25 RUNGOs.", target: 25, gold: false, icon: "bolt", cur: function (s) { return s.rungos || 0; } },
       { id: "streak7", title: "Seven Straight", desc: "Keep a 7-day daily streak.", target: 7, gold: false, icon: "flame", cur: function (s) { return s.bestStreak; } },
       { id: "streak30", title: "Thirty Straight", desc: "Keep a 30-day daily streak.", target: 30, gold: true, icon: "flame", cur: function (s) { return s.bestStreak; } },
+      { id: "four25", title: "Four-Letter Club", desc: "Solve 25 four-letter ladders.", target: 25, gold: false, icon: "stack", cur: function (s) { return s.fourSolved || 0; } },
       { id: "five25", title: "Five-Letter Club", desc: "Solve 25 five-letter ladders.", target: 25, gold: false, icon: "five", cur: function (s) { return s.fiveSolved; } },
-      { id: "clean10", title: "No Nets", desc: "Finish 10 ladders without a hint.", target: 10, gold: false, icon: "shield", cur: function (s) { return s.noHintSolves; } },
-      { id: "words250", title: "Word Nerd", desc: "Play 250 words that pass the dictionary.", target: 250, gold: false, icon: "book", cur: function (s) { return s.words; } },
+      { id: "clean10", title: "No Nets", desc: "Finish 10 ladders without a hint or an undo.", target: 10, gold: false, icon: "shield", cur: function (s) { return s.cleanSolves || 0; } },
+      { id: "words250", title: "Word Nerd", desc: "Use 250 different words across your 4- and 5-letter ladders.", target: 250, gold: false, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } },
       { id: "doubles20", title: "Daily Double", desc: "Complete both daily ladders on 20 days.", target: 20, gold: true, icon: "double", cur: function (s) { return s.dailyDoubles; } }
     ],
     kids: [
@@ -1920,6 +1936,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       else if (res.moves === res.par) s.exactPar = (s.exactPar || 0) + 1;
       else s.overPar = (s.overPar || 0) + 1;
       if ((res.hints || 0) === 0) s.noHintSolves = (s.noHintSolves || 0) + 1; else s.hintsUsed = (s.hintsUsed || 0) + res.hints;
+      if (!(res.hints || 0) && !(res.undos || 0)) s.cleanSolves = (s.cleanSolves || 0) + 1;
       if (!s.deltas) s.deltas = {};
       var delta = res.moves - res.par;
       s.deltas[delta] = (s.deltas[delta] || 0) + 1;
@@ -1980,7 +1997,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211x",
+    build: "RW-1211y",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2753,6 +2770,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     this.moves.push(w); if (!this.hintStack) this.hintStack = []; this.hintStack[this.moves.length - 1] = !!this.hintActive;
     var s = E.st();
     s.words = (s.words || 0) + 1;
+    if (!this.kid()) { if (!s.uniqueWords) s.uniqueWords = {}; s.uniqueWords[w] = 1; }
     this.committedRow = this.moves.length;
     this.commitAnim(w, this.moves.length);
     this.input = "";
