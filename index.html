@@ -1832,7 +1832,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211b",
+    build: "RW-1211c",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3562,7 +3562,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
       ? "Unlimited kid ladders. Every word is a simple one, and each one counts toward badges."
       : "Unlimited ladders. Practice counts toward badges and totals, but not toward the daily streak.";
     switchTab(ui.tab);
-    if (!silent) H.toast(m === "kids" ? "Kids mode: simple words, crayons" : "Classic mode");
+    if (!silent) H.toast(m === "kids" ? "Kid's mode" : "Classic mode");
   }
 
   function tick() {
