@@ -1063,6 +1063,15 @@ body[data-mode="kids"][data-kskin="chalk"] .note-line{color:#E9E4D4}
 body[data-mode="kids"][data-kskin="chalk"] .fail-art.kids,body[data-mode="kids"][data-kskin="chalk"] .fail-art.kids::before,body[data-mode="kids"][data-kskin="chalk"] .fail-art.kids::after{background:#E9E4D4}
 body[data-mode="kids"][data-kskin="chalk"] .rungo-reveal .btn{border-color:#F7D774}
 
+/* right-spot letters stay gold/blue on extra rungs past par */
+body:not([data-mode="kids"]) .cell.amber.hit,body:not([data-mode="kids"]) .cell.hit.amber{background:var(--gold);color:#2C2513;border-color:#D98A2B;box-shadow:inset 0 -3px 0 rgba(16,60,58,.18)}
+body[data-mode="kids"] .cell.amber.hit{background:#2F6BFF;color:#fff;border-color:#F2B65C}
+body[data-mode="kids"][data-kskin="chalk"] .cell.amber.hit{background:#7CC8FF;color:#0A2540;border:2px solid #FFB37A}
+body[data-mode="kids"][data-kskin="notebook"] .cell.amber.hit{background:#2F6BFF;color:#fff;border-color:#F2B65C}
+body[data-mode="kids"][data-kskin="whiteboard"] .cell.amber.hit{background:#2F6BFF;color:#fff;border-color:#FF5A5F}
+
+.toast{top:calc(64px + env(safe-area-inset-top))!important;bottom:auto!important}
+
 </style>
 </head>
 <header class="top">
@@ -1553,7 +1562,7 @@ body[data-mode="kids"][data-kskin="chalk"] .rungo-reveal .btn{border-color:#F7D7
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210k",
+    build: "RW-1210l",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1820,7 +1829,7 @@ body[data-mode="kids"][data-kskin="chalk"] .rungo-reveal .btn{border-color:#F7D7
     }
     setTimeout(step, 900);
   };
-  Game.prototype.maxMoves = function () { return this.kid() ? 6 : this.par + 3; };
+  Game.prototype.maxMoves = function () { return this.kid() ? 9 : this.par + 3; };
   Game.prototype.cur = function () { return this.moves.length ? this.moves[this.moves.length - 1] : this.start; };
 
   Game.prototype.save = function () {
@@ -2927,7 +2936,7 @@ body[data-mode="kids"][data-kskin="chalk"] .rungo-reveal .btn{border-color:#F7D7
       ["Change one letter", "Each new word is one letter different from the word above it."],
       ["Press " + ("Go"), "Type the whole word, then press " + ("Go") + " to send it."],
       [k ? "Blue = right spot" : "Gold = right spot", "That letter is already where it belongs in the final word."],
-      ["Par", k ? "Par is 6. Every ladder can be done in fewer." : "Par is one step more than the shortest climb."],
+      ["Par", k ? "Par is 6, and you get up to 9 rungs. Every ladder can be done in fewer than 6." : "Par is one step more than the shortest climb."],
       ["Points", "Steps under par earn " + (k ? "+40" : "+25") + " each. Over par −10, undo −5, hint −45."],
       ["Clock", "Counts up from GO. Fastest climbs go on your share card."]
     ];
