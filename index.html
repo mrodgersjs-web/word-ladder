@@ -1171,6 +1171,12 @@ body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7
   .card.play.ended .board-msg{margin-top:10px}
 }
 
+/* celebrations sized for phones */
+.stamp-word{font-size:clamp(44px,15vw,120px)!important;max-width:92vw;text-align:center}
+.celebrate.balloons i{max-width:14vw}
+.card.play.celebrating .kb{visibility:hidden}
+.card.play.celebrating .controls{visibility:hidden}
+
 </style>
 </head>
 <header class="top">
@@ -1661,7 +1667,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210q",
+    build: "RW-1210r",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1795,18 +1801,18 @@ body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7
     if (!kids) {
       var t = H.flipBoard(root, rungo ? 95 : 110);
       if (rungo) {
-        H.rain(["#E9B44C", "#FFDF7A", "#C99A36", "#F3C85B"], 110, { coin: true, dur: 3000, spread: 1400 });
-        setTimeout(function () { H.stamp("RUNGO!", "classic", 2000); }, 250);
-        setTimeout(function () { H.rain(["#E9B44C", "#FFDF7A", "#C99A36"], 60, { coin: true, dur: 2800, spread: 900 }); }, 1100);
+        H.rain(["#E9B44C", "#FFDF7A", "#C99A36", "#F3C85B"], 110, { coin: true, dur: 2200, spread: 900 });
+        setTimeout(function () { H.stamp("RUNGO!", "classic", 2200); }, 250);
+        setTimeout(function () { H.rain(["#E9B44C", "#FFDF7A", "#C99A36"], 60, { coin: true, dur: 2000, spread: 600 }); }, 900);
       }
-      return rungo ? 2300 : Math.max(900, t);
+      return rungo ? 4100 : Math.max(1200, t + 200);
     }
-    H.balloons(rungo ? 22 : 13, rungo ? 3600 : 3000);
+    H.balloons(rungo ? 22 : 13, rungo ? 2800 : 2400);
     if (rungo) {
-      setTimeout(function () { H.stamp("RUNGO!", "kids", 2200); }, 200);
-      H.rain(["#FFE08A", "#7CC8FF", "#FF8FB1", "#86D99A", "#B25CFF"], 70, { dur: 2800, spread: 1200 });
+      setTimeout(function () { H.stamp("RUNGO!", "kids", 2400); }, 200);
+      H.rain(["#FFE08A", "#7CC8FF", "#FF8FB1", "#86D99A", "#B25CFF"], 70, { dur: 2200, spread: 800 });
     }
-    return rungo ? 2500 : 1900;
+    return rungo ? 4300 : 3800;
   };
   H.fail = function (game) {
     if (H.reduced()) return 300;
@@ -2047,7 +2053,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7
       '<span class="pill">' + this.moves.length + " steps</span>" + pens +
       "</div>";
 
-    this.el.innerHTML = '<div class="card play' + (this.done || this.failed ? " ended" : "") + '">' + hud +
+    this.el.innerHTML = '<div class="card play' + (this.done || this.failed ? " ended" : "") + (this.celebrating ? " celebrating" : "") + '">' + hud +
       '<div class="board">' + this.rowsHtml() + "</div>" +
       '<p class="mark-note">' + (kid ? "Blue crayon = that letter is in the right spot" : "Gold letters are already in the target&#39;s place") + "</p>" +
       status + ctrl + kb + "</div>";
@@ -2362,8 +2368,10 @@ body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7
     var self = this;
     if (this.rungo) { H.beep(880, 0.12, 0.05); setTimeout(function () { H.beep(1175, 0.12, 0.05); }, 120); setTimeout(function () { H.beep(1568, 0.22, 0.06); }, 240); }
     else { H.beep(1040, 0.18, 0.06); setTimeout(function () { H.beep(1320, 0.16, 0.05); }, 130); }
+    this.celebrating = true;
+    this.draw();
     var wait = H.celebrate(this);
-    setTimeout(function () { if (window.WLUI) window.WLUI.showWin(self); }, wait);
+    setTimeout(function () { self.celebrating = false; self.draw(); if (window.WLUI) window.WLUI.showWin(self); }, wait);
   };
 
   Game.prototype.lose = function () {
@@ -2377,8 +2385,10 @@ body[data-mode="kids"][data-kskin="chalk"] .help-tip::after{border-top-color:#F7
     var self = this;
     if (E.mode() === "kids") { H.beep(392, 0.14, 0.04); setTimeout(function () { H.beep(330, 0.2, 0.04); }, 160); }
     else { H.beep(200, 0.3, 0.05); setTimeout(function () { H.beep(150, 0.35, 0.05); }, 220); }
+    this.celebrating = true;
+    this.draw();
     var wait = H.fail(this);
-    setTimeout(function () { if (window.WLUI) window.WLUI.showLose(self); }, wait);
+    setTimeout(function () { self.celebrating = false; self.draw(); if (window.WLUI) window.WLUI.showLose(self); }, wait);
   };
 
   Game.prototype.reveal = function () {
