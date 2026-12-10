@@ -1804,7 +1804,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .wp-card{border:3px solid #C9CED
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210w",
+    build: "RW-1210x",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2699,28 +2699,29 @@ body[data-mode="kids"][data-kskin="whiteboard"] .wp-card{border:3px solid #C9CED
 
   // ---------- kids word definitions (after the puzzle ends) ----------
   var DEF_CACHE = {};
-  var UNFRIENDLY = /(vulgar|offensive|derogat|slur|obscen|taboo|sex|slang|pejorativ|insult|drug|alcohol|drunk|kill|death|dead|die\b|dying|murder|violen|weapon|gun|shoot|stab|blood|penis|vagina|breast|buttock|anus|genital|prostitut|intoxicat|suicid|torture|rape|nude|naked|bomb|explos|corpse)/i;
+  var UNFRIENDLY = /\b(vulgar|offensive|derogatory|slur|obscene|taboo|sex|sexual|sexually|slang|pejorative|insult|insulting|drug|drugs|alcohol|alcoholic|drunk|kill|killing|killed|death|dead|die|dies|dying|murder|violent|violence|weapon|weapons|gun|guns|shoot|shooting|stab|penis|vagina|breast|breasts|buttock|buttocks|anus|genital|genitals|prostitute|prostitution|intoxicated|suicide|torture|rape|nude|naked|bomb|explosive|corpse|girlfriend|boyfriend|lover|mistress|penetrate|penetrates|female)\b/i;
+  var SKIP_LABEL = /^\s*\((?:[^)]*\b(?:archaic|obsolete|dated|rare|slang|informal|grammar|heading|dialect|regional|historical|nautical|computing|internet|vulgar)\b[^)]*)\)/i;
+  var BRANDY = /\b(software|videoconferenc|trademark|brand|app\b)/i;
   var KID_BLOCK = { kill: 1, dead: 1, die: 1, gun: 1, guns: 1, drug: 1, beer: 1, wine: 1, bomb: 1, butt: 1, nude: 1, crap: 1, damn: 1, hell: 1, piss: 1, suck: 1, boob: 1 };
   function friendlyDef(entries) {
-    var cands = [];
-    (entries || []).forEach(function (e) {
-      (e.meanings || []).forEach(function (m, mi) {
-        (m.definitions || []).forEach(function (d, di) {
+    var best = null;
+    (entries || []).forEach(function (en) {
+      (en.meanings || []).forEach(function (m) {
+        (m.definitions || []).forEach(function (d) {
+          if (best) return;
           var text = (d.definition || "").trim();
-          if (!text || UNFRIENDLY.test(text) || /\((archaic|obsolete|dated|rare|slang|informal)\)/i.test(text)) return;
-          cands.push({ pos: m.partOfSpeech || "", def: text, rank: mi * 10 + di });
+          if (!text || /^\(/.test(text)) return;                 // labelled side-meanings like "(slang)" or "(by extension)"
+          if (UNFRIENDLY.test(text) || BRANDY.test(text)) return;
+          best = { pos: (m.partOfSpeech || "").toLowerCase(), def: text };
         });
       });
     });
-    if (!cands.length) return null;
-    // prefer an early, short, plain meaning: among the first 4 candidates take the shortest
-    var early = cands.slice(0, 4).sort(function (a, b) { return a.def.length - b.def.length; });
-    var best = early[0];
-    var text = best.def;
-    if (text.length > 140) text = text.slice(0, 137).replace(/[ ,;:][^ ]*$/, "") + "…";
+    if (!best) return null;
+    var t = best.def;
+    if (t.length > 140) t = t.slice(0, 137).replace(/[ ,;:][^ ]*$/, "") + "…";
     var audio = null;
-    (entries || []).forEach(function (e) { (e.phonetics || []).forEach(function (p) { if (!audio && p.audio) audio = p.audio; }); });
-    return { pos: best.pos, def: text, audio: audio };
+    (entries || []).forEach(function (en) { (en.phonetics || []).forEach(function (p) { if (!audio && p.audio) audio = p.audio; }); });
+    return { pos: best.pos, def: t, audio: audio };
   }
   function getDef(word) {
     if (KID_BLOCK[word]) return Promise.resolve({ none: true });
