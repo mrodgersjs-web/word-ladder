@@ -1006,6 +1006,63 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
 
 .revisit{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--ink-3)}
 
+/* RUNGO badge */
+.rungo-badge{display:inline-block;font:900 13px var(--display,system-ui);letter-spacing:.18em;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,#E9B44C,#FFDF7A,#E9B44C);color:#2C2513;margin-bottom:6px;animation:rgPulse 1.4s ease-in-out 2}
+body[data-mode="kids"] .rungo-badge{background:linear-gradient(90deg,#2F6BFF,#7CC8FF,#2F6BFF);color:#fff}
+@keyframes rgPulse{50%{transform:scale(1.08)}}
+
+/* ---- celebrations ---- */
+.celebrate{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.rung.flip-go .cell{animation:rwFlip .55s cubic-bezier(.4,.1,.3,1) both;animation-delay:inherit;backface-visibility:hidden}
+.rung.flip-go{animation-name:none}
+@keyframes rwFlip{0%{transform:perspective(300px) rotateX(0)}48%{transform:perspective(300px) rotateX(90deg);filter:brightness(1.25)}100%{transform:perspective(300px) rotateX(0)}}
+.celebrate.rain i{position:absolute;top:-24px;animation-name:rwFall;animation-timing-function:cubic-bezier(.35,.1,.6,1);animation-fill-mode:forwards;border-radius:2px}
+@keyframes rwFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(112vh) rotate(540deg)}}
+.celebrate.balloons i{position:absolute;bottom:-90px;border-radius:50% 50% 46% 46%;animation-name:rwRise;animation-timing-function:cubic-bezier(.3,.2,.4,1);animation-fill-mode:forwards;box-shadow:inset -6px -8px 0 rgba(0,0,0,.12),inset 6px 6px 0 rgba(255,255,255,.35)}
+.celebrate.balloons i::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:46px;background:rgba(80,80,80,.5);transform:translateX(-50%)}
+@keyframes rwRise{0%{transform:translate(0,0)}50%{transform:translate(var(--sway),-62vh)}100%{transform:translate(0,-130vh)}}
+.celebrate.stamp{display:grid;place-items:center;background:rgba(16,60,58,.28)}
+.celebrate.stamp.kids{background:rgba(20,40,90,.22)}
+.stamp-word{position:relative;font:900 clamp(56px,17vw,120px)/1 var(--display,system-ui);letter-spacing:.02em;color:#FFDF7A;-webkit-text-stroke:2px #7A5A12;text-shadow:0 6px 0 #7A5A12,0 14px 28px rgba(0,0,0,.35);animation:rwStamp 1.9s cubic-bezier(.2,.9,.3,1.2) forwards}
+.celebrate.stamp.kids .stamp-word{color:#fff;-webkit-text-stroke:2px #1C48C8;text-shadow:0 6px 0 #1C48C8,0 14px 28px rgba(0,0,0,.3)}
+.stamp-rays{position:absolute;left:50%;top:50%;width:240vmax;height:240vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,223,122,.35) 0 9deg,transparent 9deg 18deg);animation:rwRays 2s ease-out forwards}
+.celebrate.stamp.kids .stamp-rays{background:repeating-conic-gradient(rgba(255,107,107,.28) 0 8deg,rgba(255,201,60,.28) 8deg 16deg,rgba(78,205,196,.28) 16deg 24deg,rgba(90,169,255,.28) 24deg 32deg,transparent 32deg 40deg)}
+@keyframes rwStamp{0%{transform:scale(3);opacity:0}22%{transform:scale(.92);opacity:1}32%{transform:scale(1.04)}40%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+@keyframes rwRays{0%{opacity:0;transform:translate(-50%,-50%) rotate(0)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(50deg)}}
+@media (prefers-reduced-motion: reduce){.celebrate{display:none}.rung.flip-go .cell{animation:none}}
+
+.rungo-reveal{margin:12px 0 2px;text-align:center}
+.rungo-reveal .btn{border-color:#E9B44C}
+body[data-mode="kids"] .rungo-reveal .btn{border-color:#2F6BFF}
+
+/* ---- failure ---- */
+.rung.crack-go .cell{animation:rwCrack .9s ease-in both;animation-delay:var(--d,0ms)}
+@keyframes rwCrack{0%{transform:none}15%{transform:translateX(-3px) rotate(-2deg)}30%{transform:translateX(3px) rotate(2deg)}45%{transform:translateX(-2px)}60%{transform:translateY(0);filter:none}100%{transform:translateY(6px) rotate(3deg);filter:grayscale(.85) brightness(.9)}}
+.fail-art.classic{width:64px;height:58px;margin:2px auto 8px;position:relative;border-left:5px solid #8C6A3C;border-right:5px solid #8C6A3C;box-sizing:border-box}
+.fail-art.classic i{position:absolute;left:0;right:0;height:5px;background:#8C6A3C;border-radius:2px}
+.fail-art.classic i:nth-child(1){top:6px}.fail-art.classic i:nth-child(2){top:20px}.fail-art.classic i:nth-child(4){top:48px}
+.fail-art.classic i.br{top:34px;width:60%;transform:rotate(-24deg);transform-origin:left;animation:rwBreak 1s ease-in .2s both;background:#B5473A}
+@keyframes rwBreak{0%{transform:rotate(0)}100%{transform:rotate(-24deg) translateY(4px)}}
+.fail-art.kids{width:84px;height:46px;margin:4px auto 10px;background:#DCE7F6;border-radius:30px;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
+.fail-art.kids::before,.fail-art.kids::after{content:"";position:absolute;background:#DCE7F6;border-radius:50%}
+.fail-art.kids::before{width:40px;height:40px;left:12px;top:-18px}.fail-art.kids::after{width:30px;height:30px;right:12px;top:-12px}
+.fail-art.kids span{position:absolute;left:50%;top:14px;width:20px;height:8px;border:3px solid #5B6B85;border-top:none;border-radius:0 0 20px 20px;transform:translateX(-50%) rotate(180deg)}
+.celebrate.fail-kids{display:grid;place-items:center;background:rgba(40,60,100,.12)}
+.celebrate.fail-kids .cloud{position:relative;background:#fff;padding:22px 34px;border-radius:40px;font:800 26px var(--display,system-ui);color:#3A4A66;box-shadow:0 10px 26px rgba(30,50,90,.18);animation:rwCloud 2.4s ease-out forwards}
+.celebrate.fail-kids .drop{position:absolute;top:100%;width:6px;height:12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7CC8FF;animation:rwDrop 1.2s ease-in infinite}
+.celebrate.fail-kids .drop:nth-child(1){left:30%;animation-delay:.1s}.celebrate.fail-kids .drop:nth-child(2){left:50%;animation-delay:.45s}.celebrate.fail-kids .drop:nth-child(3){left:70%;animation-delay:.8s}
+@keyframes rwCloud{0%{transform:translateY(-30px);opacity:0}20%{transform:translateY(0);opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes rwDrop{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion: reduce){.rung.crack-go .cell,.fail-art *{animation:none}}
+
+body[data-mode="kids"][data-kskin="chalk"] .recap-row b{background:rgba(244,241,230,.16);border:2px solid rgba(244,241,230,.75);color:#fff}
+body[data-mode="kids"][data-kskin="chalk"] .recap-row b.lock{background:rgba(244,241,230,.28);border-color:#fff;color:#fff}
+body[data-mode="kids"][data-kskin="chalk"] .recap-row b.hit{background:#7CC8FF;border-color:#fff;color:#0A2540}
+body[data-mode="kids"][data-kskin="chalk"] .recap-row b.goal{background:rgba(247,215,116,.2);border:2px dashed #F7D774;color:#FFE59A}
+body[data-mode="kids"][data-kskin="chalk"] .note-line{color:#E9E4D4}
+body[data-mode="kids"][data-kskin="chalk"] .fail-art.kids,body[data-mode="kids"][data-kskin="chalk"] .fail-art.kids::before,body[data-mode="kids"][data-kskin="chalk"] .fail-art.kids::after{background:#E9E4D4}
+body[data-mode="kids"][data-kskin="chalk"] .rungo-reveal .btn{border-color:#F7D774}
+
 </style>
 </head>
 <header class="top">
@@ -1306,6 +1363,13 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
   function optimalPath(from, to, len) {
     return shortestPath(from, to, len, true) || shortestPath(from, to, len, false);
   }
+  // RUNGO route: the true fewest rungs through every word the player may type.
+  // Prefer an everyday-word route when it is just as short, so the reveal stays readable.
+  function rungoPath(from, to, len) {
+    var full = shortestPath(from, to, len, false), easy = shortestPath(from, to, len, true);
+    if (easy && full && easy.length === full.length) return easy;
+    return full || easy;
+  }
   function parFrom(from, to, len) {
     var p = optimalPath(from, to, len);
     return p ? p.length - 1 : null;
@@ -1330,7 +1394,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       played: 0, solved: 0, failed: 0, points: 0, streak: 0, bestStreak: 0, lastDaily: "",
       exactPar: 0, underPar: 0, overPar: 0, fourSolved: 0, fiveSolved: 0, noHintSolves: 0,
       words: 0, hintsUsed: 0, undos: 0, practiceSolved: 0, dailyDoubles: 0,
-      moveSum: 0, parSum: 0, timeSum: 0, timeCount: 0, fastest: 0, deltas: {}, history: {}, boards: {}
+      moveSum: 0, parSum: 0, rungos: 0, timeSum: 0, timeCount: 0, fastest: 0, deltas: {}, history: {}, boards: {}
     };
   }
 
@@ -1455,6 +1519,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
         var dur = res.secs ? res.secs : Math.round((Date.now() - res.ts) / 1000);
         if (dur > 1) { s.timeSum = (s.timeSum || 0) + dur; s.timeCount = (s.timeCount || 0) + 1; if (!s.fastest || dur < s.fastest) s.fastest = dur; }
       }
+      if (res.rungo && o.mode === "daily") s.rungos = (s.rungos || 0) + 1;
       if (o.mode === "practice") s.practiceSolved = (s.practiceSolved || 0) + 1;
     } else s.failed = (s.failed || 0) + 1;
 
@@ -1462,7 +1527,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       var slot = o.slot === "w" ? "w" : (o.slot === "m" ? "m" : "k");
       if (!s.history) s.history = {};
       s.history[today] = s.history[today] || {};
-      s.history[today][slot] = { m: res.moves, par: res.par, ok: !!res.ok, gain: res.gain || 0, t: res.secs || 0, h: res.hints || 0, u: res.undos || 0 };
+      s.history[today][slot] = { m: res.moves, par: res.par, ok: !!res.ok, gain: res.gain || 0, t: res.secs || 0, r: !!res.rungo, h: res.hints || 0, u: res.undos || 0 };
       if (slot !== "w") {
         if (res.ok) {
           if (s.lastDaily !== today) {
@@ -1488,12 +1553,12 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210i",
+    build: "RW-1210j",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
     isValid: isValid, isEveryday: isEveryday, oneLetter: oneLetter, neighbors: neighbors,
-    optimalPath: optimalPath, parFrom: parFrom, scoreBreakdown: scoreBreakdown,
+    optimalPath: optimalPath, rungoPath: rungoPath, parFrom: parFrom, scoreBreakdown: scoreBreakdown,
     loadStore: loadStore, saveStore: saveStore, profile: profile, st: st,
     setActive: setActive, addProfile: addProfile, renameProfile: renameProfile, removeProfile: removeProfile,
     defaultStats: defaultStats, dailyKey: dailyKey, yesterdayStr: yesterdayStr, record: record,
@@ -1555,6 +1620,98 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 3000);
     }
   };
+  // ---------- celebrations ----------
+  H.reduced = function () { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); };
+  H.layer = function (cls, ms) {
+    var w = document.createElement("div"); w.className = "celebrate " + (cls || "");
+    document.body.appendChild(w);
+    setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, ms || 3000);
+    return w;
+  };
+  // Classic: rungs flip top to bottom like a scoreboard settling
+  H.flipBoard = function (root, stagger) {
+    if (!root || H.reduced()) return 0;
+    var rows = root.querySelectorAll(".rung");
+    for (var i = 0; i < rows.length; i++) {
+      (function (row, i) {
+        row.classList.remove("flip-go"); void row.offsetWidth;
+        row.style.animationDelay = (i * (stagger || 110)) + "ms";
+        row.classList.add("flip-go");
+      })(rows[i], i);
+    }
+    return rows.length * (stagger || 110) + 600;
+  };
+  // falling pieces (gold coins for RUNGO, colours otherwise)
+  H.rain = function (colors, n, opts) {
+    if (H.reduced()) return;
+    opts = opts || {};
+    var w = H.layer("rain", (opts.dur || 2600) + 1200);
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement("i");
+      var size = (opts.coin ? 10 + Math.random() * 10 : 6 + Math.random() * 6);
+      p.style.left = (Math.random() * 100) + "vw";
+      p.style.width = size + "px";
+      p.style.height = (opts.coin ? size : size * 1.6) + "px";
+      p.style.background = colors[i % colors.length];
+      if (opts.coin) { p.style.borderRadius = "50%"; p.style.boxShadow = "inset -2px -2px 0 rgba(122,90,18,.45), inset 2px 2px 0 rgba(255,255,255,.55)"; }
+      p.style.animationDuration = ((opts.dur || 2600) / 1000 * (0.65 + Math.random() * 0.6)) + "s";
+      p.style.animationDelay = (Math.random() * (opts.spread || 900)) + "ms";
+      w.appendChild(p);
+    }
+  };
+  // floating balloons (Kids)
+  H.balloons = function (n, dur) {
+    if (H.reduced()) return;
+    var cols = ["#FF6B6B", "#FFC93C", "#4ECDC4", "#5AA9FF", "#B25CFF", "#FF8FB1", "#7BD389"];
+    var w = H.layer("balloons", (dur || 3200) + 1400);
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement("i");
+      var s = 34 + Math.random() * 22;
+      b.style.left = (2 + Math.random() * 92) + "vw";
+      b.style.width = s + "px"; b.style.height = (s * 1.22) + "px";
+      b.style.background = cols[i % cols.length];
+      b.style.setProperty("--sway", (Math.random() * 40 - 20) + "px");
+      b.style.animationDuration = ((dur || 3200) / 1000 * (0.8 + Math.random() * 0.45)) + "s";
+      b.style.animationDelay = (Math.random() * 700) + "ms";
+      w.appendChild(b);
+    }
+  };
+  // big stamped word
+  H.stamp = function (text, cls, ms) {
+    if (H.reduced()) return;
+    var w = H.layer("stamp " + (cls || ""), ms || 1900);
+    w.innerHTML = '<div class="stamp-rays"></div><div class="stamp-word">' + text + "</div>";
+  };
+  H.celebrate = function (game) {
+    var kids = E.mode() === "kids", rungo = !!game.rungo, root = game.el;
+    if (!kids) {
+      var t = H.flipBoard(root, rungo ? 95 : 110);
+      if (rungo) {
+        H.rain(["#E9B44C", "#FFDF7A", "#C99A36", "#F3C85B"], 110, { coin: true, dur: 3000, spread: 1400 });
+        setTimeout(function () { H.stamp("RUNGO!", "classic", 2000); }, 250);
+        setTimeout(function () { H.rain(["#E9B44C", "#FFDF7A", "#C99A36"], 60, { coin: true, dur: 2800, spread: 900 }); }, 1100);
+      }
+      return rungo ? 2300 : Math.max(900, t);
+    }
+    H.balloons(rungo ? 22 : 13, rungo ? 3600 : 3000);
+    if (rungo) {
+      setTimeout(function () { H.stamp("RUNGO!", "kids", 2200); }, 200);
+      H.rain(["#FFE08A", "#7CC8FF", "#FF8FB1", "#86D99A", "#B25CFF"], 70, { dur: 2800, spread: 1200 });
+    }
+    return rungo ? 2500 : 1900;
+  };
+  H.fail = function (game) {
+    if (H.reduced()) return 300;
+    var kids = E.mode() === "kids";
+    if (!kids) {
+      var rows = game.el ? game.el.querySelectorAll(".rung") : [];
+      for (var i = 0; i < rows.length; i++) { rows[i].style.setProperty("--d", (i * 60) + "ms"); rows[i].classList.add("crack-go"); }
+      return 1300;
+    }
+    var w = H.layer("fail-kids", 2600);
+    w.innerHTML = '<div class="cloud"><span class="drop"></span><span class="drop"></span><span class="drop"></span><b>So close!</b></div>';
+    return 1600;
+  };
   window.WLHelp = H;
 
   var KEYS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
@@ -1606,6 +1763,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       this.gain = saved.gain || 0;
       this.elapsed = saved.elapsed || 0;
       this.breakdown = saved.breakdown || null;
+      this.rungo = !!saved.rungo;
       this.started = !!saved.started || this.done || this.failed || this.moves.length > 0;
     }
   }
@@ -1669,7 +1827,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     var s = E.st();
     if (!s.boards) s.boards = {};
     s.boards[this.key] = { moves: this.moves.slice(), hints: this.hints, undos: this.undos,
-      done: this.done, failed: this.failed, ts: this.ts, gain: this.gain || 0, elapsed: this.timeMs(), started: this.started, breakdown: this.breakdown || null };
+      done: this.done, failed: this.failed, rungo: !!this.rungo, ts: this.ts, gain: this.gain || 0, elapsed: this.timeMs(), started: this.started, breakdown: this.breakdown || null };
     E.saveStore();
   };
 
@@ -1737,9 +1895,9 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
 
     var status;
     if (this.done) {
-      status = '<p class="board-msg ok">Solved in ' + this.moves.length + " steps · par " + this.par + " · +" + (this.gain || 0) + " pts</p>";
+      status = '<p class="board-msg ok">' + (this.rungo ? "RUNGO! " : "Solved in ") + this.moves.length + " rungs · par " + this.par + " · +" + (this.gain || 0) + " pts</p>";
     } else if (this.failed) {
-      status = '<p class="board-msg">Out of rungs. The ladder is closed.</p>';
+      status = '<p class="board-msg">' + (this.kid() ? "So close! Try again tomorrow." : "Out of Rungs.") + '</p>';
     } else {
       status = '<p class="board-msg ' + (this.msgKind === "ok" ? "ok" : (this.msgKind === "info" ? "info" : "")) + '">' + (this.msg || "&nbsp;") + "</p>";
     }
@@ -2085,17 +2243,19 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     this.done = true;
     var b = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos);
     this.breakdown = b;
+    this.rungo = this.isRungo();
     this.gain = b.total;
     this.newMiles = E.record(this.o, {
       ok: true, moves: this.moves.length, par: this.par, hints: this.hints, undos: this.undos,
-      gain: b.total, ts: this.ts, secs: Math.round(this.timeMs() / 1000), len: this.len, mode: this.o.mode
+      gain: b.total, ts: this.ts, secs: Math.round(this.timeMs() / 1000), len: this.len, mode: this.o.mode, rungo: this.rungo
     });
     this.save();
     this.draw();
-    H.beep(1040, 0.18, 0.06);
-    setTimeout(function () { H.beep(1320, 0.16, 0.05); }, 130);
-    H.confetti();
-    if (window.WLUI) window.WLUI.showWin(this);
+    var self = this;
+    if (this.rungo) { H.beep(880, 0.12, 0.05); setTimeout(function () { H.beep(1175, 0.12, 0.05); }, 120); setTimeout(function () { H.beep(1568, 0.22, 0.06); }, 240); }
+    else { H.beep(1040, 0.18, 0.06); setTimeout(function () { H.beep(1320, 0.16, 0.05); }, 130); }
+    var wait = H.celebrate(this);
+    setTimeout(function () { if (window.WLUI) window.WLUI.showWin(self); }, wait);
   };
 
   Game.prototype.lose = function () {
@@ -2106,14 +2266,29 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       gain: 0, ts: this.ts, len: this.len, mode: this.o.mode
     }) || [];
     this.save(); this.draw();
-    H.beep(200, 0.3, 0.05);
-    if (window.WLUI) window.WLUI.showLose(this);
+    var self = this;
+    if (E.mode() === "kids") { H.beep(392, 0.14, 0.04); setTimeout(function () { H.beep(330, 0.2, 0.04); }, 160); }
+    else { H.beep(200, 0.3, 0.05); setTimeout(function () { H.beep(150, 0.35, 0.05); }, 220); }
+    var wait = H.fail(this);
+    setTimeout(function () { if (window.WLUI) window.WLUI.showLose(self); }, wait);
   };
 
   Game.prototype.reveal = function () {
     var path = E.optimalPath(this.start, this.target, this.len);
     if (!path) { H.toast("No route found in this dictionary."); return; }
     if (window.WLUI) window.WLUI.showPath(path, this);
+  };
+
+  // RUNGO: solved in the fewest possible rungs, without hints
+  Game.prototype.shortest = function () {
+    if (this._shortest) return this._shortest;
+    // the true fewest rungs through the dictionary the player can use
+    var p = E.rungoPath(this.start, this.target, this.len);
+    this._shortest = p ? p.length - 1 : (this.best || 99);
+    return this._shortest;
+  };
+  Game.prototype.isRungo = function () {
+    return !!this.done && !this.hints && this.moves.length <= this.shortest();
   };
 
   Game.prototype.showResult = function () {
@@ -2259,6 +2434,14 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     }, 250);
   }
 
+  function revealRungo(g, btn, box) {
+    var path = E.rungoPath(g.start, g.target, g.len);
+    if (!path || !box) return;
+    box.innerHTML = '<p class="note-line">RUNGO · ' + (path.length - 1) + ' rungs</p>' + ladderRecap(path, true);
+    box.hidden = false;
+    if (btn) btn.style.display = "none";
+  }
+
   // ---------- practice ----------
   function startPractice(len, idx, note) {
     ui.pracLen = len; ui.pracIdx = idx;
@@ -2319,6 +2502,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       stat(num(s.bestStreak || 0), "best streak") +
       stat(num(played), "ladders played") +
       stat(rate + "%", "win rate") +
+      stat(num(s.rungos || 0), "RUNGOs", true) +
       stat(num(solved), "solved") +
       stat(num(s.points), "points") +
       stat(s.fastest ? s.fastest + "s" : "—", "fastest solve") +
@@ -2529,14 +2713,16 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
   var SHARE_URL = "https://www.rungword.com/";
 
   function fmtTime(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
-  function shareHeadline(moves, par, ok, k) {
-    if (!ok) return k ? "Almost! Try again tomorrow" : "Ladder closed";
+  // headline ladder (rungs vs par): RUNGO, Great Climb, Par, then the ladder-pun set
+  function shareHeadline(moves, par, ok, k, rungo) {
+    if (!ok) return k ? "So close! Try again tomorrow" : "Out of Rungs";
+    if (rungo) return "RUNGO!";
     var d = moves - par;
-    if (d <= -2) return k ? "Super climb!" : "Way under par!";
-    if (d === -1) return k ? "Great climb!" : "Under par!";
-    if (d === 0) return "Right on par!";
-    if (d === 1) return "One over par";
-    return d + " over par";
+    if (d <= -1) return "Great Climb!";
+    if (d === 0) return "Par";
+    if (d === 1) return "One Step Extra";
+    if (d === 2) return "Scenic Route";
+    return "Long Way Up";
   }
   function shareText(g) {
     var now = new Date(), idx = E.dayIndex(now), k = kid();
@@ -2545,14 +2731,14 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       var s0 = E.st();
       return (k ? "Rung Word Kids" : "Rung Word") + " #" + E.puzzleNo(idx) + "\n" + num(s0.points) + " points" + (s0.streak > 1 ? " · " + s0.streak + "-day streak" : "") + "\n" + SHARE_URL;
     }
-    var hitEmoji = k ? "\uD83D\uDFE6" : "\uD83D\uDFE8", blank = "\u2B1C", win = "\uD83D\uDFE9", miss = "\uD83D\uDFE5";
+    var hitEmoji = k ? "\uD83D\uDFE6" : "\uD83D\uDFE8", blank = "\uD83D\uDFEA", win = "\uD83D\uDFE9", miss = "\uD83D\uDFE5";
     var ok = !!g.done, moves = g.moves.length, par = g.par, d = moves - par;
     var secs = Math.round((g.timeMs ? g.timeMs() : 0) / 1000);
-    var head = shareHeadline(moves, par, ok, k);
+    var head = shareHeadline(moves, par, ok, k, g.rungo);
     var title = g.o && g.o.mode === "practice"
       ? (k ? "Rung Word Kids practice" : "Rung Word practice")
       : (k ? "Rung Word Kids #" : "Rung Word #") + E.puzzleNo(idx) + (k ? "" : " (" + g.len + " letters)");
-    var stepLine = "Steps " + moves + "/" + par + " " + (d === 0 ? "(par)" : d < 0 ? "(" + d + ")" : "(+" + d + ")") + " \u00b7 Time " + fmtTime(secs);
+    var stepLine = "Rungs " + moves + "/" + par + " " + (d === 0 ? "(par)" : d < 0 ? "(" + d + ")" : "(+" + d + ")") + " \u00b7 Time " + fmtTime(secs);
     var rows = [blank.repeat ? blank.repeat(g.len) : new Array(g.len + 1).join(blank)];
     g.moves.forEach(function (w, i) {
       var r = "";
@@ -2561,8 +2747,10 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
       rows.push(r);
     });
     if (!ok) { var mr = ""; for (var j3 = 0; j3 < g.len; j3++) mr += miss; rows.push(mr); }
-    var pts = ok && g.gain ? " \u00b7 " + g.gain + " pts" : "";
-    return [head, title + pts, stepLine].concat(rows).concat([SHARE_URL]).join("\n");
+    var pts = (ok && g.gain ? " \u00b7 " + g.gain + " pts" : "") + (g.rungo ? " \u00b7 RUNGO" : "");
+    var tally = (E.st().rungos || 0);
+    var extra = tally ? ["RUNGOs: " + tally] : [];
+    return [head, title + pts, stepLine].concat(rows).concat(extra).concat([SHARE_URL]).join("\n");
   }
 
   function copyText(t) {
@@ -2659,16 +2847,14 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     var s = E.st();
     var words = [g.start].concat(g.moves);
     var html = tag +
-      "<h2>" + shareHeadline(g.moves.length, g.par, true, kidMode) + "</h2>" +
-      '<p class="sub">' + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " steps · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + "</p>" +
+      (g.rungo ? '<div class="rungo-badge">RUNGO</div>' : "") +
+      "<h2>" + shareHeadline(g.moves.length, g.par, true, kidMode, g.rungo) + "</h2>" +
+      '<p class="sub">' + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " rungs · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + "</p>" +
       ladderRecap(words) +
       (g.breakdown ? scoreRows(g.breakdown) : "");
 
-    if (over) {
-      var bestRoute = E.optimalPath(g.start, g.target, g.len);
-      if (bestRoute && bestRoute.length > 1) {
-        html += '<p class="note-line">' + (kidMode ? "Shortest way" : "Par route") + ' · ' + (bestRoute.length - 1) + ' steps</p>' + ladderRecap(bestRoute, true);
-      }
+    if (!g.rungo) {
+      html += '<div class="rungo-reveal"><button class="btn ghost" id="m-rungo">See the RUNGO</button><div id="m-rungo-path" hidden></div></div>';
     }
 
     if (g.o.mode === "daily" && g.o.slot !== "w") {
@@ -2691,6 +2877,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     openModal(html);
     $("m-share").addEventListener("click", function () { openShare(g); });
     if ($("m-close")) $("m-close").addEventListener("click", closeModal);
+    if ($("m-rungo")) $("m-rungo").addEventListener("click", function () { revealRungo(g, $("m-rungo"), $("m-rungo-path")); });
     $("m-next").addEventListener("click", function () {
       closeModal();
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
@@ -2703,12 +2890,13 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
   UI.showLose = function (g, revisit) {
     refreshHeader();
     var path = E.optimalPath(g.start, g.target, g.len);
-    var html = '<span class="tag over">Out of rungs</span>' +
-      "<h2>" + (kid() ? "That ladder is full" : "That ladder is closed") + "</h2>" +
+    var html = (kid() ? '<div class="fail-art kids"><span></span></div>' : '<div class="fail-art classic"><i></i><i></i><i class="br"></i><i></i></div>') +
+      "<h2>" + (kid() ? "So close! Try again tomorrow" : "Out of Rungs") + "</h2>" +
       '<p class="sub">' + g.theme + " · " + g.len + " letters · par " + g.par + "</p>" +
-      '<p class="lede">You used all ' + g.maxMoves() + " rungs without reaching " + g.target.toUpperCase() +
-      ". No points for this one" + (g.o.mode === "daily" && g.o.slot !== "w" ? ", and the daily streak reset." : ".") + "</p>";
-    if (path) html += '<p class="note-line">Shortest route</p>' + ladderRecap(path);
+      (kid()
+        ? '<p class="lede">You used all ' + g.maxMoves() + " rungs. " + g.target.toUpperCase() + " was hiding! Tap below to see the way, then come back tomorrow for a new ladder.</p>"
+        : '<p class="lede">All ' + g.maxMoves() + " rungs used before reaching " + g.target.toUpperCase() + ". No points this time" + (g.o.mode === "daily" && g.o.slot !== "w" ? ", and the streak resets." : ".") + "</p>");
+    html += '<div class="rungo-reveal"><button class="btn ghost" id="l-rungo">See the RUNGO</button><div id="l-rungo-path" hidden></div></div>';
     html += '<div class="modal-actions">' +
       '<button class="btn ghost" id="l-back">Close</button>' +
       '<button class="btn ghost" id="l-share">Share</button>' +
@@ -2716,6 +2904,7 @@ body[data-mode="kids"][data-kskin="chalk"] .cell .ch{color:inherit}
     openModal(html);
     $("l-back").addEventListener("click", closeModal);
     $("l-share").addEventListener("click", function () { openShare(g); });
+    if ($("l-rungo")) $("l-rungo").addEventListener("click", function () { revealRungo(g, $("l-rungo"), $("l-rungo-path")); });
     $("l-again").addEventListener("click", function () {
       closeModal();
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
