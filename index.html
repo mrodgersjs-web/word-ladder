@@ -1328,6 +1328,14 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
 @keyframes kfRing{0%,45%{opacity:0;transform:scale(.4)}52%{opacity:1;transform:scale(.6)}80%{opacity:0;transform:scale(1.4)}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.kfinger{animation:none;transform:translate(6px,8px)}.kf-ring{display:none}}
 
+/* kangaroo sits under the ladder, above the buttons; keep the bottom clear of phone toolbars */
+.kroo{margin:6px auto 4px}
+@media(max-width:640px){
+  .kroo-svg{width:64px;height:72px}
+  .kroo-bubble{margin-bottom:20px;font-size:12.5px}
+  body[data-mode="kids"] #view-play .card.play.ended,body[data-mode="kids"] .view.on .card.play.ended{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+
 </style>
 </head>
 <header class="top">
@@ -1864,7 +1872,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211f",
+    build: "RW-1211g",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2291,7 +2299,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
     this.el.innerHTML = '<div class="card play' + (this.done || this.failed ? " ended" : "") + (this.celebrating ? " celebrating" : "") + '">' + hud +
       '<div class="board">' + this.rowsHtml() + "</div>" +
       '<p class="mark-note">' + (kid ? "Blue crayon = that letter is in the right spot" : "Gold letters are already in the target&#39;s place") + "</p>" +
-      status + ctrl + kb + (kid && (this.done || this.failed) ? rooHtml() : "") + "</div>";
+      status + (kid && (this.done || this.failed) ? rooHtml() : "") + ctrl + kb + "</div>";
 
     var q = function (sel) { return self.el.querySelector(sel); };
     var kbd = q(".kb");
