@@ -1241,6 +1241,33 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
   #view-menu .mc-s{display:block}
 }
 
+/* ---- kids word definitions ---- */
+body[data-mode="kids"] .card.play.ended .rung,body[data-mode="kids"] #modal .recap-row{cursor:pointer}
+body[data-mode="kids"] .card.play.ended .rung:hover .cells,body[data-mode="kids"] #modal .recap-row:hover{filter:brightness(1.08)}
+body[data-mode="kids"] .card.play.ended::after{content:"Tap any word to learn what it means";display:block;text-align:center;font-size:12px;font-weight:800;color:var(--ink-3);margin-top:6px}
+body[data-mode="kids"] #modal .recap::after{content:"Tap a word to learn what it means";display:block;text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-3);margin-top:4px}
+.wordpop{display:none;position:fixed;inset:0;z-index:120;background:rgba(10,20,40,.35);align-items:center;justify-content:center;padding:18px}
+.wordpop.on{display:flex}
+.wp-card{position:relative;width:100%;max-width:340px;background:#fff;color:#1E2A44;border-radius:22px;padding:22px 20px 20px;text-align:center;box-shadow:0 16px 40px rgba(10,20,40,.3);animation:wpIn .25s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes wpIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.wp-x{position:absolute;right:10px;top:8px;width:34px;height:34px;border:0;background:transparent;font-size:26px;line-height:1;color:#6B7690;cursor:pointer}
+.wp-word{font:900 34px var(--kid-display,var(--display,system-ui));letter-spacing:.06em;color:#2F6BFF;margin-top:2px}
+.wp-say{display:inline-flex;align-items:center;gap:6px;margin:8px auto 4px;border:2px solid #2F6BFF;background:#EEF3FF;color:#1C48C8;border-radius:999px;padding:7px 16px;font:800 14px var(--ui,system-ui);cursor:pointer}
+.wp-say svg{width:18px;height:18px}
+.wp-body{margin-top:8px;min-height:48px}
+.wp-pos{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6B7690;background:#F1F4FA;padding:3px 9px;border-radius:999px}
+.wp-def{font-size:16px;line-height:1.5;margin:10px 0 0;color:#1E2A44}
+.wp-load,.wp-none{font-size:14px;color:#6B7690;margin:10px 0 0}
+body[data-mode="kids"][data-kskin="chalk"] .wp-card{background:#2B5641;color:#FFFFFF;border:4px solid #9A6A38}
+body[data-mode="kids"][data-kskin="chalk"] .wp-word{color:#F7D774}
+body[data-mode="kids"][data-kskin="chalk"] .wp-say{background:#F7D774;border-color:#F7D774;color:#2C2106}
+body[data-mode="kids"][data-kskin="chalk"] .wp-pos{background:rgba(255,255,255,.12);color:#E9E4D4}
+body[data-mode="kids"][data-kskin="chalk"] .wp-def{color:#FFFFFF}
+body[data-mode="kids"][data-kskin="chalk"] .wp-load,body[data-mode="kids"][data-kskin="chalk"] .wp-none,body[data-mode="kids"][data-kskin="chalk"] .wp-x{color:#E9E4D4}
+body[data-mode="kids"][data-kskin="chalk"] .card.play.ended::after,body[data-mode="kids"][data-kskin="chalk"] #modal .recap::after{color:#E9E4D4}
+body[data-mode="kids"][data-kskin="notebook"] .wp-card{background:#FDFDF8;border:2px solid #9DBBE3}
+body[data-mode="kids"][data-kskin="whiteboard"] .wp-card{border:3px solid #C9CED6}
+
 </style>
 </head>
 <header class="top">
@@ -1777,7 +1804,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210v",
+    build: "RW-1210w",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2670,6 +2697,84 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
     if (btn) btn.style.display = "none";
   }
 
+  // ---------- kids word definitions (after the puzzle ends) ----------
+  var DEF_CACHE = {};
+  var UNFRIENDLY = /(vulgar|offensive|derogat|slur|obscen|taboo|sex|slang|pejorativ|insult|drug|alcohol|drunk|kill|death|dead|die\b|dying|murder|violen|weapon|gun|shoot|stab|blood|penis|vagina|breast|buttock|anus|genital|prostitut|intoxicat|suicid|torture|rape|nude|naked|bomb|explos|corpse)/i;
+  var KID_BLOCK = { kill: 1, dead: 1, die: 1, gun: 1, guns: 1, drug: 1, beer: 1, wine: 1, bomb: 1, butt: 1, nude: 1, crap: 1, damn: 1, hell: 1, piss: 1, suck: 1, boob: 1 };
+  function friendlyDef(entries) {
+    var cands = [];
+    (entries || []).forEach(function (e) {
+      (e.meanings || []).forEach(function (m, mi) {
+        (m.definitions || []).forEach(function (d, di) {
+          var text = (d.definition || "").trim();
+          if (!text || UNFRIENDLY.test(text) || /\((archaic|obsolete|dated|rare|slang|informal)\)/i.test(text)) return;
+          cands.push({ pos: m.partOfSpeech || "", def: text, rank: mi * 10 + di });
+        });
+      });
+    });
+    if (!cands.length) return null;
+    // prefer an early, short, plain meaning: among the first 4 candidates take the shortest
+    var early = cands.slice(0, 4).sort(function (a, b) { return a.def.length - b.def.length; });
+    var best = early[0];
+    var text = best.def;
+    if (text.length > 140) text = text.slice(0, 137).replace(/[ ,;:][^ ]*$/, "") + "…";
+    var audio = null;
+    (entries || []).forEach(function (e) { (e.phonetics || []).forEach(function (p) { if (!audio && p.audio) audio = p.audio; }); });
+    return { pos: best.pos, def: text, audio: audio };
+  }
+  function getDef(word) {
+    if (KID_BLOCK[word]) return Promise.resolve({ none: true });
+    if (DEF_CACHE[word]) return Promise.resolve(DEF_CACHE[word]);
+    return fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word))
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return null; })
+      .then(function (j) {
+        if (j === null) return { offline: true };
+        var d = friendlyDef(j) || { none: true };
+        DEF_CACHE[word] = d; return d;
+      });
+  }
+  function sayWord(word, audioUrl) {
+    if (audioUrl) {
+      try { var a = new Audio(audioUrl); a.play().catch(function () { speak(); }); return; } catch (x) {}
+    }
+    speak();
+    function speak() {
+      try { var u = new SpeechSynthesisUtterance(word); u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (x) {}
+    }
+  }
+  function showWord(word) {
+    var W = word.toUpperCase();
+    var box = document.getElementById("wordpop");
+    if (!box) { box = document.createElement("div"); box.id = "wordpop"; document.body.appendChild(box); }
+    box.className = "wordpop on";
+    box.innerHTML = '<div class="wp-card" role="dialog" aria-label="Word meaning"><button class="wp-x" aria-label="Close">×</button>' +
+      '<div class="wp-word">' + W + '</div><button class="wp-say" aria-label="Hear it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9.5c1.1.9 1.1 3.1 0 4"/><path d="M18.5 7c2 1.7 2 5.6 0 7.3"/></svg>Hear it</button>' +
+      '<div class="wp-body"><p class="wp-load">Looking it up…</p></div></div>';
+    var close = function () { box.className = "wordpop"; box.innerHTML = ""; };
+    box.onclick = function (e) { if (e.target === box) close(); };
+    box.querySelector(".wp-x").onclick = close;
+    var audioUrl = null;
+    box.querySelector(".wp-say").onclick = function () { sayWord(word, audioUrl); };
+    getDef(word).then(function (d) {
+      if (!box.querySelector(".wp-body")) return;
+      var body = box.querySelector(".wp-body");
+      if (d.offline) { body.innerHTML = '<p class="wp-none">Can\'t look this up right now. Check your internet and try again.</p>'; return; }
+      if (d.none) { body.innerHTML = '<p class="wp-none">We don\'t have a kid-friendly meaning for this one yet.</p>'; return; }
+      audioUrl = d.audio;
+      body.innerHTML = (d.pos ? '<span class="wp-pos">' + d.pos + "</span>" : "") + '<p class="wp-def">' + d.def.replace(/</g, "&lt;") + "</p>";
+    });
+  }
+  // make finished kids boards tappable
+  document.addEventListener("click", function (e) {
+    if (!kid()) return;
+    var row = e.target.closest && e.target.closest(".card.play.ended .rung, #modal .recap-row");
+    if (!row) return;
+    if ($("scrim").classList.contains("on") && !e.target.closest("#modal")) return;
+    var word = Array.prototype.map.call(row.querySelectorAll(".cell, b"), function (c) { return (c.textContent || "").trim(); }).join("").toLowerCase();
+    if (/^[a-z]{3,6}$/.test(word)) { e.stopPropagation(); showWord(word); }
+  }, true);
+
   // ---------- practice ----------
   function startPractice(len, idx, note) {
     ui.pracLen = len; ui.pracIdx = idx;
@@ -3556,6 +3661,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
   }
 
   UI.reopenResult = reopenResult;
+  UI.showWord = showWord;
   window.WLUI = UI;
   window.WLShare = function () { return shareText(ui.cur || {}); };
 
