@@ -1404,6 +1404,26 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
   #view-stats.on::after,#view-mile.on::after,#view-archive.on::after{content:"";display:block;flex:0 0 auto;height:calc(110px + env(safe-area-inset-bottom))}
 }
 
+/* ================= Kids tile looks: Chalkboard #4, Whiteboard #5, Notebook #2 ================= */
+/* #4 Chalkboard: chalk-dust fill, dark letters */
+body[data-mode="kids"][data-kskin="chalk"] .card.play .cell.hit,body[data-mode="kids"][data-kskin="chalk"] .card.play .cell.amber.hit{background-color:#7CC8FF!important;background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'1.6'%20numOctaves%3D'2'%20seed%3D'4'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.17%200%200%200%200%200.34%200%200%200%200%200.25%200%200%200%202.2%20-1.21'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'64'%20height%3D'64'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E")!important;background-size:64px 64px!important;border:2.5px solid rgba(244,241,230,.92)!important;color:#0A2540!important;border-radius:4px}
+body[data-mode="kids"][data-kskin="chalk"] .card.play .cell.hit.solved,body[data-mode="kids"][data-kskin="chalk"] .card.play .cell.amber.hit.solved{background-color:#86D99A!important;color:#0F3A1B!important}
+body[data-mode="kids"][data-kskin="chalk"] .card.play .cell.hit .ch,body[data-mode="kids"][data-kskin="chalk"] .card.play .cell.amber.hit .ch{color:inherit!important;text-shadow:none!important}
+body[data-mode="kids"][data-kskin="chalk"] .card.play .cell.amber.hit{border-color:#FFB37A!important}
+
+/* #5 Whiteboard: highlighter swipes behind dark letters */
+body[data-mode="kids"][data-kskin="whiteboard"] .card.play .cell.hit,body[data-mode="kids"][data-kskin="whiteboard"] .card.play .cell.amber.hit{background-color:#fff!important;background-image:repeating-linear-gradient(176deg,rgba(47,107,255,.0) 0 2px,rgba(47,107,255,.62) 2px 9px,rgba(47,107,255,0) 9px 11px)!important;background-size:auto!important;border:2.5px solid #1B1F27!important;color:#1B1F27!important}
+body[data-mode="kids"][data-kskin="whiteboard"] .card.play .cell.hit.solved,body[data-mode="kids"][data-kskin="whiteboard"] .card.play .cell.amber.hit.solved{background-image:repeating-linear-gradient(176deg,rgba(46,184,114,0) 0 2px,rgba(46,184,114,.7) 2px 9px,rgba(46,184,114,0) 9px 11px)!important}
+body[data-mode="kids"][data-kskin="whiteboard"] .card.play .cell.hit .ch,body[data-mode="kids"][data-kskin="whiteboard"] .card.play .cell.amber.hit .ch{color:#1B1F27!important;text-shadow:0 0 3px #fff,0 0 3px #fff!important}
+body[data-mode="kids"][data-kskin="whiteboard"] .card.play .cell.amber.hit{border-color:#FF5A5F!important}
+
+/* #2 Notebook: tidy waxy crayon inside a rounded box, white letters outlined in black */
+body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.hit,body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.amber.hit{background-color:#fff!important;background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'1.3'%20numOctaves%3D'2'%20seed%3D'9'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%202%20-1.10'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'64'%20height%3D'64'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E"),linear-gradient(#2F6BFF,#2F6BFF)!important;background-size:64px 64px,auto!important;background-clip:content-box,content-box!important;background-origin:content-box!important;padding:3px!important;border:2px solid #111!important;border-radius:8px!important;color:#fff!important}
+body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.hit.solved,body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.amber.hit.solved{background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Cfilter%20id%3D'n'%20x%3D'0'%20y%3D'0'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'1.3'%20numOctaves%3D'2'%20seed%3D'9'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%202%20-1.10'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'64'%20height%3D'64'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E"),linear-gradient(#2EB872,#2EB872)!important}
+body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.hit .ch,body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.amber.hit .ch,body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.hit,body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.amber.hit{text-shadow:-1.5px -1.5px 0 #111,1.5px -1.5px 0 #111,-1.5px 1.5px 0 #111,1.5px 1.5px 0 #111,0 -2px 0 #111,0 2px 0 #111,-2px 0 0 #111,2px 0 0 #111!important}
+body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.hit .ch,body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.amber.hit .ch{color:#fff!important}
+body[data-mode="kids"][data-kskin="notebook"] .card.play .cell.amber.hit{border-color:#F2B65C!important}
+
 </style>
 </head>
 <header class="top">
@@ -1940,7 +1960,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211p",
+    build: "RW-1211q",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2276,6 +2296,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
         var ch = word && word.charAt(i) ? word.charAt(i).toUpperCase() : "";
         var isHit = markHits && ch && ch.toLowerCase() === self.target.charAt(i);
         var extra = isHit ? " hit" : "";
+        if (isHit && word && word.toLowerCase() === self.target) extra += " solved";
         if (isHit && self.kid()) {
           if (self.anim.indexOf(rowIndex + ":" + i) !== -1) extra += " anim";
           s += '<div class="cell' + extra + ' ' + cls + '"><span class="ch">' + ch + "</span>" + CRAYON + "</div>";
@@ -2366,7 +2387,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
 
     this.el.innerHTML = '<div class="card play' + (this.done || this.failed ? " ended" : "") + (this.celebrating ? " celebrating" : "") + '">' + hud +
       '<div class="board">' + this.rowsHtml() + "</div>" +
-      '<p class="mark-note">' + (kid ? "Blue crayon = that letter is in the right spot" : "Gold letters are already in the target&#39;s place") + "</p>" +
+      '<p class="mark-note">' + (kid ? "Blue = that letter is in the right spot" : "Gold letters are already in the target&#39;s place") + "</p>" +
       status + (kid && (this.done || this.failed) ? rooHtml() : "") + ctrl + kb + "</div>";
 
     var q = function (sel) { return self.el.querySelector(sel); };
@@ -3335,7 +3356,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
       }).join("");
       return '<div class="recap-row">' + letters + "</div>";
     }).reverse().join("") + "</div>" +
-      (noLegend ? "" : '<p class="note-line" style="text-align:center">' + (kid() ? "Blue crayon letters are already in the target spot" : "Gold letters already sit in the target spot") + "</p>");
+      (noLegend ? "" : '<p class="note-line" style="text-align:center">' + (kid() ? "Blue letters are already in the right spot" : "Gold letters already sit in the target spot") + "</p>");
   }
 
   function scoreRows(b) {
@@ -3883,7 +3904,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
     $("pr-5").addEventListener("click", function () { if (kid()) { H.toast("Kid mode uses four-letter ladders only."); return; } startPractice(5, Math.floor(Math.random() * 100)); });
     $("pr-theme").addEventListener("click", function () {
       var bank = kid() ? E.KPUZ[4] : (E.PUZ[ui.pracLen] || []);
-      var generic = ["Classic Ladder", "Five-Step Climb", "Six-Rung Bridge", "Master Challenge", "Open ladder", "Word Hop", "Letter Trail", "Crayon Climb", "Picture Path", "Riddle Rung", "Little Leap"];
+      var generic = ["Classic Ladder", "Five-Step Climb", "Six-Rung Bridge", "Master Challenge", "Open ladder", "Word Hop", "Letter Trail", "Color Climb", "Picture Path", "Riddle Rung", "Little Leap"];
       var picks = [];
       for (var i = 0; i < bank.length; i++) if (generic.indexOf(bank[i][2]) === -1) picks.push(i);
       var idx = picks.length ? picks[Math.floor(Math.random() * picks.length)] : Math.floor(Math.random() * bank.length);
