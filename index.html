@@ -1296,6 +1296,29 @@ body[data-mode="kids"][data-kskin="chalk"] .tarrow{background:linear-gradient(to
 body[data-mode="kids"][data-kskin="chalk"] .tarrow::before{border-bottom-color:#F7D774}
 body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
 
+/* ---- Kids kangaroo helper ---- */
+body[data-mode="kids"] .card.play.ended::after{content:none}
+.kroo{display:flex;align-items:flex-end;gap:8px;margin:10px auto 0;max-width:340px;width:100%;transition:opacity .4s, transform .4s}
+.kroo-btn{flex:0 0 auto;border:0;background:transparent;padding:0;cursor:pointer;line-height:0}
+.kroo-svg{width:78px;height:88px;animation:rooHop 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes rooHop{0%,68%,100%{transform:translateY(0)}76%{transform:translateY(-10px) scaleY(1.03)}86%{transform:translateY(0) scaleY(.96)}92%{transform:scaleY(1)}}
+.kroo-bubble{position:relative;flex:1 1 auto;margin-bottom:26px;background:#FFFFFF;border:2px solid #E8731A;border-radius:14px;padding:8px 11px;font:800 13px/1.35 var(--kid-display,var(--ui,system-ui));color:#3A2414;box-shadow:0 3px 0 rgba(232,115,26,.25)}
+.kroo-bubble::before{content:"";position:absolute;left:-10px;bottom:12px;border:7px solid transparent;border-right:9px solid #E8731A;border-left:0}
+.kroo.talk .kroo-svg{animation:rooTalk .5s ease-in-out 2}
+@keyframes rooTalk{50%{transform:rotate(-4deg) scale(1.05)}}
+.kroo.done .kroo-bubble{opacity:0;transform:scale(.9);pointer-events:none}
+.kroo.done .kroo-arm{animation:rooWave .45s ease-in-out 3;transform-origin:72px 70px}
+.kroo.done{transform:scale(.82);transform-origin:left bottom}
+@keyframes rooWave{50%{transform:rotate(-28deg)}}
+body[data-mode="kids"][data-kskin="chalk"] .kroo-bubble{background:#264D3A;color:#FFFFFF;border-color:#F7D774;box-shadow:none}
+body[data-mode="kids"][data-kskin="chalk"] .kroo-bubble::before{border-right-color:#F7D774}
+body[data-mode="kids"][data-kskin="notebook"] .kroo-bubble{border-color:#2F6BFF;box-shadow:2px 2px 0 #9DBBE3}
+body[data-mode="kids"][data-kskin="notebook"] .kroo-bubble::before{border-right-color:#2F6BFF}
+body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble{border-color:#1B1F27;box-shadow:none}
+body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-right-color:#1B1F27}
+@media(max-height:620px){.kroo-svg{width:58px;height:66px}.kroo-bubble{font-size:12px;margin-bottom:18px}}
+@media (prefers-reduced-motion: reduce){.kroo-svg,.kroo.done .kroo-arm{animation:none}}
+
 </style>
 </head>
 <header class="top">
@@ -1832,7 +1855,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211d",
+    build: "RW-1211e",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1994,6 +2017,42 @@ body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
   window.WLHelp = H;
 
   var KEYS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+
+  // ---------- Kids helper: kangaroo (orange, glasses + graduation cap) ----------
+  var ROO_SAY = "Tap any word to learn more about it.";
+  function rooSvg() {
+    var fur = "#F08A2C", belly = "#FFD7A8", dark = "#3A2414";
+    return '<svg class="kroo-svg" viewBox="0 0 120 135" aria-hidden="true">' +
+      '<path d="M38 112 C10 118 4 100 12 92 C18 100 28 104 42 100 Z" fill="' + fur + '"/>' +
+      '<ellipse cx="44" cy="124" rx="18" ry="6" fill="' + fur + '"/><ellipse cx="74" cy="124" rx="18" ry="6" fill="' + fur + '"/>' +
+      '<ellipse cx="58" cy="90" rx="27" ry="32" fill="' + fur + '"/>' +
+      '<ellipse cx="62" cy="98" rx="16" ry="19" fill="' + belly + '"/>' +
+      '<path d="M48 100 Q62 110 76 100" fill="none" stroke="' + dark + '" stroke-width="2" opacity=".5"/>' +
+      '<g class="kroo-arm"><ellipse cx="78" cy="78" rx="6" ry="10" fill="' + fur + '" transform="rotate(-30 78 78)"/></g>' +
+      '<ellipse cx="50" cy="18" rx="6" ry="15" fill="' + fur + '" transform="rotate(-14 50 18)"/><ellipse cx="50" cy="20" rx="3" ry="10" fill="' + belly + '" transform="rotate(-14 50 20)"/>' +
+      '<ellipse cx="68" cy="16" rx="6" ry="15" fill="' + fur + '" transform="rotate(12 68 16)"/><ellipse cx="68" cy="18" rx="3" ry="10" fill="' + belly + '" transform="rotate(12 68 18)"/>' +
+      '<ellipse cx="62" cy="44" rx="20" ry="18" fill="' + fur + '"/>' +
+      '<ellipse cx="74" cy="51" rx="12" ry="9" fill="' + belly + '"/>' +
+      '<ellipse cx="82" cy="48" rx="3.5" ry="2.6" fill="' + dark + '"/>' +
+      '<path d="M70 55 Q75 59 80 55" fill="none" stroke="' + dark + '" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="62" cy="40" r="4.2" fill="' + dark + '"/><circle cx="63.4" cy="38.6" r="1.4" fill="#fff"/>' +
+      '<ellipse cx="66" cy="50" rx="3.5" ry="2.2" fill="#FF8FA3" opacity=".55"/>' +
+      '<circle cx="62" cy="40" r="7" fill="none" stroke="#2A1F14" stroke-width="2"/><circle cx="80" cy="44" r="5" fill="none" stroke="#2A1F14" stroke-width="2"/><path d="M69 41 L75 43" stroke="#2A1F14" stroke-width="2"/>' +
+      '<path d="M44 28 L64 20 L84 28 L64 36 Z" fill="#1E2A44"/><rect x="60" y="28" width="8" height="6" fill="#1E2A44"/><path d="M84 28 L86 38" stroke="#FFC93C" stroke-width="2"/><circle cx="86" cy="39" r="2.2" fill="#FFC93C"/>' +
+      "</svg>";
+  }
+  function rooHtml() {
+    return '<div class="kroo"><button class="kroo-btn" aria-label="Hear the helper">' + rooSvg() + '</button>' +
+      '<div class="kroo-bubble">' + ROO_SAY + "</div></div>";
+  }
+  // after a few word taps the kangaroo waves and steps back
+  window.WLRooTap = function () {
+    var r = document.querySelector(".view.on .kroo");
+    if (!r) return;
+    var n = (+r.getAttribute("data-n") || 0) + 1;
+    r.setAttribute("data-n", n);
+    if (n >= 3 && !r.classList.contains("done")) r.classList.add("done");
+  };
 
   var CRAYON = '<svg class="mark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
     '<path class="m1" d="M8 92 C 26 86, 44 99, 62 90 S 84 97, 94 88" />' +
@@ -2221,7 +2280,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
     this.el.innerHTML = '<div class="card play' + (this.done || this.failed ? " ended" : "") + (this.celebrating ? " celebrating" : "") + '">' + hud +
       '<div class="board">' + this.rowsHtml() + "</div>" +
       '<p class="mark-note">' + (kid ? "Blue crayon = that letter is in the right spot" : "Gold letters are already in the target&#39;s place") + "</p>" +
-      status + ctrl + kb + "</div>";
+      status + ctrl + kb + (kid && (this.done || this.failed) ? rooHtml() : "") + "</div>";
 
     var q = function (sel) { return self.el.querySelector(sel); };
     var kbd = q(".kb");
@@ -2235,6 +2294,11 @@ body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
     var restart = q(".g-restart"); if (restart) restart.addEventListener("click", function () { self.restart(); });
     var shareBtn = q(".g-share"); if (shareBtn) shareBtn.addEventListener("click", function () { self.share(); });
     var resBtn = q(".g-result"); if (resBtn) resBtn.addEventListener("click", function () { self.showResult(); });
+    var rooBtn = q(".kroo-btn"); if (rooBtn) rooBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      try { var u = new SpeechSynthesisUtterance(ROO_SAY); u.rate = 0.9; u.pitch = 1.15; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (x) {}
+      var k = rooBtn.closest(".kroo"); if (k) { k.classList.remove("talk"); void k.offsetWidth; k.classList.add("talk"); }
+    });
     var reveal = q(".g-reveal"); if (reveal) reveal.addEventListener("click", function () { self.reveal(); });
     var next = q(".g-next"); if (next) next.addEventListener("click", function () { if (self.o.onNext) self.o.onNext(); });
 
@@ -2800,6 +2864,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
     }
   }
   function showWord(word) {
+    if (window.WLRooTap) window.WLRooTap();
     var W = word.toUpperCase();
     var box = document.getElementById("wordpop");
     if (!box) { box = document.createElement("div"); box.id = "wordpop"; document.body.appendChild(box); }
