@@ -1940,7 +1940,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211l",
+    build: "RW-1211m",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2463,7 +2463,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
     card.style.setProperty("--len", this.len);
     card.style.setProperty("--rows", rows);
     var sizeKey = window.innerWidth + "x" + window.innerHeight + "x" + svh + "x" + rows + "x" + this.len + "x" + (this.kid() ? "k" : "c") + "x" + (this.done || this.failed ? "end" : "play");
-    if (Game.fitCache && Game.fitCache.key === sizeKey) {
+    if (false) {   // no remembered sizes: CSS sizes the board every time
       // same screen, same rows: reapply the settled size before paint, no re-measure, no jump
       if (Game.fitCache.boardH) {
         board.style.flex = "0 0 auto";
@@ -2484,8 +2484,9 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
     var clampTries = 0;
     function clampToScreen() {
       // fit to the keyboard while playing; on a finished board fit to the lowest thing on the card (kangaroo / buttons)
-      var lowest = 0;
-      Array.prototype.forEach.call(card.children, function (ch) { if (ch.offsetParent !== null) lowest = Math.max(lowest, ch.getBoundingClientRect().bottom); });
+      // during play, fit to the keyboard only; overlays (countdown, finger, toasts) never count
+      var kbL = card.querySelector(".kb");
+      var lowest = kbL ? kbL.getBoundingClientRect().bottom : 0;
       if (!lowest) return;
       var padB = parseFloat(getComputedStyle(card).paddingBottom) || 0;
       var limitY = Math.min(svh || 99999, window.innerHeight, window.visualViewport ? window.visualViewport.height : 99999) - 6 - (card.querySelector(".kb") ? 0 : padB);
@@ -2504,9 +2505,9 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
         requestAnimationFrame(clampToScreen);
       }
     }
-    requestAnimationFrame(function () { requestAnimationFrame(clampToScreen); });
-    setTimeout(clampToScreen, 300);
-    setTimeout(function () { clampToScreen(); setTimeout(function () { self.fitReport && self.fitReport(); }, 60); }, 900);
+    // no JS squeezing: the board flexes to the space and scrolls itself for long ladders
+    Game.fitCache = null;
+    setTimeout(function () { self.fitReport && self.fitReport(); }, 300);
     self.fitReport = function () {
       var cells = card.querySelector(".cells");
       var cellEl = card.querySelector(".cell");
