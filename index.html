@@ -1190,6 +1190,20 @@ body[data-mode="kids"][data-kskin="chalk"] .score-row b{color:#FFFFFF}
 body[data-mode="kids"][data-kskin="chalk"] .score-row span,body[data-mode="kids"][data-kskin="chalk"] .score-row{color:#E9E4D4}
 body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6BFF;-webkit-text-stroke:2px #FFFFFF;paint-order:stroke fill;font-size:17px}
 
+/* stats: RUNGO bar, heat, backup */
+.bar.rungo .fill{background:linear-gradient(90deg,#E9B44C,#FFDF7A)}
+.bar.out .fill{background:#C9766B}
+.heat i.r{background:#E9B44C;box-shadow:inset 0 0 0 1.5px #7A5A12}
+.legend .lg-rungo{background:#E9B44C}
+body[data-mode="kids"] .bar.rungo .fill,body[data-mode="kids"] .heat i.r,body[data-mode="kids"] .legend .lg-rungo{background:#2F6BFF}
+.backup{margin-top:14px}
+.backup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bar .lab{white-space:nowrap}
+@media(max-width:640px){.bars .bar .lab{min-width:104px;font-size:12px}}
+body[data-mode="kids"][data-kskin="chalk"] .bar.rungo .fill,body[data-mode="kids"][data-kskin="chalk"] .heat i.r,body[data-mode="kids"][data-kskin="chalk"] .legend .lg-rungo{background:#7CC8FF}
+body[data-mode="kids"][data-kskin="chalk"] .bar.out .fill{background:#FFB37A}
+body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(244,241,230,.5)}
+
 </style>
 </head>
 <header class="top">
@@ -1317,12 +1331,12 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
     <p class="lede" id="stats-lede">Everything you have played, stored on this device under your player name.</p>
     <div class="stat-grid" id="stat-grid"></div>
     <div class="card" style="margin-top:14px">
-      <div class="card-h"><h3>How you finish</h3><span class="note">steps against par</span></div>
+      <div class="card-h"><h3>How you finish</h3><span class="note">rungs against par</span></div>
       <div class="bars" id="bar-move"></div>
     </div>
     <div class="grid2" style="margin-top:14px">
       <div class="card" style="margin-top:0">
-        <div class="card-h"><h3>Steps against par</h3><span class="note">all solves</span></div>
+        <div class="card-h"><h3>Ladders solved</h3><span class="note">by length</span></div>
         <div class="bars" id="bar-len"></div>
       </div>
       <div class="card" style="margin-top:0">
@@ -1332,6 +1346,7 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
           <span><i class="lg-open"></i>missed</span>
           <span><i class="lg-played"></i>played</span>
           <span><i class="lg-solved"></i>under par</span>
+          <span><i class="lg-rungo"></i>RUNGO</span>
         </div>
       </div>
     </div>
@@ -1525,6 +1540,23 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
     };
   }
 
+  // one-time: build finish buckets from older stats so nothing earlier is lost
+  function backfillFinish(s) {
+    if (!s || s.finish) return;
+    var f = {}, d = s.deltas || {};
+    Object.keys(d).forEach(function (k) {
+      var n = parseInt(k, 10), c = d[k] || 0;
+      var key = n < 0 ? "under" : (n === 0 ? "par" : (n >= 3 ? "p3" : "p" + n));
+      f[key] = (f[key] || 0) + c;
+    });
+    var r = Math.min(s.rungos || 0, (f.under || 0) + (f.par || 0));
+    var fromUnder = Math.min(r, f.under || 0);
+    f.under = (f.under || 0) - fromUnder; f.par = (f.par || 0) - (r - fromUnder);
+    f.rungo = r;
+    f.out = s.failed || 0;
+    s.finish = f;
+  }
+
   var store = null;
   function migrate(p) {
     if (!p.stats) p.stats = { classic: defaultStats(), kids: defaultStats() };
@@ -1533,6 +1565,7 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
     if (!p.stats.classic) p.stats.classic = defaultStats();
     if (!p.stats.classic.deltas) p.stats.classic.deltas = {};
     if (!p.stats.kids.deltas) p.stats.kids.deltas = {};
+    ["classic", "kids"].forEach(function (b) { backfillFinish(p.stats[b]); });
     return p;
   }
 
@@ -1627,6 +1660,10 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
 
   function record(o, res) {
     var s = st(), before = doneIds(s), today = ds(new Date());
+    if (o.mode === "daily") {
+      var slot0 = o.slot === "w" ? "w" : (o.slot === "m" ? "m" : "k");
+      if (s.history && s.history[today] && s.history[today][slot0]) return [];   // already counted today
+    }
     s.played = (s.played || 0) + 1;
     if (res.ok) {
       s.solved = (s.solved || 0) + 1;
@@ -1647,8 +1684,11 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
         if (dur > 1) { s.timeSum = (s.timeSum || 0) + dur; s.timeCount = (s.timeCount || 0) + 1; if (!s.fastest || dur < s.fastest) s.fastest = dur; }
       }
       if (res.rungo && o.mode === "daily") s.rungos = (s.rungos || 0) + 1;
+      if (!s.finish) s.finish = {};
+      var fk = res.rungo ? "rungo" : (delta < 0 ? "under" : (delta === 0 ? "par" : (delta >= 3 ? "p3" : "p" + delta)));
+      s.finish[fk] = (s.finish[fk] || 0) + 1;
       if (o.mode === "practice") s.practiceSolved = (s.practiceSolved || 0) + 1;
-    } else s.failed = (s.failed || 0) + 1;
+    } else { s.failed = (s.failed || 0) + 1; if (!s.finish) s.finish = {}; s.finish.out = (s.finish.out || 0) + 1; }
 
     if (o.mode === "daily") {
       var slot = o.slot === "w" ? "w" : (o.slot === "m" ? "m" : "k");
@@ -1674,13 +1714,28 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
       .map(function (m) { return { id: m.id, title: m.title, desc: m.desc, gold: m.gold }; });
   }
 
+  function exportCode() {
+    var json = JSON.stringify(loadStore());
+    try { return "RW1." + btoa(unescape(encodeURIComponent(json))); } catch (x) { return ""; }
+  }
+  function importCode(code) {
+    try {
+      var c = String(code || "").trim(); if (c.indexOf("RW1.") !== 0) return false;
+      var parsed = JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));
+      if (!parsed || !parsed.profiles || !parsed.profiles.length) return false;
+      parsed.profiles = parsed.profiles.map(migrate);
+      store = parsed; saveStore(); return true;
+    } catch (x) { return false; }
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (x) {}
+
   function dailyKey(len, idx) { return (MODE === "kids" ? "k" : "c") + len + "-" + idx; }
   function yesterdayStr() { var d = new Date(); d.setDate(d.getDate() - 1); return ds(d); }
 
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210s",
+    build: "RW-1210t",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1688,7 +1743,7 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
     optimalPath: optimalPath, rungoPath: rungoPath, parFrom: parFrom, scoreBreakdown: scoreBreakdown,
     loadStore: loadStore, saveStore: saveStore, profile: profile, st: st,
     setActive: setActive, addProfile: addProfile, renameProfile: renameProfile, removeProfile: removeProfile,
-    defaultStats: defaultStats, dailyKey: dailyKey, yesterdayStr: yesterdayStr, record: record,
+    defaultStats: defaultStats, exportCode: exportCode, importCode: importCode, dailyKey: dailyKey, yesterdayStr: yesterdayStr, record: record,
     milestoneList: milestoneList, milestoneState: milestoneState, unlockedCount: unlockedCount,
     totalMilestones: totalMilestones, lsGet: lsGet, lsSet: lsSet
   };
@@ -2640,41 +2695,41 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
       stat(avgTime ? avgTime + "s" : "—", "avg solve time");
 
     var kidMode = kid();
-    var dmap = s.deltas || {};
-    var neg2 = 0, neg1 = 0, p0 = 0, p1 = 0, p2 = 0, p3 = 0, extra = 0;
-    Object.keys(dmap).forEach(function (k) {
-      var n = parseInt(k, 10), c = dmap[k] || 0;
-      if (n <= -2) neg2 += c;
-      else if (n === -1) neg1 += c;
-      else if (n === 0) p0 += c;
-      else if (n === 1) p1 += c;
-      else if (n === 2) p2 += c;
-      else if (n === 3) p3 += c;
-      else extra += c;
-    });
-    var fa = s.failed || 0;
-    var mxD = Math.max(neg2, neg1, p0, p1, p2, p3, extra, fa, 1);
-    function barRow(lab, n, best) {
-      return '<div class="bar' + (best ? " best" : "") + '"><span class="lab">' + lab + '</span>' +
+    // finish buckets in share-card language; older solves (before buckets existed) are mapped from their par deltas
+    var fin = s.finish ? JSON.parse(JSON.stringify(s.finish)) : {};
+    if (false) {
+      var dmap = s.deltas || {};
+      Object.keys(dmap).forEach(function (k) {
+        var n = parseInt(k, 10), c = dmap[k] || 0;
+        var key = n < 0 ? "under" : (n === 0 ? "par" : (n >= 3 ? "p3" : "p" + n));
+        fin[key] = (fin[key] || 0) + c;
+      });
+      fin.rungo = Math.min(s.rungos || 0, fin.under || 0);
+      fin.under = Math.max(0, (fin.under || 0) - fin.rungo);
+      fin.out = s.failed || 0;
+    }
+    var rows = [
+      ["RUNGO!", fin.rungo || 0, "rungo"],
+      ["Great Climb", fin.under || 0, "best"],
+      ["Par", fin.par || 0, "best"],
+      ["One Step Extra", fin.p1 || 0, ""],
+      ["Scenic Route", fin.p2 || 0, ""],
+      ["Long Way Up", fin.p3 || 0, ""],
+      [kidMode ? "So close" : "Out of Rungs", fin.out || 0, "out"]
+    ];
+    var mxD = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
+    function barRow(lab, n, cls) {
+      return '<div class="bar' + (cls ? " " + cls : "") + '"><span class="lab">' + lab + '</span>' +
         '<span class="track"><i class="fill" style="width:' + (n / mxD * 100) + '%"></i></span>' +
         '<span class="num">' + n + '</span></div>';
     }
-    var bw = kidMode ? "Fewest" : "Par";
-    $("bar-move").innerHTML =
-      barRow("−2 or better", neg2, true) +
-      barRow("−1 step", neg1) +
-      barRow(bw, p0, true) +
-      barRow(bw + " +1", p1) +
-      barRow(bw + " +2", p2) +
-      barRow(bw + " +3", p3) +
-      (extra ? barRow(bw + " +4", extra) : "") +
-      barRow("Closed", fa);
+    $("bar-move").innerHTML = rows.map(function (r) { return barRow(r[0], r[1], r[2]); }).join("");
 
     $("bar-len").innerHTML =
       '<div class="bar best"><span class="lab">4 letters</span><span class="track"><i class="fill" style="width:' + (((s.fourSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fourSolved || 0) + "</span></div>" +
       (kid() ? "" :
         '<div class="bar"><span class="lab">5 letters</span><span class="track"><i class="fill" style="width:' + (((s.fiveSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fiveSolved || 0) + "</span></div>") +
-      '<p class="note-line">Average ' + (avgMoves ? avgMoves.toFixed(1) : "—") + " steps against a par of " + (avgPar ? avgPar.toFixed(1) : "—") + " across solved ladders.</p>";
+      '<p class="note-line">Average ' + (avgMoves ? avgMoves.toFixed(1) : "—") + " rungs against a par of " + (avgPar ? avgPar.toFixed(1) : "—") + " across solved ladders.</p>";
 
     var hist = s.history || {}, cells = [], today = new Date();
     var start = new Date(today.getTime());
@@ -2685,14 +2740,40 @@ body[data-mode="kids"][data-kskin="chalk"] #modal .score-row.total b{color:#2F6B
       d.setDate(start.getDate() + i);
       var h = hist[E.ds(d)] || {};
       var cls = "";
-      if (h.m && !h.m.ok) cls = "f";
-      else if (h.m && h.m.ok) cls = (h.m.m < h.m.par) ? "o" : "w";
-      else if (h.k && !h.k.ok) cls = "f";
-      else if (h.k && h.k.ok) cls = (h.k.m < h.k.par) ? "o" : "w";
-      else if (h.w && h.w.ok) cls = "w";
+      var day = kid() ? h.k : (h.m || h.w);
+      if (h.m && h.w && !kid()) day = (h.m.ok ? h.m : h.w);
+      if (day && day.r) cls = "r";
+      else if (day && !day.ok) cls = "f";
+      else if (day && day.ok) cls = (day.m < day.par) ? "o" : "w";
       cells.push('<i class="' + cls + '" title="' + E.ds(d) + '"></i>');
     }
     $("heat").innerHTML = cells.join("");
+    var lede = $("stats-lede");
+    if (lede) lede.textContent = "Saved in this browser on this device, for " + (E.profile().name || "You") + ". Each player on this device keeps separate stats.";
+    renderBackup();
+  }
+
+  function renderBackup() {
+    var host = $("stats-backup");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "stats-backup"; host.className = "card backup";
+      $("view-stats").appendChild(host);
+    }
+    host.innerHTML = '<div class="card-h"><h3>Keep your stats safe</h3><span class="note">this device only</span></div>' +
+      '<p class="note-line">Stats live in this browser. Clearing browser data or switching phones starts fresh. Copy a backup code and paste it on another device to move everything over.</p>' +
+      '<div class="backup-row"><button class="btn ghost sm" id="bk-copy">Copy backup code</button><button class="btn ghost sm" id="bk-load">Restore from code</button></div>';
+    $("bk-copy").addEventListener("click", function () { var c = E.exportCode(); var ok = copyText(c); H.toast(ok ? "Backup code copied. Keep it somewhere safe." : "Copy failed."); });
+    $("bk-load").addEventListener("click", function () {
+      openModal('<h2>Restore stats</h2><p class="sub">Paste a backup code from Rung Word. This replaces the stats on this device.</p>' +
+        '<div class="field"><textarea id="bk-code" rows="4" style="width:100%;font:12px monospace" placeholder="RW1...."></textarea></div>' +
+        '<div class="modal-actions"><button class="btn ghost" id="bk-cancel">Cancel</button><button class="btn" id="bk-go">Restore</button></div>');
+      $("bk-cancel").addEventListener("click", closeModal);
+      $("bk-go").addEventListener("click", function () {
+        var ok = E.importCode($("bk-code").value);
+        if (ok) { closeModal(); refreshHeader(); renderStats(); H.toast("Stats restored."); } else H.toast("That code didn't work. Check it was copied whole.");
+      });
+    });
   }
 
   // ---------- milestones ----------
