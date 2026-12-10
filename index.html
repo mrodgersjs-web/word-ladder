@@ -1940,7 +1940,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211m",
+    build: "RW-1211n",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2505,9 +2505,10 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
         requestAnimationFrame(clampToScreen);
       }
     }
-    // no JS squeezing: the board flexes to the space and scrolls itself for long ladders
-    Game.fitCache = null;
-    setTimeout(function () { self.fitReport && self.fitReport(); }, 300);
+    // keep the keyboard on screen: shrink the board area (not the tiles below their minimum; long ladders scroll inside it)
+    requestAnimationFrame(function () { requestAnimationFrame(clampToScreen); });
+    setTimeout(clampToScreen, 300);
+    setTimeout(function () { clampToScreen(); setTimeout(function () { self.fitReport && self.fitReport(); }, 60); }, 900);
     self.fitReport = function () {
       var cells = card.querySelector(".cells");
       var cellEl = card.querySelector(".cell");
