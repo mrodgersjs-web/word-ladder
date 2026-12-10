@@ -1506,6 +1506,19 @@ sup.tm{font-size:.42em;font-weight:700;vertical-align:super;margin-left:1px;line
 @media(max-width:640px){.tm-note.desk{display:none}}
 body[data-mode="kids"][data-kskin="chalk"] .tm-note{color:#F4F1E6}
 
+/* ---- help menu ---- */
+.help-menu{display:flex;flex-direction:column;border:1px solid var(--line,#E5DCC9);border-radius:14px;overflow:hidden;margin:6px 0 4px}
+.hm-item{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:transparent;border:0;border-bottom:1px solid var(--line,#E5DCC9);font:700 15px var(--ui,system-ui);color:inherit;text-decoration:none;text-align:left;cursor:pointer;min-height:48px}
+.hm-item:last-child{border-bottom:0}
+.hm-item i{font-style:normal;opacity:.5}
+.hm-item:active{background:rgba(0,0,0,.04)}
+.hm-foot{font-size:11.5px;opacity:.6;text-align:center;margin:8px 0 0}
+.help-body{font-size:14px;line-height:1.5}
+.help-body ol{padding-left:20px;margin:6px 0}
+.help-body li{margin:6px 0}
+.help-body a{color:inherit;font-weight:700}
+body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][data-kskin="chalk"] .hm-item{border-color:rgba(244,241,230,.3)}
+
 </style>
 </head>
 <header class="top">
@@ -1557,6 +1570,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tm-note{color:#F4F1E6}
         <div class="mh-t"><span class="mh-name">Rungaroo<sup class="tm">™</sup></span><span class="mh-sub">one letter at a time</span></div><span class="kids-logo" aria-label="Rungaroo Kids"><svg viewBox="0 0 172 58" role="img" aria-hidden="true"><text x="163" y="13" font-family="Arial" font-weight="700" font-size="9" fill="var(--kl-ink,#103C3A)">™</text><g transform="translate(2 4) scale(.82)"><ellipse cx="22" cy="10" rx="6.5" ry="15" fill="#F08A2C" transform="rotate(-14 22 10)"/><ellipse cx="42" cy="8" rx="6.5" ry="15" fill="#F08A2C" transform="rotate(12 42 8)"/><ellipse cx="22" cy="12" rx="3" ry="10" fill="#FFD7A8" transform="rotate(-14 22 12)"/><ellipse cx="42" cy="10" rx="3" ry="10" fill="#FFD7A8" transform="rotate(12 42 10)"/><ellipse cx="32" cy="38" rx="22" ry="20" fill="#F08A2C"/><ellipse cx="32" cy="47" rx="13" ry="9" fill="#FFD7A8"/><ellipse cx="32" cy="42" rx="3.8" ry="2.8" fill="#3A2414"/><path d="M27 50 Q32 54 37 50" fill="none" stroke="#3A2414" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="33" r="3.4" fill="#3A2414"/><circle cx="41" cy="33" r="3.4" fill="#3A2414"/><circle cx="24" cy="32" r="1.1" fill="#fff"/><circle cx="42" cy="32" r="1.1" fill="#fff"/><circle cx="23" cy="33" r="6.3" fill="none" stroke="#2A1F14" stroke-width="2"/><circle cx="41" cy="33" r="6.3" fill="none" stroke="#2A1F14" stroke-width="2"/><path d="M29.3 33h5.4" stroke="#2A1F14" stroke-width="2"/></g><rect x="58" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="69" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">R</text><rect x="84" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="95" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">U</text><rect x="110" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="121" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">N</text><rect x="136" y="4" width="22" height="22" rx="5" fill="#E9B44C" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="147" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">G</text><rect x="58" y="31" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="69" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">A</text><rect x="84" y="31" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="95" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">R</text><rect x="110" y="31" width="22" height="22" rx="5" fill="#29A3E8" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="121" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#fff">O</text><rect x="136" y="31" width="22" height="22" rx="5" fill="#29A3E8" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="147" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#fff">O</text></svg></span>
       </div>
       <div class="mh-r">
+      <button class="mgear" id="m-qmenu" aria-label="Help menu" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1 1-1 1.7"/><path d="M12 17h.01"/></svg></button>
       <button class="mgear kids-only" id="m-gear" aria-label="Kids settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 6.6l1.8 1.3M18 16.1l1.8 1.3M2.8 12h2.4M18.8 12h2.4M4.2 17.4l1.8-1.3M18 7.9l1.8-1.3"/></svg></button>
       <div class="modesw mmodesw" role="group" aria-label="Game mode">
         <button data-mode="classic" aria-pressed="true">Classic</button>
@@ -2110,7 +2124,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tm-note{color:#F4F1E6}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1212g",
+    build: "RW-1212h",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3906,6 +3920,81 @@ body[data-mode="kids"][data-kskin="chalk"] .tm-note{color:#F4F1E6}
   };
 
   // ---------- help ----------
+  // ---------- help menu: How to Play, Tips, Glossary, FAQ, Feedback, Contact ----------
+  var FEEDBACK = "feedback@rungaroo.com";
+  function helpMail(kind) {
+    var subj = kind === "feedback" ? "Rungaroo feedback" : "Rungaroo question";
+    var body = "\n\n---\n" + (kid() ? "Kids" : "Classic") + " mode · build " + (E.build || "") + " · " + (navigator.userAgent || "").slice(0, 120);
+    return "mailto:" + FEEDBACK + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+  }
+  function helpPage(title, html) {
+    openModal("<h2>" + title + '</h2><div class="help-body">' + html + '</div><div class="modal-actions"><button class="btn ghost" id="hp-back">Back</button><button class="btn" id="hp-close">Close</button></div>');
+    $("hp-back").addEventListener("click", showHelpMenu);
+    $("hp-close").addEventListener("click", closeModal);
+  }
+  function showTips() {
+    var k = kid();
+    var tips = k ? [
+      "Look at the top word first. Letters already in the right spot turn blue, so keep them!",
+      "Try changing a vowel (A, E, I, O, U). It often makes a new word.",
+      "Stuck? Try every letter in one spot, one at a time.",
+      "Think about what word could sit just under the top word.",
+      "A RUNGO means the fewest rungs with no hints and no undos.",
+      "Undo only costs 5 points. A hint costs 45, so try first!"
+    ] : [
+      "Read the goal first. Letters already in the right spot turn gold, so keep them in place.",
+      "Change vowels early. A, E, I, O and U open the most new words.",
+      "Work from both ends: think about which word sits one step below the goal.",
+      "Stuck? Run every letter through one position before moving on.",
+      "A RUNGO is the shortest climb with no hints and no undos, and it is the only way above 100 points.",
+      "Undo costs 5, a hint costs 45. Use undo to back out of a dead end."
+    ];
+    helpPage("Tips and Tricks", "<ol>" + tips.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>");
+  }
+  function showGlossary() {
+    var k = kid();
+    var g = [
+      ["Rung", "One step on the ladder: one word you play."],
+      ["Par", k ? "The goal number of rungs. In Kids it is always 6." : "The target number of rungs: one more than the shortest climb."],
+      ["RUNGO", "A perfect climb: the fewest rungs, no hints and no undos."],
+      ["Right spot", "A letter that is already where it belongs in the goal word (" + (k ? "blue" : "gold") + ")."],
+      k ? ["Daily ladder", "The one Kids puzzle each day."] : ["Daily 4 / Daily 5", "The two Classic puzzles each day: four letters and five letters."],
+      ["Streak", "Days in a row you solved a daily puzzle."],
+      ["Hint", "Plays the next word for you (−45 points)."],
+      ["Undo", "Takes back your last word (−5 points)."]
+    ];
+    helpPage("Glossary", '<dl class="how short">' + g.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>");
+  }
+  function showFaq() {
+    var k = kid();
+    var f = [
+      ["Why wasn't my word accepted?", "It has to be a real word, change exactly one letter, and not repeat a word already on the ladder."],
+      ["Where are my stats saved?", "In this browser on this device. To move them, open Stats and use \u201cKeep your stats safe\u201d."],
+      ["How does the streak work?", "Solve " + (k ? "the daily ladder" : "the Daily 4 or Daily 5") + " each day. Miss a whole day and it starts over."],
+      ["When is the new puzzle?", "Every day at midnight, your local time."],
+      ["Can I replay old puzzles?", "No. Rungaroo is one climb a day. The Archive shows your past climbs and the RUNGO."],
+      ["Something isn't working.", 'Tell us at <a href="' + helpMail("contact") + '">' + FEEDBACK + "</a> and include what you tapped."]
+    ];
+    helpPage("Help Center", '<dl class="how short">' + f.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>");
+  }
+  function showHelpMenu() {
+    var items = [
+      ["how", "How to Play", ""], ["tips", "Tips and Tricks", "›"], ["gloss", "Glossary", "›"],
+      ["faq", "Help Center", "›"], ["feedback", "Send Feedback", "↗"], ["contact", "Contact Us", "↗"]
+    ];
+    openModal('<h2>Help</h2><div class="help-menu">' + items.map(function (it) {
+      var tag = (it[0] === "feedback" || it[0] === "contact") ? 'a href="' + helpMail(it[0]) + '"' : 'button';
+      return "<" + tag + ' class="hm-item" data-h="' + it[0] + '"><span>' + it[1] + "</span><i>" + it[2] + "</i></" + tag.split(" ")[0] + ">";
+    }).join("") + '</div><p class="hm-foot">Messages go to ' + FEEDBACK + '</p><div class="modal-actions"><button class="btn" id="hm-close">Close</button></div>');
+    $("hm-close").addEventListener("click", closeModal);
+    Array.prototype.forEach.call(document.querySelectorAll("#modal .hm-item"), function (el) {
+      var h = el.getAttribute("data-h");
+      if (h === "feedback" || h === "contact") { el.addEventListener("click", function () { setTimeout(closeModal, 300); }); return; }
+      el.addEventListener("click", function () { ({ how: showHelp, tips: showTips, gloss: showGlossary, faq: showFaq })[h](); });
+    });
+  }
+  UI.showHelpMenu = showHelpMenu;
+
   function showHelp() {
     var k = kid();
     var rules = [
@@ -4214,7 +4303,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tm-note{color:#F4F1E6}
       b.addEventListener("click", function () { applyMode(b.getAttribute("data-mode")); });
     });
 
-    $("btn-help").addEventListener("click", showHelp);
+    $("btn-help").addEventListener("click", showHelpMenu);
     $("btn-avatar").addEventListener("click", showProfiles);
     $("btn-sound").addEventListener("click", function () {
       var on = H.soundOn();
@@ -4246,6 +4335,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tm-note{color:#F4F1E6}
 
     $("m-back").addEventListener("click", openMenu);
     $("m-help").addEventListener("click", showHelp);
+  if ($("m-qmenu")) $("m-qmenu").addEventListener("click", showHelpMenu);
     $("m-settings").addEventListener("click", showSettings);
     if ($("m-gear")) $("m-gear").addEventListener("click", showSettings);
     if ($("btn-settings")) $("btn-settings").addEventListener("click", showSettings);
