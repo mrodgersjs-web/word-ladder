@@ -1362,7 +1362,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
 
 /* ---- phones: Undo / Hint in the top bar ---- */
 @media(max-width:640px){
-  #mbar{display:flex;align-items:center;gap:6px}
+  body[data-mscreen="game"] #mbar,body[data-mscreen="page"] #mbar{display:flex;align-items:center;gap:6px}
   #mbar .mtools{display:flex;gap:5px;margin:0 0 0 auto;padding:0;flex:0 0 auto}
   #mbar .mtools .btn{min-height:32px;padding:4px 9px;font-size:12.5px;font-weight:800;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
   #mbar .mtools .btn svg{width:15px;height:15px}
@@ -1382,6 +1382,21 @@ body[data-mode="kids"][data-kskin="whiteboard"] .kroo-bubble::before{border-righ
 .tbar-arrow{font:800 11px var(--ui,system-ui);color:#E8731A;margin:-2px 0 8px;text-align:center;letter-spacing:.03em}
 body[data-mode="kids"][data-kskin="chalk"] .tbar,body[data-mode="kids"][data-kskin="chalk"] .tb-btn{border-color:rgba(244,241,230,.6);color:#fff}
 body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F7D774}
+
+/* ---- phones, during play: tiles never shrink below a playable size; long ladders scroll inside the board ---- */
+@media(max-width:640px){
+  .card.play:not(.ended) .board{overflow-y:auto;overflow-x:hidden;justify-content:safe center;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .card.play:not(.ended) .board::-webkit-scrollbar{display:none}
+  .card.play:not(.ended) .cells{--tile:clamp(40px,calc((100cqb - (var(--rows) - 1) * var(--gap)) / var(--rows)),92px)}
+  body[data-mode="kids"] .card.play:not(.ended) .cells{--tile:clamp(42px,calc((100cqb - (var(--rows) - 1) * var(--gap)) / var(--rows)),92px)}
+  .card.play:not(.ended) .rung{flex:0 0 auto}
+}
+
+/* Practice removed: daily-only game */
+#tab-practice{display:none!important}
+
+/* menu: Archive / Stats / Badges in one row now that Practice is gone */
+@media(max-width:640px){#view-menu .mgroup.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#view-menu .mgroup.three .mcell{min-width:0}}
 
 </style>
 </head>
@@ -1494,7 +1509,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
 
   <section class="view" id="view-archive" role="tabpanel" aria-labelledby="tab-archive">
     <h1 class="h1">Archive</h1>
-    <p class="lede" id="arch-sub">The last 60 daily ladders. Green means solved on the day, the amber ring is today.</p>
+    <p class="lede" id="arch-sub">The last 60 daily ladders. Tap a day to see your climb and the RUNGO. Green means solved, the amber ring is today.</p>
     <div class="card">
       <div class="card-h"><h3>Recent ladders</h3><span class="note">60 days back</span></div>
       <div class="arch" id="arch-a"></div>
@@ -1919,7 +1934,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211j",
+    build: "RW-1211k",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2378,6 +2393,18 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
     var next = q(".g-next"); if (next) next.addEventListener("click", function () { if (self.o.onNext) self.o.onNext(); });
 
     this.anim = [];
+    // phones: keep the row being typed in view when the ladder is taller than the board
+    var brd = q(".board");
+    if (brd && window.innerWidth <= 640 && !this.done && !this.failed) {
+      var keepRow = function () {
+        var cur = brd.querySelector(".cell.cur");
+        var row = cur ? cur.closest(".rung") : null;
+        if (!row || brd.scrollHeight <= brd.clientHeight + 1) return;
+        var top = row.offsetTop - brd.offsetTop, want = top - (brd.clientHeight - row.offsetHeight) / 2;
+        brd.scrollTop = Math.max(0, Math.min(want, brd.scrollHeight - brd.clientHeight));
+      };
+      requestAnimationFrame(keepRow); setTimeout(keepRow, 120);
+    }
     // phones: Undo / Hint / Restart live in the top bar, away from the keyboard
     var oldTools = document.querySelectorAll("#mbar .mtools");
     Array.prototype.forEach.call(oldTools, function (n) { n.remove(); });
@@ -3042,8 +3069,19 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
     Array.prototype.forEach.call(document.querySelectorAll("#arch-a button, #arch-b button"), function (b) {
       b.addEventListener("click", function () {
         var len = +b.getAttribute("data-len"), idx = +b.getAttribute("data-idx");
-        switchTab("practice");
-        startPractice(len, idx, "Archive · No. " + E.puzzleNo(idx));
+        var isToday = idx === E.dayIndex(new Date());
+        if (isToday) { if (isPhone()) { openDaily(kid() ? "k" : (len === 5 ? "m" : "w")); } else { ui.slot = kid() ? "k" : (len === 5 ? "m" : "w"); switchTab("daily"); } return; }
+        // past days are view-only: what you did, and the RUNGO. No replays (daily game).
+        var pz = kid() ? E.pick(4, idx) : E.pick(len, idx);
+        var bd = (E.st().boards || {})[E.dailyKey(len, idx)];
+        var played = bd && bd.done && bd.moves ? [pz[0]].concat(bd.moves) : null;
+        var path = E.rungoPath(pz[0], pz[1], len);
+        openModal("<h2>No. " + E.puzzleNo(idx) + "</h2>" +
+          '<p class="sub">' + pz[0].toUpperCase() + " to " + pz[1].toUpperCase() + " · " + len + " letters · " + E.prettyDate(new Date(Date.now() - (E.dayIndex(new Date()) - idx) * 86400000)) + "</p>" +
+          (played ? '<p class="note-line">Your climb · ' + (played.length - 1) + " rungs</p>" + ladderRecap(played, true) : '<p class="lede">You didn\u2019t play this one. Past ladders can\u2019t be replayed. Come back each day for a new one.</p>') +
+          '<p class="note-line">RUNGO · ' + (path.length - 1) + " rungs</p>" + ladderRecap(path, true) +
+          '<div class="modal-actions"><button class="btn" id="a-close">Close</button></div>');
+        $("a-close").addEventListener("click", closeModal);
       });
     });
   }
@@ -3224,13 +3262,10 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
     if (kid()) {
       var pk = E.pick(4, idx);
       daily.push({ act: "daily", t: "Daily ladder", s: "No. " + E.puzzleNo(idx) + " · " + pk[2] + " · par 6", ok: hist.k && hist.k.ok });
-      practice.push({ act: "practice4", t: "Practice", s: "Unlimited kid ladders" });
     } else {
       var p4 = E.pick(4, idx), p5 = E.pick(5, idx);
       daily.push({ act: "daily4", t: "Daily 4", s: "No. " + E.puzzleNo(idx) + " · " + p4[2] + " · par " + E.parFor(p4, idx), ok: hist.w && hist.w.ok });
       daily.push({ act: "daily5", t: "Daily 5", s: "No. " + E.puzzleNo(idx) + " · " + p5[2] + " · par " + E.parFor(p5, idx), ok: hist.m && hist.m.ok });
-      practice.push({ act: "practice4", t: "Practice 4", s: "Four letters" });
-      practice.push({ act: "practice5", t: "Practice 5", s: "Five letters" });
     }
     var firstOpen = -1;
     daily.forEach(function (r, i) { if (firstOpen < 0 && !r.ok) firstOpen = i; });
@@ -3241,10 +3276,6 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
         '<span class="mrow-s">' + r.s + "</span>" +
         '<span class="mrow-c">›</span></button>';
     }).join("");
-    html += '<div class="mgroup two">' + practice.map(function (r) {
-      return '<button class="mcell" data-act="' + r.act + '"><span class="mc-t">' + r.t + "</span>" +
-        '<span class="mc-s">' + r.s + "</span></button>";
-    }).join("") + "</div>";
     html += '<div class="mgroup three">' +
       '<button class="mcell" data-act="archive"><span class="mc-t">Archive</span><span class="mc-s">Last 60</span></button>' +
       '<button class="mcell" data-act="stats"><span class="mc-t">Stats</span><span class="mc-s">Numbers</span></button>' +
@@ -3498,18 +3529,12 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
     html += '<div class="rungo-reveal"><button class="btn ghost" id="l-rungo">See the RUNGO</button><div id="l-rungo-path" hidden></div></div>';
     html += '<div class="modal-actions">' +
       '<button class="btn ghost" id="l-back">Close</button>' +
-      '<button class="btn ghost" id="l-share">Share</button>' +
-      '<button class="btn" id="l-again">' + (g.o.mode === "practice" ? "New ladder" : "Practice instead") + "</button></div>";
+      '<button class="btn" id="l-share">Share</button></div>';
     openModal(html);
     $("l-back").addEventListener("click", closeModal);
     $("l-share").addEventListener("click", function () { openShare(g); });
     if ($("l-rungo")) $("l-rungo").addEventListener("click", function () { revealRungo(g, $("l-rungo"), $("l-rungo-path")); });
-    $("l-again").addEventListener("click", function () {
-      closeModal();
-      if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
-      if (isPhone()) { openPractice(g.len); return; }
-      switchTab("practice");
-    });
+
   };
 
   UI.showPath = function (path) {
