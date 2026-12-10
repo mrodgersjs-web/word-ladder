@@ -1797,6 +1797,29 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       s.uniqueWords = u;
     }
   }
+  function backfillBadges3(s, isKids) {
+    if (!s || s.badgeFill3) return;
+    s.badgeFill3 = 1;
+    var h = s.history || {}, slots = isKids ? ["k"] : ["w", "m"];
+    var days = Object.keys(h).filter(function (d) { return slots.some(function (k) { return h[d][k]; }); }).sort();
+    var best = 0, run = 0, prev = null;
+    days.forEach(function (d) {
+      var t = new Date(d + "T12:00:00").getTime();
+      run = (prev !== null && Math.round((t - prev) / 86400000) === 1) ? run + 1 : 1;
+      prev = t; if (run > best) best = run;
+    });
+    s.bestPlayStreak = Math.max(s.bestPlayStreak || 0, best);
+    var last = days[days.length - 1];
+    if (last) { s.lastPlayed = last; s.playStreak = (last === ds(new Date()) || last === yesterdayStr()) ? run : 0; }
+    var wr = 0, bw = 0;
+    days.forEach(function (d) { slots.forEach(function (k) { var r = h[d][k]; if (!r) return; if (r.ok) { wr++; if (wr > bw) bw = wr; } else wr = 0; }); });
+    s.winRun = wr; s.bestWinRun = Math.max(s.bestWinRun || 0, bw);
+    if (isKids) {
+      var u = s.uniqueWords || {}, b = s.boards || {};
+      Object.keys(b).forEach(function (key) { if (/^k4-/.test(key)) (b[key].moves || []).forEach(function (w) { u[w] = 1; }); });
+      s.uniqueWords = u;
+    }
+  }
   function backfillFinish(s) {
     if (!s || s.finish) return;
     var f = {}, d = s.deltas || {};
@@ -1859,6 +1882,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     var d = defaultStats();
     for (var k in d) if (!(k in p.stats[bucket])) p.stats[bucket][k] = d[k];
     backfillBadges(p.stats[bucket], bucket === "kids");
+    backfillBadges3(p.stats[bucket], bucket === "kids");
     return p.stats[bucket];
   }
   function setActive(id) { loadStore().active = id; saveStore(); }
@@ -1900,11 +1924,16 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       { id: "first", title: "First Ladder", desc: "Finish your first ladder.", target: 1, gold: false, icon: "climb", cur: function (s) { return s.solved; } },
       { id: "ten", title: "Ten Ladders", desc: "Finish 10 ladders.", target: 10, gold: false, icon: "stack", cur: function (s) { return s.solved; } },
       { id: "fifty", title: "Fifty Ladders", desc: "Finish 50 ladders.", target: 50, gold: false, icon: "legs", cur: function (s) { return s.solved; } },
-      { id: "streak7", title: "Seven Days", desc: "Play 7 days in a row.", target: 7, gold: false, icon: "flame", cur: function (s) { return s.bestStreak; } },
-      { id: "streak14", title: "Two Weeks", desc: "Play 14 days in a row.", target: 14, gold: true, icon: "flame", cur: function (s) { return s.bestStreak; } },
-      { id: "under25", title: "Crayon Master", desc: "Finish 25 ladders with no spare steps.", target: 25, gold: false, icon: "bolt", cur: function (s) { return s.exactPar + s.underPar; } },
-      { id: "clean10", title: "No Help", desc: "Finish 10 ladders without a hint.", target: 10, gold: false, icon: "shield", cur: function (s) { return s.noHintSolves; } },
-      { id: "words100", title: "Word Collector", desc: "Play 100 words that are real words.", target: 100, gold: false, icon: "book", cur: function (s) { return s.words; } }
+      { id: "hundred", title: "Hundred Ladders", desc: "Finish 100 ladders.", target: 100, gold: true, icon: "trophy", cur: function (s) { return s.solved; } },
+      { id: "streak7", title: "Seven Days", desc: "Play 7 days in a row.", target: 7, gold: false, icon: "flame", cur: function (s) { return s.bestPlayStreak || 0; } },
+      { id: "streak14", title: "Two Weeks", desc: "Play 14 days in a row.", target: 14, gold: true, icon: "flame", cur: function (s) { return s.bestPlayStreak || 0; } },
+      { id: "wins5", title: "Winning Streak", desc: "Finish 5 ladders in a row without running out of rungs.", target: 5, gold: false, icon: "double", cur: function (s) { return s.bestWinRun || 0; } },
+      { id: "rungo10", title: "RUNGO Star", desc: "Get 10 RUNGOs.", target: 10, gold: false, icon: "bolt", cur: function (s) { return s.rungos || 0; } },
+      { id: "under25", title: "Steady Climber", desc: "Finish 25 ladders at par or better (6 rungs or fewer).", target: 25, gold: false, icon: "target", cur: function (s) { return (s.exactPar || 0) + (s.underPar || 0); } },
+      { id: "clean10", title: "No Help", desc: "Finish 10 ladders without a hint or an undo.", target: 10, gold: false, icon: "shield", cur: function (s) { return s.cleanSolves || 0; } },
+      { id: "words100", title: "Word Collector", desc: "Collect 100 different words.", target: 100, gold: false, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } },
+      { id: "words150", title: "Word Explorer", desc: "Collect 150 different words.", target: 150, gold: false, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } },
+      { id: "words200", title: "Word Champion", desc: "Collect 200 different words.", target: 200, gold: true, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } }
     ]
   };
 
@@ -1968,6 +1997,14 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       }
       var h = s.history[today];
       if (h.w && h.m && h.w.ok && h.m.ok && !h.double) { h.double = 1; s.dailyDoubles = (s.dailyDoubles || 0) + 1; }
+      // play streak: any finished daily counts (solved or out of rungs)
+      if (s.lastPlayed !== today) {
+        s.playStreak = (s.lastPlayed === yesterdayStr()) ? (s.playStreak || 0) + 1 : 1;
+        s.lastPlayed = today;
+        if (s.playStreak > (s.bestPlayStreak || 0)) s.bestPlayStreak = s.playStreak;
+      }
+      // winning streak: ladders finished in a row, any number of rungs; running out resets it
+      if (res.ok) { s.winRun = (s.winRun || 0) + 1; if (s.winRun > (s.bestWinRun || 0)) s.bestWinRun = s.winRun; } else s.winRun = 0;
     }
 
     saveStore();
@@ -1997,7 +2034,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211y",
+    build: "RW-1211z",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2770,7 +2807,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     this.moves.push(w); if (!this.hintStack) this.hintStack = []; this.hintStack[this.moves.length - 1] = !!this.hintActive;
     var s = E.st();
     s.words = (s.words || 0) + 1;
-    if (!this.kid()) { if (!s.uniqueWords) s.uniqueWords = {}; s.uniqueWords[w] = 1; }
+    if (!s.uniqueWords) s.uniqueWords = {}; s.uniqueWords[w] = 1;   // each mode has its own stats, so Kids and Classic words stay separate
     this.committedRow = this.moves.length;
     this.commitAnim(w, this.moves.length);
     this.input = "";
