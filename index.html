@@ -1735,9 +1735,15 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     return p ? p.length - 1 : null;
   }
 
-  function scoreBreakdown(len, par, moves, hints, undos) {
+  function scoreBreakdown(len, par, moves, hints, undos, hinted) {
     var base = 100;   // same base for every game
-    var under = Math.max(0, par - moves), over = Math.max(0, moves - par);
+    hinted = Math.min(hinted || 0, moves);
+    // every rung was played by Hint: no points
+    if (moves > 0 && hinted >= moves) {
+      return { base: 0, bonus: 0, overPen: 0, undoPen: 0, hintPen: 0, total: 0, allHints: true };
+    }
+    // only rungs you typed yourself count toward beating par
+    var under = Math.max(0, par - moves - hinted), over = Math.max(0, moves - par);   // each hinted rung cancels one rung of under-par bonus
     var bonus = under * (MODE === "kids" ? 40 : 25), overPen = over * 10;
     var undoPen = (undos || 0) * 5, hintPen = (hints || 0) * 45;
     return { base: base, bonus: bonus, overPen: overPen, undoPen: undoPen, hintPen: hintPen,
@@ -1956,7 +1962,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211s",
+    build: "RW-1211t",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2236,13 +2242,14 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       this.moves = saved.moves || [];
       this.hints = saved.hints || 0;
       this.undos = saved.undos || 0;
+      this.hintStack = saved.hintStack || null;
       this.done = !!saved.done;
       this.failed = !!saved.failed;
       this.ts = saved.ts || 0;
       this.gain = saved.gain || 0;
       this.elapsed = saved.elapsed || 0;
       this.breakdown = saved.breakdown || null;
-      this.rungo = !!saved.rungo;
+      this.rungo = !(saved.undos) && !!saved.rungo;
       this.started = !!saved.started || this.done || this.failed || this.moves.length > 0;
     }
   }
@@ -2305,7 +2312,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   Game.prototype.save = function () {
     var s = E.st();
     if (!s.boards) s.boards = {};
-    s.boards[this.key] = { moves: this.moves.slice(), hints: this.hints, undos: this.undos,
+    s.boards[this.key] = { moves: this.moves.slice(), hints: this.hints, undos: this.undos, hintStack: (this.hintStack || []).slice(0, this.moves.length),
       done: this.done, failed: this.failed, rungo: !!this.rungo, ts: this.ts, gain: this.gain || 0, elapsed: this.timeMs(), started: this.started, breakdown: this.breakdown || null };
     E.saveStore();
   };
@@ -2725,7 +2732,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     if (this.moves.indexOf(w) !== -1) { this.flash("Already used on this ladder."); return; }
     if (!E.oneLetter(this.cur(), w)) { this.flash("Change exactly one letter from " + this.cur().toUpperCase() + "."); return; }
 
-    this.moves.push(w);
+    this.moves.push(w); if (!this.hintStack) this.hintStack = []; this.hintStack[this.moves.length - 1] = !!this.hintActive;
     var s = E.st();
     s.words = (s.words || 0) + 1;
     this.committedRow = this.moves.length;
@@ -2756,6 +2763,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   Game.prototype.undo = function () {
     if (!this.moves.length) return;
     this.moves.pop();
+    if (this.hintStack && this.hintStack.length > this.moves.length) { if (this.hintStack.pop()) this.hinted = Math.max(0, (this.hinted || 0) - 1); }
     this.undos++;
     this.input = "";
     this.hintActive = false;
@@ -2775,6 +2783,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     this.input = next;
     this.hintActive = true;
     this.hints++;
+    this.hinted = (this.hinted || 0) + 1;
     this.save();
     this.submit();
     if (!this.done && !this.failed) { this.msg = "Hint used: " + next.toUpperCase() + " (−45)."; this.msgKind = "info"; this.draw(); }
@@ -2791,7 +2800,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   Game.prototype.win = function () {
     this.stopClock();
     this.done = true;
-    var b = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos);
+    var b = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos, this.hintedRungs());
     this.breakdown = b;
     this.rungo = this.isRungo();
     this.gain = b.total;
@@ -2841,14 +2850,19 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     this._shortest = p ? p.length - 1 : (this.best || 99);
     return this._shortest;
   };
+  // rungs on the final ladder that the game played for you
+  Game.prototype.hintedRungs = function () {
+    if (this.hintStack) return this.hintStack.filter(Boolean).length;
+    return Math.min(this.hints || 0, this.moves.length);
+  };
   Game.prototype.isRungo = function () {
-    return !!this.done && !this.hints && this.moves.length <= this.shortest();
+    return !!this.done && !this.hints && !this.undos && this.moves.length <= this.shortest();
   };
 
   Game.prototype.showResult = function () {
     if (!window.WLUI) return;
     if (this.done) {
-      if (!this.breakdown) this.breakdown = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos);
+      this.breakdown = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos, this.hintedRungs());
       this.newMiles = [];
       window.WLUI.showWin(this, true);
     } else if (this.failed) {
@@ -3402,6 +3416,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
 
   function scoreRows(b) {
     var rows = [];
+    if (b.allHints) return '<div class="score-table"><div class="score-row total"><span>Total</span><b>0</b></div></div>';
     rows.push(["Base", "+" + b.base]);
     if (b.bonus) rows.push(["Under par", "+" + b.bonus]);
     if (b.overPen) rows.push(["Spare steps", "−" + b.overPen]);
@@ -3416,9 +3431,10 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
 
   function fmtTime(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
   // headline ladder (rungs vs par): RUNGO, Great Climb, Par, then the ladder-pun set
-  function shareHeadline(moves, par, ok, k, rungo) {
+  function shareHeadline(moves, par, ok, k, rungo, hints) {
     if (!ok) return k ? "So close! Try again tomorrow" : "Out of Rungs";
     if (rungo) return "RUNGO!";
+    if (hints) return "Solved with Hints";
     var d = moves - par;
     if (d <= -1) return "Great Climb!";
     if (d === 0) return "Par";
@@ -3436,11 +3452,11 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     var hitEmoji = k ? "\uD83D\uDFE6" : "\uD83D\uDFE8", blank = "\uD83D\uDFEA", win = "\uD83D\uDFE9", miss = "\uD83D\uDFE5";
     var ok = !!g.done, moves = g.moves.length, par = g.par, d = moves - par;
     var secs = Math.round((g.timeMs ? g.timeMs() : 0) / 1000);
-    var head = shareHeadline(moves, par, ok, k, g.rungo);
+    var head = shareHeadline(moves, par, ok, k, g.rungo, g.hints);
     var title = g.o && g.o.mode === "practice"
       ? (k ? "Rung Word Kids practice" : "Rung Word practice")
       : (k ? "Rung Word Kids #" : "Rung Word #") + E.puzzleNo(idx) + (k ? "" : " (" + g.len + " letters)");
-    var stepLine = "Rungs " + moves + "/" + par + " " + (d === 0 ? "(par)" : d < 0 ? "(" + d + ")" : "(+" + d + ")") + " \u00b7 Time " + fmtTime(secs);
+    var stepLine = "Rungs " + moves + "/" + par + " " + (d === 0 ? "(par)" : d < 0 ? "(" + d + ")" : "(+" + d + ")") + (g.hints ? " \u00b7 " + g.hints + (g.hints === 1 ? " hint" : " hints") : "") + " \u00b7 Time " + fmtTime(secs);
     var rows = [blank.repeat ? blank.repeat(g.len) : new Array(g.len + 1).join(blank)];
     g.moves.forEach(function (w, i) {
       var r = "";
@@ -3555,9 +3571,10 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     var words = [g.start].concat(g.moves);
     var html = tag +
       (g.rungo ? '<div class="rungo-badge">RUNGO</div>' : "") +
-      "<h2>" + shareHeadline(g.moves.length, g.par, true, kidMode, g.rungo) + "</h2>" +
+      "<h2>" + shareHeadline(g.moves.length, g.par, true, kidMode, g.rungo, g.hints) + "</h2>" +
       '<p class="sub">' + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " rungs · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + "</p>" +
       ladderRecap(words) +
+      (g.breakdown && g.breakdown.allHints ? '<p class="lede center">The hints did the climbing. Try it yourself tomorrow!</p>' : "") +
       (g.breakdown ? scoreRows(g.breakdown) : "");
 
     if (!g.rungo) {
@@ -3631,7 +3648,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       ["Press " + ("Go"), "Type the whole word, then press " + ("Go") + " to send it."],
       [k ? "Blue = right spot" : "Gold = right spot", "That letter is already where it belongs in the final word."],
       ["Par", k ? "Par is 6, and you get up to 9 rungs. Every ladder can be done in fewer than 6." : "Par is one step more than the shortest climb."],
-      ["Points", "Every game starts at 100. Each rung under par earns " + (k ? "+40" : "+25") + ". Over par −10, undo −5, hint −45."],
+      ["Points", "Every game starts at 100. Each rung you climb under par earns " + (k ? "+40" : "+25") + ". Over par −10, undo −5, hint −45. Hinted rungs don\u2019t earn the under-par bonus, and hints or undos rule out a RUNGO."],
       ["Clock", "Counts up from GO. Fastest climbs go on your share card."]
     ];
     openModal("<h2>How to play</h2>" +
