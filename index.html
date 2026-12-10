@@ -1810,7 +1810,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210y",
+    build: "RW-1210z",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2724,7 +2724,6 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
     });
     if (!best) return null;
     var t = best.def;
-    if (t.length > 140) t = t.slice(0, 137).replace(/[ ,;:][^ ]*$/, "") + "…";
     var audio = null;
     (entries || []).forEach(function (en) { (en.phonetics || []).forEach(function (p) { if (!audio && p.audio) audio = p.audio; }); });
     return { pos: best.pos, def: t, audio: audio };
@@ -2744,8 +2743,21 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
   function getDef(word) {
     if (KID_BLOCK[word]) return Promise.resolve({ none: true });
     var k = KDEF[word];
-    if (!k) return Promise.resolve({ none: true });
-    var d = { pos: k[0], def: k[1], audio: null };
+    if (!k) {
+      // not in the kids list: fall back to the regular dictionary, same safety filter
+      if (DEF_CACHE[word] && DEF_CACHE[word].full) return Promise.resolve(DEF_CACHE[word].full);
+      return fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word))
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .catch(function () { return null; })
+        .then(function (j) {
+          if (j === null) return { offline: true };
+          var f = friendlyDef(j);
+          var res = f ? { pos: f.pos, def: f.def, audio: f.audio, src: "std" } : { none: true };
+          DEF_CACHE[word] = { full: res, audio: f ? f.audio : null };
+          return res;
+        });
+    }
+    var d = { pos: k[0], def: k[1], audio: null, src: "kids" };
     if (DEF_CACHE[word] && DEF_CACHE[word].audio !== undefined) { d.audio = DEF_CACHE[word].audio; return Promise.resolve(d); }
     return fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word))
       .then(function (r) { return r.ok ? r.json() : []; })
@@ -2789,7 +2801,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
       body.innerHTML = (d.pos ? '<span class="wp-pos">' + d.pos + "</span>" : "") +
         '<p class="wp-def">' + esc(parts.first) + (parts.dots ? '<span class="wp-dots">…</span>' : "") + (parts.rest ? ' <span class="wp-rest" hidden>' + esc(parts.rest) + '</span>' : "") + "</p>" +
         (parts.rest ? '<button class="wp-more">More</button>' : "") +
-        '<p class="wp-credit">Definitions from Simple English Wiktionary (CC BY-SA)</p>';
+        '<p class="wp-credit">' + (d.src === "std" ? "Definition from the Free Dictionary API (Wiktionary, CC BY-SA)" : "Definitions from Simple English Wiktionary (CC BY-SA)") + "</p>";
       var mb = body.querySelector(".wp-more");
       if (mb) mb.onclick = function () { var r = body.querySelector(".wp-rest"); var open = r.hidden; r.hidden = !open; var dd = body.querySelector(".wp-dots"); if (dd) dd.hidden = open; mb.textContent = open ? "Less" : "More"; };
     });
