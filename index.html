@@ -1970,7 +1970,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211u",
+    build: "RW-1211v",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3671,7 +3671,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
 
   // ---------- tutorial ----------
   var TUT = {
-    classic: { from: "rung", to: "word", par: 6, route: ["rung", "rang", "rand", "wand", "ward", "word"], cls: "hit", name: "gold" },
+    classic: { from: "word", to: "game", par: 6, route: ["word", "ward", "ware", "care", "came", "game"], cls: "hit", name: "gold" },
     kids: { from: "word", to: "game", par: 6, route: ["word", "ward", "ware", "care", "came", "game"], cls: "hit", name: "blue" }
   };
   function tutCells(word, target, kind, hitsOn) {
@@ -3707,7 +3707,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     var base = 100, best = T.route.length - 1, bonus = (T.par - best) * (k ? 40 : 25);
     return [
       { t: "Climb the ladder", d: "Start on the bottom rung at " + Up(T.from) + ". Climb to " + Up(T.to) + " at the top.", v: tutLadder(T, 0, { blank: true }) },
-      { t: "Change one letter", d: Up(T.from) + " becomes " + Up(T.route[1]) + ". Only one letter changes each step.", v: tutLadder(T, 0, { typing: T.route[1] }) },
+      { t: "Change one letter", d: Up(T.from) + " becomes " + Up(T.route[1]) + ". Only one letter changes each rung.", v: tutLadder(T, 0, { typing: T.route[1] }) },
       { t: "Press " + key + " to send it", d: "Type the whole word, then press " + key + ". Nothing is sent until you do.", v: tutLadder(T, 1, {}) + '<div class="tkey">' + key + "</div>" },
       (function () {
         var phone = window.innerWidth <= 640;
@@ -3720,14 +3720,13 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       })(),
       { t: (k ? "Blue" : "Gold") + " = right spot", d: "A letter already where it belongs in " + Up(T.to) + " turns " + T.name + ". Keep it and change the others.", v: tutLadder(T, 3, { hits: true }) + '<div class="tlegend"><span class="tc t-hit">' + Up(T.to.charAt(T.to.length - 1)) + "</span> right spot <span class=\"tc t-lock\">X</span> still to change</div>" },
       { t: "Solved!", d: Up(T.from) + " to " + Up(T.to) + " in " + best + " rungs.", v: tutLadder(T, T.route.length - 2, { hits: true, solved: true }) },
-      { t: "RUNGO for points", d: k
-          ? "Par is " + T.par + ". Every game starts at 100. Each rung under par earns +25, and a perfect climb (RUNGO) earns +50."
-          : "Par is " + T.par + ". Every game starts at 100. A perfect climb is a RUNGO: +25, the only way above 100.", v:
-          '<table class="tscore"><tr><td>Base</td><td>100</td></tr>' +
-          "<tr><td>RUNGO (" + best + " rungs, no hints or undos)</td><td>+" + (k ? 50 : 25) + "</td></tr>" +
-          (k ? "<tr><td>Each rung under par (not a RUNGO)</td><td>+25</td></tr>" : "") +
-          "<tr><td>Each rung over par</td><td>−10</td></tr><tr><td>Undo</td><td>−5</td></tr><tr><td>Hint</td><td>−45</td></tr>" +
-          '<tr class="tot"><td>This climb</td><td>' + (100 + (k ? 50 : 25)) + "</td></tr></table>" },
+      { t: "How points work", d: k ? "Par is 6. Hints or undos rule out a RUNGO." : "Par is one rung more than the shortest climb. Hints or undos rule out a RUNGO.", v:
+          '<table class="tscore">' +
+          "<tr><td>Every game starts at</td><td>100</td></tr>" +
+          "<tr><td>RUNGO (perfect climb)</td><td>+" + (k ? 50 : 25) + "</td></tr>" +
+          (k ? "<tr><td>Each rung under par</td><td>+25</td></tr>" : "") +
+          "<tr><td>Each rung over par</td><td>−10</td></tr><tr><td>Each undo</td><td>−5</td></tr><tr><td>Each hint</td><td>−45</td></tr>" +
+          "</table>" },
       { t: "3, 2, 1, GO!", d: "Each puzzle shows its par, then counts down. Your clock starts on GO.", v: '<div class="tgo"><div class="go-par">PAR <b>' + T.par + '</b></div><div class="go-n">GO!</div></div>' }
     ];
   }
