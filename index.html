@@ -1420,6 +1420,15 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt .ch{color:#111!important}
 body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="goal"] .ch{color:#3CC46A!important}
 body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="solved"] .ch{color:#fff!important;-webkit-text-stroke:.16em #111;paint-order:stroke fill}
 
+/* ---- Stats: streak on top, Combined / 4L / 5L toggle ---- */
+#stat-top{margin-bottom:10px}
+#stat-top .stat-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat-note{font-size:11.5px;margin:6px 0 10px;opacity:.75}
+.stat-seg{display:flex;border:1px solid var(--line,#D9D2C3);border-radius:999px;padding:3px;margin:0 0 10px;background:var(--paper,#fff)}
+.stat-seg button{flex:1;border:0;background:transparent;font:800 13px var(--ui,system-ui);padding:8px 0;border-radius:999px;color:var(--ink-3,#6b6b6b);cursor:pointer;min-height:36px}
+.stat-seg button.on{background:#103C3A;color:#FBF3E2}
+
+@media(min-width:641px){.stat-seg{max-width:360px}#stat-top .stat-grid.two{max-width:360px}}
 </style>
 </head>
 <header class="top">
@@ -1970,7 +1979,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211v",
+    build: "RW-1211w",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3187,66 +3196,108 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   }
 
   // ---------- stats ----------
+  // per-size numbers are rebuilt from the daily history (history[day].w = Daily 4, .m = Daily 5)
+  function sizeStats(s, len) {
+    var slot = len === 4 ? "w" : "m", h = s.history || {};
+    var o = { played: 0, solved: 0, points: 0, rungos: 0, timeSum: 0, timeCount: 0, fastest: 0, moveSum: 0, parSum: 0, failed: 0,
+      finish: { rungo: 0, under: 0, par: 0, p1: 0, p2: 0, p3: 0, out: 0 } };
+    Object.keys(h).forEach(function (day) {
+      var r = h[day] && h[day][slot];
+      if (!r) return;
+      o.played++;
+      if (!r.ok) { o.failed++; o.finish.out++; return; }
+      o.solved++;
+      o.points += r.gain || 0;
+      o.moveSum += r.m || 0; o.parSum += r.par || 0;
+      if (r.t > 1) { o.timeSum += r.t; o.timeCount++; if (!o.fastest || r.t < o.fastest) o.fastest = r.t; }
+      var d = (r.m || 0) - (r.par || 0);
+      if (r.r) { o.rungos++; o.finish.rungo++; }
+      else if (d <= 0) o.finish.par++;
+      else o.finish[d >= 3 ? "p3" : "p" + d]++;
+    });
+    return o;
+  }
+
   function renderStats() {
     var s = E.st();
-    var played = s.played || 0, solved = s.solved || 0;
-    var rate = played ? Math.round((solved / played) * 100) : 0;
-    var avgMoves = s.solved ? (s.moveSum / s.solved) : 0;
-    var avgPar = s.solved ? (s.parSum / s.solved) : 0;
-    var avgTime = s.timeCount ? Math.round(s.timeSum / s.timeCount) : 0;
+    var kidMode = kid();
+    var view = kidMode ? "all" : (function () { try { return localStorage.getItem("wl_stat_view") || "all"; } catch (e) { return "all"; } })();
+    if (view !== "4" && view !== "5") view = "all";
+
+    // the numbers this view shows
+    var n;
+    if (view === "all") {
+      n = { played: s.played || 0, solved: s.solved || 0, points: s.points || 0, rungos: s.rungos || 0,
+        timeSum: s.timeSum || 0, timeCount: s.timeCount || 0, fastest: s.fastest || 0,
+        moveSum: s.moveSum || 0, parSum: s.parSum || 0, finish: s.finish ? JSON.parse(JSON.stringify(s.finish)) : {} };
+      n.finish.out = n.finish.out || s.failed || 0;
+    } else n = sizeStats(s, +view);
+    var rate = n.played ? Math.round((n.solved / n.played) * 100) : 0;
+    var avgMoves = n.solved ? (n.moveSum / n.solved) : 0;
+    var avgPar = n.solved ? (n.parSum / n.solved) : 0;
+    var avgTime = n.timeCount ? Math.round(n.timeSum / n.timeCount) : 0;
 
     function stat(v, k, hot) {
       return '<div class="stat' + (hot ? " hot" : "") + '"><div class="v">' + v + '</div><div class="k">' + k + "</div></div>";
     }
+    // streak sits above the toggle: it counts any daily
+    var top = $("stat-top");
+    if (!top) { top = document.createElement("div"); top.id = "stat-top"; $("stat-grid").parentNode.insertBefore(top, $("stat-grid")); }
+    top.innerHTML = '<div class="stat-grid two">' + stat(num(E.liveStreak(s)), "day streak", true) + stat(num(s.bestStreak || 0), "best streak") + "</div>" +
+      (kidMode ? "" :
+        '<p class="note-line center stat-note">Your streak counts any day you solve a Daily 4 or Daily 5.</p>' +
+        '<div class="seg stat-seg" role="tablist" aria-label="Show stats for">' +
+        [["all", "Combined"], ["4", "4L"], ["5", "5L"]].map(function (b) {
+          return '<button role="tab" data-v="' + b[0] + '" aria-selected="' + (view === b[0]) + '" class="' + (view === b[0] ? "on" : "") + '">' + b[1] + "</button>";
+        }).join("") + "</div>");
+    Array.prototype.forEach.call(top.querySelectorAll(".stat-seg button"), function (b) {
+      b.addEventListener("click", function () {
+        try { localStorage.setItem("wl_stat_view", b.getAttribute("data-v")); } catch (e) {}
+        renderStats();
+      });
+    });
+
     $("stat-grid").innerHTML =
-      stat(num(E.liveStreak(s)), "day streak", true) +
-      stat(num(s.bestStreak || 0), "best streak") +
-      stat(num(played), "ladders played") +
+      stat(num(n.played), "ladders played") +
       stat(rate + "%", "win rate") +
-      stat(num(s.rungos || 0), "RUNGOs", true) +
-      stat(num(solved), "solved") +
-      stat(num(s.points), "points") +
-      stat(s.fastest ? s.fastest + "s" : "—", "fastest solve") +
+      stat(num(n.rungos), "RUNGOs", true) +
+      stat(num(n.solved), "solved") +
+      stat(num(n.points), "points") +
+      stat(n.fastest ? n.fastest + "s" : "—", "fastest solve") +
       stat(avgTime ? avgTime + "s" : "—", "avg solve time");
 
-    var kidMode = kid();
-    // finish buckets in share-card language; older solves (before buckets existed) are mapped from their par deltas
-    var fin = s.finish ? JSON.parse(JSON.stringify(s.finish)) : {};
-    if (false) {
-      var dmap = s.deltas || {};
-      Object.keys(dmap).forEach(function (k) {
-        var n = parseInt(k, 10), c = dmap[k] || 0;
-        var key = n < 0 ? "under" : (n === 0 ? "par" : (n >= 3 ? "p3" : "p" + n));
-        fin[key] = (fin[key] || 0) + c;
-      });
-      fin.rungo = Math.min(s.rungos || 0, fin.under || 0);
-      fin.under = Math.max(0, (fin.under || 0) - fin.rungo);
-      fin.out = s.failed || 0;
-    }
+    var fin = n.finish || {};
     var rows = [
       ["RUNGO!", fin.rungo || 0, "rungo"],
       kidMode ? ["Great Climb", fin.under || 0, "best"] : null,
-      ["Par", fin.par || 0, "best"],
+      ["Par", (fin.par || 0) + (kidMode ? 0 : (fin.under || 0)), "best"],
       ["One Step Extra", fin.p1 || 0, ""],
       ["Scenic Route", fin.p2 || 0, ""],
       ["Long Way Up", fin.p3 || 0, ""],
       [kidMode ? "So close" : "Out of Rungs", fin.out || 0, "out"]
-    ];
-    rows = rows.filter(Boolean);
-    if (!kidMode && fin.under) { rows[1][1] = (rows[1][1] || 0) + fin.under; }
+    ].filter(Boolean);
     var mxD = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
-    function barRow(lab, n, cls) {
+    function barRow(lab, c, cls) {
       return '<div class="bar' + (cls ? " " + cls : "") + '"><span class="lab">' + lab + '</span>' +
-        '<span class="track"><i class="fill" style="width:' + (n / mxD * 100) + '%"></i></span>' +
-        '<span class="num">' + n + '</span></div>';
+        '<span class="track"><i class="fill" style="width:' + (c / mxD * 100) + '%"></i></span>' +
+        '<span class="num">' + c + '</span></div>';
     }
     $("bar-move").innerHTML = rows.map(function (r) { return barRow(r[0], r[1], r[2]); }).join("");
+    var fh = document.querySelector("#bar-move") && document.querySelector("#bar-move").parentNode.querySelector(".card-h h3");
+    if (fh) fh.textContent = kidMode || view === "all" ? "How you finish" : "How you finish · " + view + "L";
 
-    $("bar-len").innerHTML =
-      '<div class="bar best"><span class="lab">4 letters</span><span class="track"><i class="fill" style="width:' + (((s.fourSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fourSolved || 0) + "</span></div>" +
-      (kid() ? "" :
-        '<div class="bar"><span class="lab">5 letters</span><span class="track"><i class="fill" style="width:' + (((s.fiveSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fiveSolved || 0) + "</span></div>") +
-      '<p class="note-line">Average ' + (avgMoves ? avgMoves.toFixed(1) : "—") + " rungs against a par of " + (avgPar ? avgPar.toFixed(1) : "—") + " across solved ladders.</p>";
+    var lenCard = $("bar-len").closest(".card");
+    if (kidMode || view === "all") {
+      if (lenCard) lenCard.style.display = "";
+      $("bar-len").innerHTML =
+        '<div class="bar best"><span class="lab">4 letters</span><span class="track"><i class="fill" style="width:' + (((s.fourSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fourSolved || 0) + "</span></div>" +
+        (kidMode ? "" :
+          '<div class="bar"><span class="lab">5 letters</span><span class="track"><i class="fill" style="width:' + (((s.fiveSolved || 0) / Math.max(s.fourSolved || 0, s.fiveSolved || 0, 1)) * 100) + '%"></i></span><span class="num">' + (s.fiveSolved || 0) + "</span></div>") +
+        '<p class="note-line">Average ' + (avgMoves ? avgMoves.toFixed(1) : "—") + " rungs against a par of " + (avgPar ? avgPar.toFixed(1) : "—") + " across solved ladders.</p>";
+    } else {
+      if (lenCard) lenCard.style.display = "";
+      $("bar-len").innerHTML = '<p class="note-line">Daily ' + view + " only. Average " + (avgMoves ? avgMoves.toFixed(1) : "—") + " rungs against a par of " + (avgPar ? avgPar.toFixed(1) : "—") + ".</p>";
+    }
 
     var hist = s.history || {}, cells = [], today = new Date();
     var start = new Date(today.getTime());
