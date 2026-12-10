@@ -1276,6 +1276,26 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
 
 .go-climb{font:700 11px var(--ui,system-ui);letter-spacing:.06em;opacity:.7;margin-top:2px}
 
+/* phone menu: footer buttons sit right under the menu, never behind the browser toolbar */
+@media(max-width:640px){
+  #view-menu .mfoot{margin-top:14px!important;position:static}
+  #view-menu.on{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  #view-menu .mnext{margin-top:10px}
+}
+
+/* tutorial: show the upward climb */
+.tclimb{display:flex;align-items:stretch;gap:10px}
+.tarrow{width:4px;border-radius:2px;background:linear-gradient(to top,rgba(233,180,76,.15),#E9B44C);position:relative;margin:6px 0}
+.tarrow::before{content:"";position:absolute;left:50%;top:-8px;transform:translateX(-50%);border:7px solid transparent;border-bottom:9px solid #E9B44C;border-top:0}
+.tl-row{display:flex;align-items:center;gap:6px}
+.tl-tag{font:800 10px var(--ui,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);width:34px}
+.tlad > .trow{margin-right:40px}
+body[data-mode="kids"] .tarrow{background:linear-gradient(to top,rgba(47,107,255,.15),#2F6BFF)}
+body[data-mode="kids"] .tarrow::before{border-bottom-color:#2F6BFF}
+body[data-mode="kids"][data-kskin="chalk"] .tarrow{background:linear-gradient(to top,rgba(247,215,116,.15),#F7D774)}
+body[data-mode="kids"][data-kskin="chalk"] .tarrow::before{border-bottom-color:#F7D774}
+body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
+
 </style>
 </head>
 <header class="top">
@@ -1812,7 +1832,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211a",
+    build: "RW-1211b",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3368,7 +3388,11 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
     if (opts.typing) rows.push(tutCells(opts.typing, T.to, "cur"));
     if (opts.solved) rows.push(tutCells(T.to, T.to, "done"));
     else { if (opts.blank) rows.push(tutCells("    ".slice(0, T.to.length), T.to, "empty")); rows.push(tutCells(T.to, T.to, "goal")); }
-    return '<div class="tlad">' + rows.reverse().join("") + "</div>";
+    rows.reverse();
+    // label the goal (top) and start (bottom), with an arrow showing the climb
+    rows[0] = '<div class="tl-row">' + rows[0] + '<span class="tl-tag">' + (opts.solved ? "done!" : "goal") + '</span></div>';
+    rows[rows.length - 1] = '<div class="tl-row">' + rows[rows.length - 1] + '<span class="tl-tag">start</span></div>';
+    return '<div class="tclimb"><div class="tarrow" aria-hidden="true"></div><div class="tlad">' + rows.join("") + "</div></div>";
   }
   function tutSlides() {
     var k = kid(), T = k ? TUT.kids : TUT.classic, key = "Go";
