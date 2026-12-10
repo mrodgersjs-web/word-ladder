@@ -1398,6 +1398,12 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
 /* menu: Archive / Stats / Badges in one row now that Practice is gone */
 @media(max-width:640px){#view-menu .mgroup.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#view-menu .mgroup.three .mcell{min-width:0}}
 
+/* phones: every scrolling page (Stats, Badges, Archive) can scroll its last card clear of the browser toolbar / home bar */
+@media(max-width:640px){
+  #view-stats.on,#view-mile.on,#view-archive.on{flex:0 0 auto;min-height:auto}
+  #view-stats.on::after,#view-mile.on::after,#view-archive.on::after{content:"";display:block;flex:0 0 auto;height:calc(110px + env(safe-area-inset-bottom))}
+}
+
 </style>
 </head>
 <header class="top">
@@ -1934,7 +1940,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211k",
+    build: "RW-1211l",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
