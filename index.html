@@ -1940,7 +1940,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211o",
+    build: "RW-1211p",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2709,13 +2709,13 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
     if (!path || path.length < 2) { this.flash("No route from here. Try Undo."); return; }
     var next = path[1];
     if (this.moves.indexOf(next) !== -1) { this.flash("That hint is already on your ladder. Undo once."); return; }
+    // hint fills the word and locks it in automatically (no Go press needed)
     this.input = next;
     this.hintActive = true;
     this.hints++;
-    this.msg = "Hint filled in: " + next.toUpperCase() + ". Press the arrow to step onto it.";
-    this.msgKind = "info";
     this.save();
-    this.draw();
+    this.submit();
+    if (!this.done && !this.failed) { this.msg = "Hint used: " + next.toUpperCase() + " (−45)."; this.msgKind = "info"; this.draw(); }
   };
 
   Game.prototype.restart = function () {
@@ -3623,8 +3623,8 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
         var phone = window.innerWidth <= 640;
         var bar = '<div class="tbar"><span class="tb-back">‹</span><span class="tb-tools"><span class="tb-btn tb-hot">↶ Undo</span><span class="tb-btn">Hint</span></span><span class="tb-clock">0:42</span></div>';
         return { t: "Undo and Hint", d: phone
-          ? "They live at the top of the screen, away from the keys. Undo takes back your last word (−5). Hint fills in the next step (−45)."
-          : "They sit under the ladder. Undo takes back your last word (−5). Hint fills in the next step (−45).",
+          ? "They live at the top of the screen, away from the keys. Undo takes back your last word (−5). Hint plays the next word for you (−45)."
+          : "They sit under the ladder. Undo takes back your last word (−5). Hint plays the next word for you (−45).",
           v: (phone ? bar + '<div class="tbar-arrow">↑ top of the screen</div>' : "") + tutLadder(T, 1, {}) +
              (phone ? "" : '<div class="tbar tbar-desk"><span class="tb-btn tb-hot">Undo −5</span><span class="tb-btn">Hint −45</span></div>') };
       })(),
