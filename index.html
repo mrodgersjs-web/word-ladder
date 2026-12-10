@@ -1072,6 +1072,15 @@ body[data-mode="kids"][data-kskin="whiteboard"] .cell.amber.hit{background:#2F6B
 
 .toast{top:calc(64px + env(safe-area-inset-top))!important;bottom:auto!important}
 
+/* share sheet readability + tally line */
+.share-btn span:last-child{color:var(--ink,#103C3A)}
+body[data-mode="kids"][data-kskin="chalk"] .share-btn{background:rgba(255,255,255,.1);border:1.5px solid rgba(244,241,230,.45)}
+body[data-mode="kids"][data-kskin="chalk"] .share-btn span:last-child{color:#FFFFFF}
+.share-card .sc-r.sc-tally{font-size:13px;letter-spacing:0;font-weight:800;margin-top:6px}
+.modal-actions{flex-wrap:wrap}
+
+body[data-mode="kids"][data-kskin="chalk"] .share-btn[data-share="x"] .share-ic,body[data-mode="kids"][data-kskin="chalk"] .share-btn[data-share="threads"] .share-ic{color:#fff;filter:invert(1) brightness(2)}
+
 </style>
 </head>
 <header class="top">
@@ -1562,7 +1571,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .cell.amber.hit{background:#2F6B
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210l",
+    build: "RW-1210m",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2807,7 +2816,9 @@ body[data-mode="kids"][data-kskin="whiteboard"] .cell.amber.hit{background:#2F6B
     ];
   }
 
+  var shareFrom = null;
   function openShare(g) {
+    shareFrom = g && (g.done || g.failed) ? g : null;
     var text = shareText(g);
     if (navigator.share && isPhone()) {
       navigator.share({ title: "Rung Word", text: text.replace(SHARE_URL, "").trim(), url: SHARE_URL })
@@ -2830,9 +2841,10 @@ body[data-mode="kids"][data-kskin="whiteboard"] .cell.amber.hit{background:#2F6B
           '<span class="share-ic">' + SHARE_ICONS[l.id] + "</span><span>" + l.label + "</span></a>";
       }).join("") +
       "</div>" +
-      '<div class="share-preview share-card">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").split("\n").map(function (l, i) { return '<div class="' + (i === 0 ? "sc-h" : i === 1 ? "sc-t" : i === 2 ? "sc-s" : "sc-r") + '">' + l + "</div>"; }).join("") + "</div>" +
+      '<div class="share-preview share-card">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").split("\n").map(function (l, i) { return '<div class="' + (i === 0 ? "sc-h" : i === 1 ? "sc-t" : i === 2 ? "sc-s" : (/^RUNGOs:/.test(l) ? "sc-r sc-tally" : "sc-r")) + '">' + l + "</div>"; }).join("") + "</div>" +
       '<div class="modal-actions">' +
       '<button class="btn ghost" id="s-copy">Copy text</button>' +
+      (shareFrom ? '<button class="btn ghost" id="s-back">Back</button>' : '') +
       (navigator.share && !isPhone() ? '<button class="btn" id="s-native">Device share</button>' : '<button class="btn" id="s-close">Done</button>') +
       "</div>";
     openModal(html);
@@ -2845,7 +2857,8 @@ body[data-mode="kids"][data-kskin="whiteboard"] .cell.amber.hit{background:#2F6B
         navigator.share({ title: "Rung Word", text: text.replace(SHARE_URL, "").trim(), url: SHARE_URL }).catch(function () {});
       });
     }
-    if ($("s-close")) $("s-close").addEventListener("click", closeModal);
+    if ($("s-close")) $("s-close").addEventListener("click", function () { if (shareFrom) { var g0 = shareFrom; shareFrom = null; g0.showResult(); } else closeModal(); });
+    if ($("s-back")) $("s-back").addEventListener("click", function () { var g0 = shareFrom; shareFrom = null; g0.showResult(); });
   }
 
   UI.showWin = function (g, revisit) {
@@ -2879,7 +2892,7 @@ body[data-mode="kids"][data-kskin="whiteboard"] .cell.amber.hit{background:#2F6B
       : (g.len === 4 && !kidMode ? "Play the daily 5" : (kidMode ? "Done for today" : "Done for today"));
     if (revisit) html = '<p class="revisit">Already solved today. Share it again any time.</p>' + html;
     html += '<div class="modal-actions">' +
-      (revisit ? '<button class="btn ghost" id="m-close">Close</button>' : '') +
+      '<button class="btn ghost" id="m-close">Close</button>' +
       '<button class="btn ghost" id="m-share">Share</button>' +
       '<button class="btn" id="m-next">' + nextLabel + "</button></div>";
 
