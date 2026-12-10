@@ -1592,6 +1592,11 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
     for (var i = 0; i < s.profiles.length; i++) if (s.profiles[i].id === s.active) return migrate(s.profiles[i]);
     return migrate(s.profiles[0]);
   }
+  function liveStreak(s) {
+    if (!s || !s.lastDaily) return 0;
+    var t = ds(new Date());
+    return (s.lastDaily === t || s.lastDaily === yesterdayStr()) ? (s.streak || 0) : 0;
+  }
   function st() {
     var p = profile(), bucket = MODE === "kids" ? "kids" : "classic";
     if (!p.stats[bucket]) p.stats[bucket] = defaultStats();
@@ -1695,14 +1700,12 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
       if (!s.history) s.history = {};
       s.history[today] = s.history[today] || {};
       s.history[today][slot] = { m: res.moves, par: res.par, ok: !!res.ok, gain: res.gain || 0, t: res.secs || 0, r: !!res.rungo, h: res.hints || 0, u: res.undos || 0 };
-      if (slot !== "w") {
-        if (res.ok) {
-          if (s.lastDaily !== today) {
-            s.streak = (s.lastDaily === yesterdayStr()) ? (s.streak || 0) + 1 : 1;
-            if (s.streak > (s.bestStreak || 0)) s.bestStreak = s.streak;
-            s.lastDaily = today;
-          }
-        } else { s.streak = 0; s.lastDaily = ""; }
+      // streak: a day counts if ANY daily is solved that day (Daily 4 or Daily 5; Kids daily).
+      // A failed daily never breaks it on its own; only a day with no solve does.
+      if (res.ok && s.lastDaily !== today) {
+        s.streak = (s.lastDaily === yesterdayStr()) ? (s.streak || 0) + 1 : 1;
+        if (s.streak > (s.bestStreak || 0)) s.bestStreak = s.streak;
+        s.lastDaily = today;
       }
       var h = s.history[today];
       if (h.w && h.m && h.w.ok && h.m.ok && !h.double) { h.double = 1; s.dailyDoubles = (s.dailyDoubles || 0) + 1; }
@@ -1735,7 +1738,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210t",
+    build: "RW-1210u",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1743,7 +1746,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
     optimalPath: optimalPath, rungoPath: rungoPath, parFrom: parFrom, scoreBreakdown: scoreBreakdown,
     loadStore: loadStore, saveStore: saveStore, profile: profile, st: st,
     setActive: setActive, addProfile: addProfile, renameProfile: renameProfile, removeProfile: removeProfile,
-    defaultStats: defaultStats, exportCode: exportCode, importCode: importCode, dailyKey: dailyKey, yesterdayStr: yesterdayStr, record: record,
+    defaultStats: defaultStats, liveStreak: liveStreak, exportCode: exportCode, importCode: importCode, dailyKey: dailyKey, yesterdayStr: yesterdayStr, record: record,
     milestoneList: milestoneList, milestoneState: milestoneState, unlockedCount: unlockedCount,
     totalMilestones: totalMilestones, lsGet: lsGet, lsSet: lsSet
   };
@@ -2540,7 +2543,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
 
   function refreshHeader() {
     var s = E.st(), p = E.profile();
-    $("streak-n").textContent = s.streak || 0;
+    $("streak-n").textContent = E.liveStreak(s);
     $("pts-n").textContent = num(s.points);
     var av = $("btn-avatar");
     av.textContent = (p.name || "Y").trim().charAt(0).toUpperCase();
@@ -2684,7 +2687,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
       return '<div class="stat' + (hot ? " hot" : "") + '"><div class="v">' + v + '</div><div class="k">' + k + "</div></div>";
     }
     $("stat-grid").innerHTML =
-      stat(num(s.streak || 0), "day streak", true) +
+      stat(numE.liveStreak(s), "day streak", true) +
       stat(num(s.bestStreak || 0), "best streak") +
       stat(num(played), "ladders played") +
       stat(rate + "%", "win rate") +
@@ -2875,7 +2878,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
       "</div>";
     $("m-list").innerHTML = html;
     paintTag();
-    var mx = "<span>Streak <b>" + (st.streak || 0) + "</b></span>" +
+    var mx = "<span>Streak <b>" + E.liveStreak(st) + "</b></span>" +
       "<span>Points <b>" + num(st.points) + "</b></span>" +
       "<span>Player <b>" + (E.profile().name || "You") + "</b></span>";
     var ax = window.WLMobileAudit ? window.WLMobileAudit() : null;
@@ -2941,7 +2944,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
     if (!g || !g.start) {
       // no active game: plain daily summary
       var s0 = E.st();
-      return (k ? "Rung Word Kids" : "Rung Word") + " #" + E.puzzleNo(idx) + "\n" + num(s0.points) + " points" + (s0.streak > 1 ? " · " + s0.streak + "-day streak" : "") + "\n" + SHARE_URL;
+      return (k ? "Rung Word Kids" : "Rung Word") + " #" + E.puzzleNo(idx) + "\n" + num(s0.points) + " points" + (E.liveStreak(s0) > 1 ? " · " + E.liveStreak(s0) + "-day streak" : "") + "\n" + SHARE_URL;
     }
     var hitEmoji = k ? "\uD83D\uDFE6" : "\uD83D\uDFE8", blank = "\uD83D\uDFEA", win = "\uD83D\uDFE9", miss = "\uD83D\uDFE5";
     var ok = !!g.done, moves = g.moves.length, par = g.par, d = moves - par;
@@ -3073,9 +3076,10 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
       html += '<div class="rungo-reveal"><button class="btn ghost" id="m-rungo">See the RUNGO</button><div id="m-rungo-path" hidden></div></div>';
     }
 
-    if (g.o.mode === "daily" && g.o.slot !== "w") {
+    if (g.o.mode === "daily") {
+      var ls = E.liveStreak(s);
       html += '<p class="note-line center">' +
-        (s.streak > 1 ? "\uD83D\uDD25 " + s.streak + "-day streak" : "Streak started today") + "</p>";
+        (ls > 1 ? "\uD83D\uDD25 " + ls + "-day streak" : "Streak started today") + "</p>";
     }
     (g.newMiles || []).forEach(function (m) {
       html += '<div class="unlock">' + icon(m.gold ? "trophy" : "bolt") +
@@ -3111,7 +3115,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
       '<p class="sub">' + g.theme + " · " + g.len + " letters · par " + g.par + "</p>" +
       (kid()
         ? '<p class="lede">You used all ' + g.maxMoves() + " rungs. " + g.target.toUpperCase() + " was hiding! Tap below to see the way, then come back tomorrow for a new ladder.</p>"
-        : '<p class="lede">All ' + g.maxMoves() + " rungs used before reaching " + g.target.toUpperCase() + ". No points this time" + (g.o.mode === "daily" && g.o.slot !== "w" ? ", and the streak resets." : ".") + "</p>");
+        : '<p class="lede">All ' + g.maxMoves() + " rungs used before reaching " + g.target.toUpperCase() + ". No points this time." + (g.o.mode === "daily" ? " Solve the other daily today to keep your streak going." : "") + "</p>");
     html += '<div class="rungo-reveal"><button class="btn ghost" id="l-rungo">See the RUNGO</button><div id="l-rungo-path" hidden></div></div>';
     html += '<div class="modal-actions">' +
       '<button class="btn ghost" id="l-back">Close</button>' +
@@ -3301,7 +3305,7 @@ body[data-mode="kids"][data-kskin="chalk"] textarea{background:rgba(255,255,255,
       return '<div class="prof' + (active ? " active" : "") + '">' +
         '<span class="avatar" style="background:' + p.color + '">' + p.name.charAt(0).toUpperCase() + "</span>" +
         '<div class="prof-info"><div class="prof-n">' + p.name + (active ? " · playing" : "") + "</div>" +
-        '<div class="prof-m">' + (bucket.solved || 0) + " solved · " + (bucket.points || 0) + " pts · " + (bucket.streak || 0) + "-day streak</div></div>" +
+        '<div class="prof-m">' + (bucket.solved || 0) + " solved · " + (bucket.points || 0) + " pts · " + (E.liveStreak(bucket)) + "-day streak</div></div>" +
         (active ? "" : '<button class="btn ghost sm" data-switch="' + p.id + '">Play</button>') +
         (store.profiles.length > 1 ? '<button class="btn ghost sm" data-del="' + p.id + '">Remove</button>' : "") +
         "</div>";
