@@ -1940,7 +1940,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211n",
+    build: "RW-1211o",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2462,8 +2462,8 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
     var vvh = svh || Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight);
     card.style.setProperty("--len", this.len);
     card.style.setProperty("--rows", rows);
-    var sizeKey = window.innerWidth + "x" + window.innerHeight + "x" + svh + "x" + rows + "x" + this.len + "x" + (this.kid() ? "k" : "c") + "x" + (this.done || this.failed ? "end" : "play");
-    if (false) {   // no remembered sizes: CSS sizes the board every time
+    var sizeKey = window.innerWidth + "x" + rows + "x" + this.len + "x" + (this.kid() ? "k" : "c") + "x" + (this.done || this.failed ? "end" : "play");
+    if (Game.fitCache && Game.fitCache.key === sizeKey) {
       // same screen, same rows: reapply the settled size before paint, no re-measure, no jump
       if (Game.fitCache.boardH) {
         board.style.flex = "0 0 auto";
@@ -2492,7 +2492,12 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
       var limitY = Math.min(svh || 99999, window.innerHeight, window.visualViewport ? window.visualViewport.height : 99999) - 6 - (card.querySelector(".kb") ? 0 : padB);
       var over = lowest - limitY;
       if (over <= 0) {
-        Game.fitCache = { key: sizeKey, boardH: board.style.height ? Math.round(parseFloat(board.style.height)) : 0 };
+        // lock the settled height: Chrome's address bar sliding on touch must not resize the tiles (the "shake")
+        var settled = Math.round(board.getBoundingClientRect().height);
+        board.style.flex = "0 0 auto";
+        board.style.height = settled + "px";
+        board.style.maxHeight = settled + "px";
+        Game.fitCache = { key: sizeKey, boardH: settled };
         return;
       }
       if (over > 0 && clampTries < 6) {
@@ -2557,7 +2562,10 @@ body[data-mode="kids"][data-kskin="chalk"] .tb-hot{border-color:#F7D774;color:#F
   var refitTimer = null, lastVV = "";
   function refitSoon() {
     var vv = window.visualViewport;
-    var k = window.innerWidth + "x" + Math.round(vv ? vv.height : window.innerHeight);
+    // only a real size change (rotation, split screen) refits; the address bar sliding in and out does not
+    var pr = document.createElement("div"); pr.style.cssText = "position:absolute;height:100svh;width:0;visibility:hidden";
+    document.body.appendChild(pr); var sv = Math.round(pr.getBoundingClientRect().height); pr.remove();
+    var k = window.innerWidth + "x" + sv;
     if (k === lastVV) return;
     lastVV = k;
     clearTimeout(refitTimer);
