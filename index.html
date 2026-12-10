@@ -1929,7 +1929,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       { id: "streak14", title: "Two Weeks", desc: "Play 14 days in a row.", target: 14, gold: true, icon: "flame", cur: function (s) { return s.bestPlayStreak || 0; } },
       { id: "wins5", title: "Winning Streak", desc: "Finish 5 ladders in a row without running out of rungs.", target: 5, gold: false, icon: "double", cur: function (s) { return s.bestWinRun || 0; } },
       { id: "rungo10", title: "RUNGO Star", desc: "Get 10 RUNGOs.", target: 10, gold: false, icon: "bolt", cur: function (s) { return s.rungos || 0; } },
-      { id: "under25", title: "Steady Climber", desc: "Finish 25 ladders at par or better (6 rungs or fewer).", target: 25, gold: false, icon: "target", cur: function (s) { return (s.exactPar || 0) + (s.underPar || 0); } },
+      { id: "under25", title: "Sure Footed", desc: "Finish 25 ladders at par or better (6 rungs or fewer).", target: 25, gold: false, icon: "target", cur: function (s) { return (s.exactPar || 0) + (s.underPar || 0); } },
       { id: "clean10", title: "No Help", desc: "Finish 10 ladders without a hint or an undo.", target: 10, gold: false, icon: "shield", cur: function (s) { return s.cleanSolves || 0; } },
       { id: "words100", title: "Word Collector", desc: "Collect 100 different words.", target: 100, gold: false, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } },
       { id: "words150", title: "Word Explorer", desc: "Collect 150 different words.", target: 150, gold: false, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } },
@@ -2034,7 +2034,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211z",
+    build: "RW-1212a",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
