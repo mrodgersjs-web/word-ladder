@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rung Word — a daily word ladder game</title>
-<meta name="description" content="Rung Word: change one letter at a time, match par, keep your streak. A four-letter and a five-letter ladder every day, plus a kids mode.">
+<title>Rungaroo — a daily word ladder game</title>
+<meta name="description" content="Rungaroo: change one letter at a time, match par, keep your streak. A four-letter and a five-letter ladder every day, plus a kids mode.">
 <meta name="theme-color" content="#FBF3E2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23103C3A%22/%3E%3Cpath d=%22M10 5.5v21M22 5.5v21%22 stroke=%22%23FBF3E2%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M10 10h12M10 16h12%22 stroke=%22%23FBF3E2%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M10 22h12%22 stroke=%22%23E9B44C%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
-<link rel="canonical" href="https://www.rungword.com/">
-<meta property="og:url" content="https://www.rungword.com/">
+<link rel="canonical" href="https://www.rungaroo.com/">
+<meta property="og:url" content="https://www.rungaroo.com/">
 
 <style>
 
@@ -1492,7 +1492,7 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--mark-bg,#103C3A)"/><path d="M10 5.5v21M22 5.5v21" stroke="var(--mark-ink,#FBF3E2)" stroke-width="2.2" stroke-linecap="round"/><path d="M10 10h12M10 16h12" stroke="var(--mark-ink,#FBF3E2)" stroke-width="2.2" stroke-linecap="round"/><path d="M10 22h12" stroke="var(--mark-gold,#E9B44C)" stroke-width="2.4" stroke-linecap="round"/></svg>
       </span>
       <div class="brand-txt">
-        <span class="brand-name">Rung Word</span>
+        <span class="brand-name">Rungaroo</span>
         <span class="brand-sub">one letter at a time</span>
       </div>
     </div>
@@ -1531,7 +1531,7 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--mark-bg,#103C3A)"/><path d="M10 5.5v21M22 5.5v21" stroke="var(--mark-ink,#FBF3E2)" stroke-width="2.2" stroke-linecap="round"/><path d="M10 10h12M10 16h12" stroke="var(--mark-ink,#FBF3E2)" stroke-width="2.2" stroke-linecap="round"/><path d="M10 22h12" stroke="var(--mark-gold,#E9B44C)" stroke-width="2.4" stroke-linecap="round"/></svg>
         </span>
-        <div class="mh-t"><span class="mh-name">Rung Word</span><span class="mh-sub">one letter at a time</span></div>
+        <div class="mh-t"><span class="mh-name">Rungaroo</span><span class="mh-sub">one letter at a time</span></div>
       </div>
       <div class="mh-r">
       <button class="mgear kids-only" id="m-gear" aria-label="Kids settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 6.6l1.8 1.3M18 16.1l1.8 1.3M2.8 12h2.4M18.8 12h2.4M4.2 17.4l1.8-1.3M18 7.9l1.8-1.3"/></svg></button>
@@ -1541,7 +1541,7 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
       </div>
       </div>
     </div>
-    <div class="home-hero"><h1>Rung Word</h1><p id="home-date"></p></div>
+    <div class="home-hero"><h1>Rungaroo</h1><p id="home-date"></p></div>
     <div class="mmeta" id="m-meta"></div>
     <div class="mlist" id="m-list"></div>
     <div class="mnext"><span>Next puzzles in</span><b id="m-countdown">--:--:--</b></div>
@@ -2087,7 +2087,7 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1212d",
+    build: "RW-1212e",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3451,7 +3451,7 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
       '<div class="backup-row"><button class="btn ghost sm" id="bk-copy">Copy backup code</button><button class="btn ghost sm" id="bk-load">Restore from code</button></div>';
     $("bk-copy").addEventListener("click", function () { var c = E.exportCode(); var ok = copyText(c); H.toast(ok ? "Backup code copied. Keep it somewhere safe." : "Copy failed."); });
     $("bk-load").addEventListener("click", function () {
-      openModal('<h2>Restore stats</h2><p class="sub">Paste a backup code from Rung Word. This replaces the stats on this device.</p>' +
+      openModal('<h2>Restore stats</h2><p class="sub">Paste a backup code from Rungaroo. This replaces the stats on this device.</p>' +
         '<div class="field"><textarea id="bk-code" rows="4" style="width:100%;font:12px monospace" placeholder="RW1...."></textarea></div>' +
         '<div class="modal-actions"><button class="btn ghost" id="bk-cancel">Cancel</button><button class="btn" id="bk-go">Restore</button></div>');
       $("bk-cancel").addEventListener("click", closeModal);
@@ -3669,7 +3669,7 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
     }).join("") + '<div class="score-row total"><span>Total</span><b>+' + b.total + "</b></div></div>";
   }
 
-  var SHARE_URL = "https://www.rungword.com/";
+  var SHARE_URL = "https://www.rungaroo.com/";
 
   function fmtTime(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
   // headline ladder (rungs vs par): RUNGO, Great Climb, Par, then the ladder-pun set
@@ -3690,15 +3690,15 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
     if (!g || !g.start) {
       // no active game: plain daily summary
       var s0 = E.st();
-      return (k ? "Rung Word Kids" : "Rung Word") + " #" + E.puzzleNo(idx) + "\n" + num(s0.points) + " points" + (E.liveStreak(s0) > 1 ? " · " + E.liveStreak(s0) + "-day streak" : "") + "\n" + SHARE_URL;
+      return (k ? "Rungaroo Kids" : "Rungaroo") + " #" + E.puzzleNo(idx) + "\n" + num(s0.points) + " points" + (E.liveStreak(s0) > 1 ? " · " + E.liveStreak(s0) + "-day streak" : "") + "\n" + SHARE_URL;
     }
     var hitEmoji = k ? "\uD83D\uDFE6" : "\uD83D\uDFE8", blank = "\uD83D\uDFEA", win = "\uD83D\uDFE9", miss = "\uD83D\uDFE5";
     var ok = !!g.done, moves = g.moves.length, par = g.par, d = moves - par;
     var secs = Math.round((g.timeMs ? g.timeMs() : 0) / 1000);
     var head = shareHeadline(moves, par, ok, k, g.rungo, g.hints);
     var title = g.o && g.o.mode === "practice"
-      ? (k ? "Rung Word Kids practice" : "Rung Word practice")
-      : (k ? "Rung Word Kids #" : "Rung Word #") + E.puzzleNo(idx) + (k ? "" : " (" + g.len + " letters)");
+      ? (k ? "Rungaroo Kids practice" : "Rungaroo practice")
+      : (k ? "Rungaroo Kids #" : "Rungaroo #") + E.puzzleNo(idx) + (k ? "" : " (" + g.len + " letters)");
     var stepLine = "Rungs " + moves + "/" + par + " " + (d === 0 ? "(par)" : d < 0 ? "(" + d + ")" : "(+" + d + ")") + (g.hints ? " \u00b7 " + g.hints + (g.hints === 1 ? " hint" : " hints") : "") + " \u00b7 Time " + fmtTime(secs);
     var rows = [blank.repeat ? blank.repeat(g.len) : new Array(g.len + 1).join(blank)];
     g.moves.forEach(function (w, i) {
@@ -3751,12 +3751,12 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
     return [
       { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/?text=" + enc(body) },
       { id: "sms", label: "Text message", href: "sms:?&body=" + enc(body) },
-      { id: "email", label: "Email", href: "mailto:?subject=" + enc("Rung Word result") + "&body=" + enc(body) },
+      { id: "email", label: "Email", href: "mailto:?subject=" + enc("Rungaroo result") + "&body=" + enc(body) },
       { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(u) },
       { id: "facebook", label: "Facebook", href: "https://www.facebook.com/sharer/sharer.php?u=" + enc(u) },
       { id: "x", label: "X", href: "https://twitter.com/intent/tweet?text=" + enc(body) + "&url=" + enc(u) },
       { id: "threads", label: "Threads", href: "https://www.threads.net/intent/post?text=" + enc(body) },
-      { id: "reddit", label: "Reddit", href: "https://www.reddit.com/submit?url=" + enc(u) + "&title=" + enc("Rung Word \u00b7 No. " + E.puzzleNo(E.dayIndex(new Date()))) }
+      { id: "reddit", label: "Reddit", href: "https://www.reddit.com/submit?url=" + enc(u) + "&title=" + enc("Rungaroo \u00b7 No. " + E.puzzleNo(E.dayIndex(new Date()))) }
     ];
   }
 
@@ -3765,7 +3765,7 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
     shareFrom = g && (g.done || g.failed) ? g : null;
     var text = shareText(g);
     if (navigator.share && isPhone()) {
-      navigator.share({ title: "Rung Word", text: text.replace(SHARE_URL, "").trim(), url: SHARE_URL })
+      navigator.share({ title: "Rungaroo", text: text.replace(SHARE_URL, "").trim(), url: SHARE_URL })
         .catch(function (err) {
           if (err && err.name === "AbortError") return;
           showShareSheet(g, text);
@@ -3798,7 +3798,7 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
     });
     if ($("s-native")) {
       $("s-native").addEventListener("click", function () {
-        navigator.share({ title: "Rung Word", text: text.replace(SHARE_URL, "").trim(), url: SHARE_URL }).catch(function () {});
+        navigator.share({ title: "Rungaroo", text: text.replace(SHARE_URL, "").trim(), url: SHARE_URL }).catch(function () {});
       });
     }
     if ($("s-close")) $("s-close").addEventListener("click", function () { if (shareFrom) { var g0 = shareFrom; shareFrom = null; g0.showResult(); } else closeModal(); });
@@ -4279,6 +4279,17 @@ body[data-mode="kids"][data-kskin="chalk"] .kb-info{color:#F4F1E6}
     }
   }
 
+  // stats moving over from the old rungword.com address
+  (function () {
+    var h = location.hash || "";
+    if (h.indexOf("#move=") !== 0) return;
+    var code = decodeURIComponent(h.slice(6));
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (x) {}
+    var has = false;
+    try { var st0 = JSON.parse(localStorage.getItem("wl_profiles_v3") || "null"); has = !!(st0 && st0.profiles && st0.profiles.some(function (p) { return p.stats && ((p.stats.classic && p.stats.classic.played) || (p.stats.kids && p.stats.kids.played)); })); } catch (x) {}
+    if (!has && E.importCode(code)) { try { localStorage.setItem("wl_moved", "1"); } catch (x) {} location.reload(); }
+  })();
+  if (localStorage.getItem("wl_moved") === "1") { localStorage.removeItem("wl_moved"); setTimeout(function () { H.toast("Welcome to Rungaroo! Your stats came with you.", 3200); }, 900); }
   UI.reopenResult = reopenResult;
   UI.showWord = showWord;
   window.WLUI = UI;
