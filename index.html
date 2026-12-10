@@ -1735,7 +1735,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     return p ? p.length - 1 : null;
   }
 
-  function scoreBreakdown(len, par, moves, hints, undos, hinted) {
+  function scoreBreakdown(len, par, moves, hints, undos, hinted, rungo) {
     var base = 100;   // same base for every game
     hinted = Math.min(hinted || 0, moves);
     // every rung was played by Hint: no points
@@ -1743,10 +1743,18 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       return { base: 0, bonus: 0, overPen: 0, undoPen: 0, hintPen: 0, total: 0, allHints: true };
     }
     // only rungs you typed yourself count toward beating par
-    var under = Math.max(0, par - moves - hinted), over = Math.max(0, moves - par);   // each hinted rung cancels one rung of under-par bonus
-    var bonus = under * (MODE === "kids" ? 40 : 25), overPen = over * 10;
+    var over = Math.max(0, moves - par), bonus = 0, rungoBonus = false;
+    if (MODE === "kids") {
+      // Kids: RUNGO = +50 flat; otherwise +25 for each rung you climbed under par yourself
+      if (rungo) { bonus = 50; rungoBonus = true; }
+      else bonus = Math.max(0, par - moves - hinted) * 25;
+    } else {
+      // Classic: a RUNGO (perfect game) is the only way above 100
+      if (rungo) { bonus = 25; rungoBonus = true; }
+    }
+    var overPen = over * 10;
     var undoPen = (undos || 0) * 5, hintPen = (hints || 0) * 45;
-    return { base: base, bonus: bonus, overPen: overPen, undoPen: undoPen, hintPen: hintPen,
+    return { base: base, bonus: bonus, rungoBonus: rungoBonus, overPen: overPen, undoPen: undoPen, hintPen: hintPen,
       total: Math.max(0, base + bonus - overPen - undoPen - hintPen) };
   }
 
@@ -1914,7 +1922,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       }
       if (res.rungo && o.mode === "daily") s.rungos = (s.rungos || 0) + 1;
       if (!s.finish) s.finish = {};
-      var fk = res.rungo ? "rungo" : (delta < 0 ? "under" : (delta === 0 ? "par" : (delta >= 3 ? "p3" : "p" + delta)));
+      var fk = res.rungo ? "rungo" : (delta < 0 ? (MODE === "kids" ? "under" : "par") : (delta === 0 ? "par" : (delta >= 3 ? "p3" : "p" + delta)));
       s.finish[fk] = (s.finish[fk] || 0) + 1;
       if (o.mode === "practice") s.practiceSolved = (s.practiceSolved || 0) + 1;
     } else { s.failed = (s.failed || 0) + 1; if (!s.finish) s.finish = {}; s.finish.out = (s.finish.out || 0) + 1; }
@@ -1962,7 +1970,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211t",
+    build: "RW-1211u",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2800,7 +2808,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   Game.prototype.win = function () {
     this.stopClock();
     this.done = true;
-    var b = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos, this.hintedRungs());
+    var b = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos, this.hintedRungs(), this.isRungo());
     this.breakdown = b;
     this.rungo = this.isRungo();
     this.gain = b.total;
@@ -2862,7 +2870,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
   Game.prototype.showResult = function () {
     if (!window.WLUI) return;
     if (this.done) {
-      this.breakdown = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos, this.hintedRungs());
+      this.breakdown = E.scoreBreakdown(this.len, this.par, this.moves.length, this.hints, this.undos, this.hintedRungs(), this.isRungo());
       this.newMiles = [];
       window.WLUI.showWin(this, true);
     } else if (this.failed) {
@@ -3217,13 +3225,15 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     }
     var rows = [
       ["RUNGO!", fin.rungo || 0, "rungo"],
-      ["Great Climb", fin.under || 0, "best"],
+      kidMode ? ["Great Climb", fin.under || 0, "best"] : null,
       ["Par", fin.par || 0, "best"],
       ["One Step Extra", fin.p1 || 0, ""],
       ["Scenic Route", fin.p2 || 0, ""],
       ["Long Way Up", fin.p3 || 0, ""],
       [kidMode ? "So close" : "Out of Rungs", fin.out || 0, "out"]
     ];
+    rows = rows.filter(Boolean);
+    if (!kidMode && fin.under) { rows[1][1] = (rows[1][1] || 0) + fin.under; }
     var mxD = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
     function barRow(lab, n, cls) {
       return '<div class="bar' + (cls ? " " + cls : "") + '"><span class="lab">' + lab + '</span>' +
@@ -3418,7 +3428,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     var rows = [];
     if (b.allHints) return '<div class="score-table"><div class="score-row total"><span>Total</span><b>0</b></div></div>';
     rows.push(["Base", "+" + b.base]);
-    if (b.bonus) rows.push(["Under par", "+" + b.bonus]);
+    if (b.bonus) rows.push([b.rungoBonus ? "RUNGO" : "Under par", "+" + b.bonus]);
     if (b.overPen) rows.push(["Spare steps", "−" + b.overPen]);
     if (b.undoPen) rows.push(["Undos", "−" + b.undoPen]);
     if (b.hintPen) rows.push(["Hints", "−" + b.hintPen]);
@@ -3436,6 +3446,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
     if (rungo) return "RUNGO!";
     if (hints) return "Solved with Hints";
     var d = moves - par;
+    if (d < 0 && !k) d = 0;   // Classic: only a RUNGO beats par
     if (d <= -1) return "Great Climb!";
     if (d === 0) return "Par";
     if (d === 1) return "One Step Extra";
@@ -3648,7 +3659,7 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
       ["Press " + ("Go"), "Type the whole word, then press " + ("Go") + " to send it."],
       [k ? "Blue = right spot" : "Gold = right spot", "That letter is already where it belongs in the final word."],
       ["Par", k ? "Par is 6, and you get up to 9 rungs. Every ladder can be done in fewer than 6." : "Par is one step more than the shortest climb."],
-      ["Points", "Every game starts at 100. Each rung you climb under par earns " + (k ? "+40" : "+25") + ". Over par −10, undo −5, hint −45. Hinted rungs don\u2019t earn the under-par bonus, and hints or undos rule out a RUNGO."],
+      ["Points", (k ? "Every game starts at 100. Each rung you climb under par earns +25, and a RUNGO earns +50. " : "Every game starts at 100. A RUNGO (perfect climb) earns +25 and is the only way above 100. ") + "Over par −10, undo −5, hint −45. Hints or undos rule out a RUNGO."],
       ["Clock", "Counts up from GO. Fastest climbs go on your share card."]
     ];
     openModal("<h2>How to play</h2>" +
@@ -3708,12 +3719,15 @@ body[data-mode="kids"][data-kskin="notebook"] .cell.kt[data-st="hit"] .ch,body[d
              (phone ? "" : '<div class="tbar tbar-desk"><span class="tb-btn tb-hot">Undo −5</span><span class="tb-btn">Hint −45</span></div>') };
       })(),
       { t: (k ? "Blue" : "Gold") + " = right spot", d: "A letter already where it belongs in " + Up(T.to) + " turns " + T.name + ". Keep it and change the others.", v: tutLadder(T, 3, { hits: true }) + '<div class="tlegend"><span class="tc t-hit">' + Up(T.to.charAt(T.to.length - 1)) + "</span> right spot <span class=\"tc t-lock\">X</span> still to change</div>" },
-      { t: "Solved!", d: Up(T.from) + " to " + Up(T.to) + " in " + best + " steps.", v: tutLadder(T, T.route.length - 2, { hits: true, solved: true }) },
-      { t: "Beat par for points", d: "Par is " + T.par + ". Every step under par earns a bonus.", v:
-          '<table class="tscore"><tr><td>Base</td><td>' + base + "</td></tr>" +
-          "<tr><td>" + (T.par - best) + " under par × " + (k ? 40 : 25) + "</td><td>+" + bonus + "</td></tr>" +
-          "<tr><td>Each step over par</td><td>−10</td></tr><tr><td>Undo</td><td>−5</td></tr><tr><td>Hint</td><td>−45</td></tr>" +
-          '<tr class="tot"><td>This climb</td><td>' + (base + bonus) + "</td></tr></table>" },
+      { t: "Solved!", d: Up(T.from) + " to " + Up(T.to) + " in " + best + " rungs.", v: tutLadder(T, T.route.length - 2, { hits: true, solved: true }) },
+      { t: "RUNGO for points", d: k
+          ? "Par is " + T.par + ". Every game starts at 100. Each rung under par earns +25, and a perfect climb (RUNGO) earns +50."
+          : "Par is " + T.par + ". Every game starts at 100. A perfect climb is a RUNGO: +25, the only way above 100.", v:
+          '<table class="tscore"><tr><td>Base</td><td>100</td></tr>' +
+          "<tr><td>RUNGO (" + best + " rungs, no hints or undos)</td><td>+" + (k ? 50 : 25) + "</td></tr>" +
+          (k ? "<tr><td>Each rung under par (not a RUNGO)</td><td>+25</td></tr>" : "") +
+          "<tr><td>Each rung over par</td><td>−10</td></tr><tr><td>Undo</td><td>−5</td></tr><tr><td>Hint</td><td>−45</td></tr>" +
+          '<tr class="tot"><td>This climb</td><td>' + (100 + (k ? 50 : 25)) + "</td></tr></table>" },
       { t: "3, 2, 1, GO!", d: "Each puzzle shows its par, then counts down. Your clock starts on GO.", v: '<div class="tgo"><div class="go-par">PAR <b>' + T.par + '</b></div><div class="go-n">GO!</div></div>' }
     ];
   }
