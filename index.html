@@ -1274,6 +1274,8 @@ body[data-mode="kids"][data-kskin="whiteboard"] .wp-card{border:3px solid #C9CED
 body[data-mode="kids"][data-kskin="chalk"] .wp-more{color:#F7D774}
 body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)}
 
+.go-climb{font:700 11px var(--ui,system-ui);letter-spacing:.06em;opacity:.7;margin-top:2px}
+
 </style>
 </head>
 <header class="top">
@@ -1810,7 +1812,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1210z",
+    build: "RW-1211a",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -1892,7 +1894,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
     for (var i = 0; i < rows.length; i++) {
       (function (row, i) {
         row.classList.remove("flip-go"); void row.offsetWidth;
-        row.style.animationDelay = (i * (stagger || 110)) + "ms";
+        row.style.animationDelay = ((rows.length - 1 - i) * (stagger || 110)) + "ms";
         row.classList.add("flip-go");
       })(rows[i], i);
     }
@@ -1962,7 +1964,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
     var kids = E.mode() === "kids";
     if (!kids) {
       var rows = game.el ? game.el.querySelectorAll(".rung") : [];
-      for (var i = 0; i < rows.length; i++) { rows[i].style.setProperty("--d", (i * 60) + "ms"); rows[i].classList.add("crack-go"); }
+      for (var i = 0; i < rows.length; i++) { rows[i].style.setProperty("--d", ((rows.length - 1 - i) * 60) + "ms"); rows[i].classList.add("crack-go"); }
       return 1300;
     }
     var w = H.layer("fail-kids", 2600);
@@ -2053,7 +2055,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
     var ov = document.createElement("div");
     ov.className = "go-ov";
     ov.innerHTML = '<div class="go-box"><div class="go-par">PAR <b>' + this.par + '</b></div>' +
-      '<div class="go-sub">' + this.start.toUpperCase() + ' → ' + this.target.toUpperCase() + '</div>' +
+      '<div class="go-sub">' + this.start.toUpperCase() + ' ↑ ' + this.target.toUpperCase() + '</div><div class="go-climb">Climb from the bottom</div>' +
       '<div class="go-n">3</div></div>';
     (card || this.el).appendChild(ov);
     var n = ov.querySelector(".go-n"), seq = ["3", "2", "1", "GO!"], i = 0;
@@ -2142,7 +2144,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
     if (!(this.moves.length && this.moves[this.moves.length - 1] === this.target)) {
       out.push('<div class="rung"><span class="rung-n"></span>' + cells(this.target, "lock goal", false, 999) + "</div>");
     }
-    return out.join("");
+    return out.reverse().join("");   // climb: start on the bottom rung, goal at the top
   };
 
   Game.prototype.draw = function () {
@@ -3089,7 +3091,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
         return '<b class="' + (rowCls ? rowCls : "") + hit + '">' + c.toUpperCase() + "</b>";
       }).join("");
       return '<div class="recap-row">' + letters + "</div>";
-    }).join("") + "</div>" +
+    }).reverse().join("") + "</div>" +
       (noLegend ? "" : '<p class="note-line" style="text-align:center">' + (kid() ? "Blue crayon letters are already in the target spot" : "Gold letters already sit in the target spot") + "</p>");
   }
 
@@ -3142,6 +3144,7 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
       rows.push(r);
     });
     if (!ok) { var mr = ""; for (var j3 = 0; j3 < g.len; j3++) mr += miss; rows.push(mr); }
+    rows.reverse();   // climb: finish on top
     var pts = (ok && g.gain ? " \u00b7 " + g.gain + " pts" : "") + (g.rungo ? " \u00b7 RUNGO" : "");
     var tally = (E.st().rungos || 0);
     var extra = tally ? ["RUNGOs: " + tally] : [];
@@ -3324,7 +3327,8 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
   function showHelp() {
     var k = kid();
     var rules = [
-      ["Change one letter", "Each new word is one letter different from the word above it."],
+      ["Climb up", "Start on the bottom rung and climb to the word at the top."],
+      ["Change one letter", "Each new word is one letter different from the word below it."],
       ["Press " + ("Go"), "Type the whole word, then press " + ("Go") + " to send it."],
       [k ? "Blue = right spot" : "Gold = right spot", "That letter is already where it belongs in the final word."],
       ["Par", k ? "Par is 6, and you get up to 9 rungs. Every ladder can be done in fewer than 6." : "Par is one step more than the shortest climb."],
@@ -3364,14 +3368,14 @@ body[data-mode="kids"][data-kskin="chalk"] .wp-credit{color:rgba(244,241,230,.6)
     if (opts.typing) rows.push(tutCells(opts.typing, T.to, "cur"));
     if (opts.solved) rows.push(tutCells(T.to, T.to, "done"));
     else { if (opts.blank) rows.push(tutCells("    ".slice(0, T.to.length), T.to, "empty")); rows.push(tutCells(T.to, T.to, "goal")); }
-    return '<div class="tlad">' + rows.join("") + "</div>";
+    return '<div class="tlad">' + rows.reverse().join("") + "</div>";
   }
   function tutSlides() {
     var k = kid(), T = k ? TUT.kids : TUT.classic, key = "Go";
     var Up = function (w) { return w.toUpperCase(); };
     var base = 100, best = T.route.length - 1, bonus = (T.par - best) * (k ? 40 : 25);
     return [
-      { t: "Climb the ladder", d: "Start at " + Up(T.from) + ". Finish at " + Up(T.to) + ".", v: tutLadder(T, 0, { blank: true }) },
+      { t: "Climb the ladder", d: "Start on the bottom rung at " + Up(T.from) + ". Climb to " + Up(T.to) + " at the top.", v: tutLadder(T, 0, { blank: true }) },
       { t: "Change one letter", d: Up(T.from) + " becomes " + Up(T.route[1]) + ". Only one letter changes each step.", v: tutLadder(T, 0, { typing: T.route[1] }) },
       { t: "Press " + key + " to send it", d: "Type the whole word, then press " + key + ". Nothing is sent until you do.", v: tutLadder(T, 1, {}) + '<div class="tkey">' + key + "</div>" },
       { t: (k ? "Blue" : "Gold") + " = right spot", d: "A letter already where it belongs in " + Up(T.to) + " turns " + T.name + ". Keep it and change the others.", v: tutLadder(T, 3, { hits: true }) + '<div class="tlegend"><span class="tc t-hit">' + Up(T.to.charAt(T.to.length - 1)) + "</span> right spot <span class=\"tc t-lock\">X</span> still to change</div>" },
