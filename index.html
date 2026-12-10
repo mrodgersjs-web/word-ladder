@@ -1832,7 +1832,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211c",
+    build: "RW-1211d",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2894,7 +2894,7 @@ body[data-mode="kids"][data-kskin="chalk"] .tl-tag{color:#E9E4D4}
       return '<div class="stat' + (hot ? " hot" : "") + '"><div class="v">' + v + '</div><div class="k">' + k + "</div></div>";
     }
     $("stat-grid").innerHTML =
-      stat(numE.liveStreak(s), "day streak", true) +
+      stat(num(E.liveStreak(s)), "day streak", true) +
       stat(num(s.bestStreak || 0), "best streak") +
       stat(num(played), "ladders played") +
       stat(rate + "%", "win rate") +
