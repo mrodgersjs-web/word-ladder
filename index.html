@@ -1557,9 +1557,19 @@ body:not([data-mode="kids"]) .heat i.w,body:not([data-mode="kids"]) .legend .lg-
 .ga-consent .btn.ghost{color:#FBF3E2;border-color:rgba(251,243,226,.5)}
 .ga-consent .btn:not(.ghost){background:#F08A2C;color:#fff;border-color:#F08A2C}
 
-
 /* Chalkboard toast: readable dark slate with chalk-yellow text */
 body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;color:#F7D774!important;border:2px solid #F7D774!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important;font-weight:700}
+
+/* Kids badges: enamel pins (glossy colour in a gold rim) */
+.kb-bd.pin{width:56px;height:56px;border-radius:50%;clip-path:none;padding:4px;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.6) 0,transparent 30%),linear-gradient(145deg,#FFE58A,#C9961E 55%,#8C6510);box-shadow:0 5px 8px rgba(0,0,0,.28),inset 0 -2px 3px rgba(0,0,0,.3)}
+.kb-bd.pin .pin-in{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.55) 0 16%,transparent 38%),radial-gradient(circle at 50% 125%,rgba(0,0,0,.35),transparent 60%),var(--c);box-shadow:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -3px 5px rgba(0,0,0,.25)}
+.kb-bd.pin svg{width:27px;height:27px;margin:0;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.35))}
+.kb-bd.pin.lk{background:linear-gradient(145deg,#E2E8F0,#94A3B8);box-shadow:0 3px 5px rgba(0,0,0,.15)}
+.kb-bd.pin.lk .pin-in{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.5) 0 14%,transparent 36%),#CBD5E1;color:#64748B}
+.kb-bd.pin.lk svg{filter:none}
+@media(max-width:380px){.kb-bd.pin{width:48px;height:48px;padding:3px}.kb-bd.pin svg{width:23px;height:23px}}
+@media(max-height:640px){.kb-bd.pin{width:44px;height:44px;padding:3px}.kb-bd.pin svg{width:21px;height:21px}}
+
 </style>
 </head>
 <header class="top">
@@ -2165,7 +2175,7 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1213g",
+    build: "RW-1213h",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3592,7 +3602,8 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
     var lk = KB_LOOK[m.id] || ["circle", "#64748B", "star"], locked = !m.done;
     var g = locked ? kbNum("?") : (lk[2].indexOf("L:") === 0 ? kbLadderNum(lk[2].slice(2)) : (lk[2].indexOf("n:") === 0 ? kbNum(lk[2].slice(2)) : KB_G[lk[2]]));
     var st = (lk[0] === "burst" ? "clip-path:" + KB_BURST + ";" : "") + "--c:" + lk[1] + ";" + (d != null ? "--d:" + d + "s;" : "");
-    return '<button class="kb-bd ' + (lk[0] === "burst" ? "" : lk[0]) + (locked ? " lk" : "") + '" style="' + st + '" data-id="' + m.id + '" aria-label="' + m.title + (locked ? " (not earned yet)" : "") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + g + "</svg></button>";
+    st = "--c:" + lk[1] + ";" + (d != null ? "--d:" + d + "s;" : "");
+    return '<button class="kb-bd pin' + (locked ? " lk" : "") + '" style="' + st + '" data-id="' + m.id + '" aria-label="' + m.title + (locked ? " (not earned yet)" : "") + '"><span class="pin-in"><svg viewBox="0 0 24 24" aria-hidden="true">' + g + "</svg></span></button>";
   }
   function openBadgeCase() {
     var ms = E.milestoneState(E.st());
