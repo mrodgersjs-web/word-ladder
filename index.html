@@ -1570,6 +1570,13 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
 @media(max-width:380px){.kb-bd.pin{width:48px;height:48px;padding:3px}.kb-bd.pin svg{width:23px;height:23px}}
 @media(max-height:640px){.kb-bd.pin{width:44px;height:44px;padding:3px}.kb-bd.pin svg{width:21px;height:21px}}
 
+/* Archive: puzzles you didn't play are locked (words hidden) */
+.arch button.locked{background:#EEF0F3!important;border-color:#D7DCE3!important;color:#7B8494!important;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.arch button.locked .lk-ic{width:11px;height:11px;flex:none}
+body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(255,255,255,.08)!important;border-color:rgba(244,241,230,.25)!important;color:rgba(244,241,230,.6)!important}
+.arch-lock{width:56px;height:56px;margin:4px auto 6px;border-radius:50%;display:grid;place-items:center;background:#EEF0F3;color:#7B8494}
+.arch-lock svg{width:26px;height:26px}
+
 </style>
 </head>
 <header class="top">
@@ -2192,7 +2199,7 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211b",
+    build: "RW-1211c",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3390,7 +3397,9 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
         var key = E.dailyKey(len, idx);
         var isToday = i === 0;
         var done = !!boards[key] && boards[key].done;
-        html += '<button class="' + (done ? "done" : "") + (isToday ? " today" : "") + '" data-len="' + len + '" data-idx="' + idx + '">' + E.puzzleNo(idx) + "</button>";
+        var finished = !!boards[key] && (boards[key].done || boards[key].failed);
+        var locked = !isToday && !finished;
+        html += '<button class="' + (done ? "done" : "") + (isToday ? " today" : "") + (locked ? " locked" : "") + '" data-len="' + len + '" data-idx="' + idx + '"' + (locked ? ' aria-label="Puzzle ' + E.puzzleNo(idx) + ', locked"' : "") + '>' + (locked ? '<svg class="lk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>' : "") + E.puzzleNo(idx) + "</button>";
       }
       host.innerHTML = html;
     });
@@ -3401,13 +3410,23 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
         var isToday = idx === E.dayIndex(new Date());
         if (isToday) { if (isPhone()) { openDaily(kid() ? "k" : (len === 5 ? "m" : "w")); } else { ui.slot = kid() ? "k" : (len === 5 ? "m" : "w"); switchTab("daily"); } return; }
         // past days are view-only: what you did, and the RUNGO. No replays (daily game).
-        var pz = kid() ? E.pick(4, idx) : E.pick(len, idx);
         var bd = (E.st().boards || {})[E.dailyKey(len, idx)];
+        if (!bd || !(bd.done || bd.failed)) {
+          // never played: keep the words hidden (future: pay to play past puzzles)
+          openModal('<div class="arch-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></div>' +
+            "<h2>No. " + E.puzzleNo(idx) + " is locked</h2>" +
+            '<p class="sub">' + len + " letters · " + E.prettyDate(new Date(Date.now() - (E.dayIndex(new Date()) - idx) * 86400000)) + "</p>" +
+            '<p class="lede">You didn\u2019t play this puzzle on its day, so it stays locked. Play every day to keep your ladders here to look back on.</p>' +
+            '<div class="modal-actions"><button class="btn" id="a-close">Close</button></div>');
+          $("a-close").addEventListener("click", closeModal);
+          return;
+        }
+        var pz = kid() ? E.pick(4, idx) : E.pick(len, idx);
         var played = bd && bd.done && bd.moves ? [pz[0]].concat(bd.moves) : null;
         var path = E.rungoPath(pz[0], pz[1], len);
         openModal("<h2>No. " + E.puzzleNo(idx) + "</h2>" +
           '<p class="sub">' + pz[0].toUpperCase() + " to " + pz[1].toUpperCase() + " · " + len + " letters · " + E.prettyDate(new Date(Date.now() - (E.dayIndex(new Date()) - idx) * 86400000)) + "</p>" +
-          (played ? '<p class="note-line">Your climb · ' + (played.length - 1) + " rungs</p>" + ladderRecap(played, true) : '<p class="lede">You didn\u2019t play this one. Past ladders can\u2019t be replayed. Come back each day for a new one.</p>') +
+          (played ? '<p class="note-line">Your climb · ' + (played.length - 1) + " rungs</p>" + ladderRecap(played, true) : '<p class="lede">' + (kid() ? "So close! You ran out of rungs on this one." : "You ran out of rungs on this one.") + " Here\u2019s the best way up.</p>") +
           '<p class="note-line">RUNGO · ' + (path.length - 1) + " rungs</p>" + ladderRecap(path, true) +
           '<div class="modal-actions"><button class="btn" id="a-close">Close</button></div>');
         $("a-close").addEventListener("click", closeModal);
