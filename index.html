@@ -1783,7 +1783,10 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
   var EPOCH = Date.UTC(2026, 7, 1);
   function ymd(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
   function dayIndex(d) { return Math.round((ymd(d) - EPOCH) / 86400000); }
-  function puzzleNo(idx) { return idx + 1; }
+  // Launch: Fri Dec 11 2026 = Day 1 / Puzzle No. 1
+  var LAUNCH_IDX = dayIndex(new Date(2026, 11, 11));
+  function puzzleNo(idx) { return idx >= LAUNCH_IDX ? idx - LAUNCH_IDX + 1 : idx + 1; }
+  function launched(d) { return dayIndex(d || new Date()) >= LAUNCH_IDX; }
   function ds(d) {
     var m = d.getMonth() + 1, day = d.getDate();
     return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
@@ -1793,7 +1796,15 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
     return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
   }
   function mod(n, m) { return ((n % m) + m) % m; }
+  // hand-picked launch week (day offset from launch -> [start, target, theme])
+  var LAUNCH_WEEK = {
+    c4: [["rung","word","Rung one"],["cold","warm","Winter warm-up"],["seed","tree","Grow"],["book","read","Back to the books"],["wave","sand","Beach day"],["milk","cake","Treat yourself"],["lost","find","Find your way"]],
+    c5: [["start","words","Rung one"],["sleep","dream","Winter warm-up"],["plant","bloom","Grow"],["brain","think","Back to the books"],["coast","beach","Beach day"],["party","cakes","Treat yourself"],["loses","finds","Find your way"]],
+    k4: [["rung","tall","Rung one"],["warm","cold","Winter warm-up"],["tree","seed","Grow"],["book","read","Back to the books"],["fish","wave","Beach day"],["cake","pies","Treat yourself"],["find","lost","Find your way"]]
+  };
   function pick(len, idx) {
+    var off = idx - LAUNCH_IDX, lw = LAUNCH_WEEK[(MODE === "kids" ? "k" : "c") + len];
+    if (lw && off >= 0 && off < lw.length) { var o = lw[off]; if (o[3] == null) o[3] = parFrom(o[0], o[1], len); return [o[0], o[1], o[2], o[3]]; }
     var b = bank(len);
     return b.length ? b[mod(idx, b.length)] : null;
   }
@@ -1991,6 +2002,12 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
 
   function loadStore() {
     if (store) return store;
+    try {
+      if (dayIndex(new Date()) >= LAUNCH_IDX && lsGet("wl_launch_reset") !== "1") {
+        ["wl_profiles_v3", "wl_profiles_v2", "wl_stat_view"].forEach(function (k) { try { localStorage.removeItem(k); } catch (x) { delete memStore[k]; } });
+        lsSet("wl_launch_reset", "1");
+      }
+    } catch (x) {}
     var raw = lsGet(KEY) || lsGet("wl_profiles_v2");
     if (raw) {
       try {
@@ -2175,10 +2192,10 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1213h",
+    build: "RW-1211a",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
-    dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
+    dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
     isValid: isValid, isEveryday: isEveryday, oneLetter: oneLetter, neighbors: neighbors,
     optimalPath: optimalPath, rungoPath: rungoPath, parFrom: parFrom, scoreBreakdown: scoreBreakdown,
     loadStore: loadStore, saveStore: saveStore, profile: profile, st: st,
@@ -3367,7 +3384,8 @@ body[data-mode="kids"][data-kskin="chalk"] .toast{background:#1E3F33!important;c
 
     lens.forEach(function (len, li) {
       var host = $(hosts[li]), html = "";
-      for (var i = 59; i >= 0; i--) {
+      var firstIdx = E.launched(now) ? Math.max(E.LAUNCH_IDX, todayIdx - 59) : todayIdx - 59;
+      for (var i = todayIdx - firstIdx; i >= 0; i--) {
         var idx = todayIdx - i;
         var key = E.dailyKey(len, idx);
         var isToday = i === 0;
