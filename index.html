@@ -1546,8 +1546,17 @@ body[data-mode="kids"][data-kskin="chalk"] .heat i.f,body[data-mode="kids"][data
 body[data-mode="kids"][data-kskin="chalk"] .heat i.today,body[data-mode="kids"][data-kskin="chalk"] .legend .lg-today{box-shadow:0 0 0 2px #F7D774}
 body[data-mode="kids"][data-kskin="chalk"] .legend .lg-today{box-shadow:inset 0 0 0 2px #F7D774}
 
-
+/* Classic: solved = green so it reads clearly against gold RUNGO */
 body:not([data-mode="kids"]) .heat i.w,body:not([data-mode="kids"]) .legend .lg-played{background:var(--green,#2EB872)}
+
+/* Google Analytics consent (Classic only) */
+.ga-consent{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9998;max-width:520px;margin:0 auto;background:#103C3A;color:#FBF3E2;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ga-consent[hidden]{display:none}
+.ga-consent p{margin:0;flex:1 1 220px;font:600 12.5px/1.4 var(--ui,system-ui)}
+.ga-consent .ga-btns{display:flex;gap:8px}
+.ga-consent .btn.ghost{color:#FBF3E2;border-color:rgba(251,243,226,.5)}
+.ga-consent .btn:not(.ghost){background:#F08A2C;color:#fff;border-color:#F08A2C}
+
 </style>
 </head>
 <header class="top">
@@ -2153,7 +2162,7 @@ body:not([data-mode="kids"]) .heat i.w,body:not([data-mode="kids"]) .legend .lg-
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1213e",
+    build: "RW-1213f",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3002,6 +3011,7 @@ body:not([data-mode="kids"]) .heat i.w,body:not([data-mode="kids"]) .legend .lg-
     });
     this.save();
     this.draw();
+    if (window.WLga && !this.kid()) window.WLga("puzzle_solved", { puzzle: this.len + "L", rungs: this.moves.length, par: this.par, rungo: !!this.rungo, hints: this.hints, undos: this.undos });
     var self = this;
     if (this.rungo) { H.beep(880, 0.12, 0.05); setTimeout(function () { H.beep(1175, 0.12, 0.05); }, 120); setTimeout(function () { H.beep(1568, 0.22, 0.06); }, 240); }
     else { H.beep(1040, 0.18, 0.06); setTimeout(function () { H.beep(1320, 0.16, 0.05); }, 130); }
@@ -4288,6 +4298,7 @@ body:not([data-mode="kids"]) .heat i.w,body:not([data-mode="kids"]) .legend .lg-
       : "Unlimited ladders. Practice counts toward badges and totals, but not toward the daily streak.";
     switchTab(ui.tab);
     if (!silent) H.toast(m === "kids" ? "Kid's mode" : "Classic mode");
+    if (UI.gaSync) UI.gaSync();
   }
 
   function tick() {
@@ -4467,6 +4478,41 @@ body:not([data-mode="kids"]) .heat i.w,body:not([data-mode="kids"]) .legend .lg-
     if (!has && E.importCode(code)) { try { localStorage.setItem("wl_moved", "1"); } catch (x) {} location.reload(); }
   })();
   if (localStorage.getItem("wl_moved") === "1") { localStorage.removeItem("wl_moved"); setTimeout(function () { H.toast("Welcome to Rungaroo! Your stats came with you.", 3200); }, 900); }
+  // ---------- Google Analytics: Classic mode only, after consent. Kids never loads Google. ----------
+  var GA_ID = "G-1YW2JEB88B", gaLoaded = false, gaOn = false;
+  function gaConsent() { try { return localStorage.getItem("wl_ga_consent"); } catch (x) { return null; } }
+  function gaLoad() {
+    if (gaLoaded) return;
+    gaLoaded = true;
+    window["ga-disable-" + GA_ID] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
+    gtag("js", new Date());
+    gtag("config", GA_ID, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false });
+    var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID; document.head.appendChild(s);
+  }
+  function gaSync() {
+    var want = !kid() && gaConsent() === "yes";
+    if (want) { gaLoad(); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; }
+    else { window["ga-disable-" + GA_ID] = true; gaOn = false; }
+    var bar = $("ga-consent");
+    if (bar) bar.hidden = kid() || !!gaConsent();
+  }
+  function gaEvent(name, params) { if (gaOn && !kid() && window.gtag) gtag("event", name, params || {}); }
+  window.WLga = gaEvent;
+  (function () {
+    var bar = document.createElement("div");
+    bar.id = "ga-consent"; bar.className = "ga-consent"; bar.hidden = true;
+    bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Cookie consent");
+    bar.innerHTML = '<p>We use Google Analytics cookies in Classic mode to see how the game is used. Kids mode never uses them.</p>' +
+      '<div class="ga-btns"><button class="btn ghost sm" id="ga-no">Decline</button><button class="btn sm" id="ga-yes">Accept</button></div>';
+    document.body.appendChild(bar);
+    $("ga-yes").addEventListener("click", function () { try { localStorage.setItem("wl_ga_consent", "yes"); } catch (x) {} gaSync(); });
+    $("ga-no").addEventListener("click", function () { try { localStorage.setItem("wl_ga_consent", "no"); } catch (x) {} gaSync(); });
+    setTimeout(gaSync, 600);
+  })();
+  UI.gaSync = gaSync;
   UI.reopenResult = reopenResult;
   UI.showWord = showWord;
   window.WLUI = UI;
