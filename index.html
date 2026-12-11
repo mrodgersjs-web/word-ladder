@@ -1535,6 +1535,17 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
 body[data-mode="kids"][data-kskin="chalk"] .pchip{background:rgba(255,255,255,.08);border-color:rgba(244,241,230,.4);color:#F4F1E6}
 .prof .ren-in{flex:1;min-width:0;padding:8px 10px;border:1.5px solid var(--line,#D9D2C3);border-radius:10px;font:600 14px var(--ui,system-ui)}
 
+/* ---- Your climbs calendar ---- */
+.heat i.f{background:#F4A3A3}
+.legend .lg-failed{background:#F4A3A3}
+.heat i.today{box-shadow:0 0 0 2px var(--ink,#103C3A)}
+.heat i.r.today{box-shadow:inset 0 0 0 1.5px #7A5A12,0 0 0 2px var(--ink,#103C3A)}
+.legend .lg-today{background:transparent;box-shadow:inset 0 0 0 2px var(--ink,#103C3A)}
+.legend{flex-wrap:wrap;row-gap:6px}
+body[data-mode="kids"][data-kskin="chalk"] .heat i.f,body[data-mode="kids"][data-kskin="chalk"] .legend .lg-failed{background:#F29C9C!important}
+body[data-mode="kids"][data-kskin="chalk"] .heat i.today,body[data-mode="kids"][data-kskin="chalk"] .legend .lg-today{box-shadow:0 0 0 2px #F7D774}
+body[data-mode="kids"][data-kskin="chalk"] .legend .lg-today{box-shadow:inset 0 0 0 2px #F7D774}
+
 </style>
 </head>
 <header class="top">
@@ -2140,7 +2151,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pchip{background:rgba(255,255,255,.0
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1213b",
+    build: "RW-1213c",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3485,12 +3496,29 @@ body[data-mode="kids"][data-kskin="chalk"] .pchip{background:rgba(255,255,255,.0
       var cls = "";
       var day = kid() ? h.k : (h.m || h.w);
       if (h.m && h.w && !kid()) day = (h.m.ok ? h.m : h.w);
-      if (day && day.r) cls = "r";
-      else if (day && !day.ok) cls = "f";
-      else if (day && day.ok) cls = (day.m < day.par) ? "o" : "w";
-      cells.push('<i class="' + cls + '" title="' + E.ds(d) + '"></i>');
+      var lab = "Didn't play";
+      if (day && day.r) { cls = "r"; lab = "RUNGO"; }
+      else if (day && !day.ok) { cls = "f"; lab = kid() ? "So close" : "Out of rungs"; }
+      else if (day && day.ok) { var under = kid() && day.m < day.par; cls = under ? "o" : "w"; lab = under ? "Great Climb" : "Solved"; }
+      if (i === 83) cls += " today";
+      cells.push('<i class="' + cls + '" title="' + E.ds(d) + " · " + lab + '"></i>');
     }
     $("heat").innerHTML = cells.join("");
+    // card title + live streak, legend in share-card language
+    var hc = $("heat").closest(".card");
+    if (hc) {
+      var hh = hc.querySelector(".card-h h3"), hn = hc.querySelector(".card-h .note"), ls = E.liveStreak(s);
+      if (hh) hh.textContent = "Your climbs";
+      if (hn) hn.textContent = ls > 0 ? "\uD83D\uDD25 " + ls + "-day streak" : "last 12 weeks";
+      var lg = hc.querySelector(".legend");
+      if (lg) lg.innerHTML =
+        '<span><i class="lg-open"></i>Didn\u2019t play</span>' +
+        '<span><i class="lg-failed"></i>' + (kid() ? "So close" : "Out of rungs") + "</span>" +
+        '<span><i class="lg-played"></i>Solved</span>' +
+        (kid() ? '<span><i class="lg-solved"></i>Great Climb</span>' : "") +
+        '<span><i class="lg-rungo"></i>RUNGO</span>' +
+        '<span><i class="lg-today"></i>Today</span>';
+    }
     var lede = $("stats-lede");
     if (lede) lede.textContent = "Saved in this browser on this device, for " + (E.profile().name || "You") + ". Each player on this device keeps separate stats.";
     renderBackup();
