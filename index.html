@@ -2199,7 +2199,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211c",
+    build: "RW-1211d",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3426,7 +3426,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
         var path = E.rungoPath(pz[0], pz[1], len);
         openModal("<h2>No. " + E.puzzleNo(idx) + "</h2>" +
           '<p class="sub">' + pz[0].toUpperCase() + " to " + pz[1].toUpperCase() + " · " + len + " letters · " + E.prettyDate(new Date(Date.now() - (E.dayIndex(new Date()) - idx) * 86400000)) + "</p>" +
-          (played ? '<p class="note-line">Your climb · ' + (played.length - 1) + " rungs</p>" + ladderRecap(played, true) : '<p class="lede">' + (kid() ? "So close! You ran out of rungs on this one." : "You ran out of rungs on this one.") + " Here\u2019s the best way up.</p>") +
+          (played ? '<p class="note-line">Your climb · ' + (played.length - 1) + " rungs</p>" + ladderRecap(played, true) : '<p class="lede">You didn\u2019t play this one. Past ladders can\u2019t be replayed. Come back each day for a new one.</p>') +
           '<p class="note-line">RUNGO · ' + (path.length - 1) + " rungs</p>" + ladderRecap(path, true) +
           '<div class="modal-actions"><button class="btn" id="a-close">Close</button></div>');
         $("a-close").addEventListener("click", closeModal);
@@ -4574,5 +4574,38 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "37d9d6e6937046a7a944d0084d018f09"}'></script><!-- End Cloudflare Web Analytics -->
+<div id="launch-cd" hidden role="dialog" aria-label="Rungaroo launches soon"><div class="lcd-in">
+<div class="lcd-logo">RUNGAROO<sup>™</sup></div>
+<p class="lcd-kick">A new daily word ladder</p>
+<p class="lcd-when">Puzzle No. 1 drops at midnight</p>
+<div class="lcd-clock" aria-live="polite"><div><b id="lcd-h">00</b><span>hours</span></div><div><b id="lcd-m">00</b><span>minutes</span></div><div><b id="lcd-s">00</b><span>seconds</span></div></div>
+<p class="lcd-sub">Classic and Kids ladders, fresh every day. Change one letter at a time and climb to the top.</p>
+<p class="lcd-foot">Fri, Dec 11, 2026 · Rungaroo™ is a trademark of Loehr Impact Ventures LLC.</p>
+</div></div>
+<style>
+#launch-cd{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 30%,#1C5A55,#103C3A 70%);color:#FBF3E2;text-align:center;font-family:'DM Sans',system-ui,sans-serif}
+#launch-cd[hidden]{display:none}
+.lcd-in{max-width:460px}
+.lcd-logo{font-family:Bungee,'Arial Black',sans-serif;font-size:clamp(34px,10vw,54px);letter-spacing:1px;color:#FFD34D;text-shadow:0 4px 0 #0A2826}
+.lcd-logo sup{font-size:.35em;vertical-align:top;color:#FBF3E2}
+.lcd-kick{margin:6px 0 2px;font-weight:700;font-size:15px;opacity:.9}
+.lcd-when{margin:18px 0 10px;font-weight:800;font-size:18px}
+.lcd-clock{display:flex;justify-content:center;gap:12px}
+.lcd-clock div{min-width:84px;padding:12px 6px 8px;border-radius:14px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,211,77,.45)}
+.lcd-clock b{display:block;font-family:Bungee,'Arial Black',sans-serif;font-size:36px;color:#FFD34D;font-variant-numeric:tabular-nums}
+.lcd-clock span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.lcd-sub{margin:20px auto 0;font-size:14px;line-height:1.5;opacity:.88}
+.lcd-foot{margin-top:26px;font-size:11px;opacity:.6}
+</style>
+<script>(function(){
+  var T=new Date(2026,11,11,0,0,0).getTime();
+  try{ if(/[?&]preview=1/.test(location.search)) return; }catch(x){}
+  var el=document.getElementById("launch-cd"); if(!el||Date.now()>=T) return;
+  el.hidden=false; document.documentElement.style.overflow="hidden";
+  function p(n){return (n<10?"0":"")+n}
+  function tick(){var d=T-Date.now(); if(d<=0){location.reload();return}
+    var s=Math.floor(d/1000); document.getElementById("lcd-h").textContent=p(Math.floor(s/3600)); document.getElementById("lcd-m").textContent=p(Math.floor(s%3600/60)); document.getElementById("lcd-s").textContent=p(s%60);}
+  tick(); setInterval(tick,1000);
+})();</script>
 </body>
 </html>
