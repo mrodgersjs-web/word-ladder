@@ -1546,6 +1546,8 @@ body[data-mode="kids"][data-kskin="chalk"] .heat i.f,body[data-mode="kids"][data
 body[data-mode="kids"][data-kskin="chalk"] .heat i.today,body[data-mode="kids"][data-kskin="chalk"] .legend .lg-today{box-shadow:0 0 0 2px #F7D774}
 body[data-mode="kids"][data-kskin="chalk"] .legend .lg-today{box-shadow:inset 0 0 0 2px #F7D774}
 
+
+body:not([data-mode="kids"]) .heat i.w,body:not([data-mode="kids"]) .legend .lg-played{background:var(--green,#2EB872)}
 </style>
 </head>
 <header class="top">
@@ -2151,7 +2153,7 @@ body[data-mode="kids"][data-kskin="chalk"] .legend .lg-today{box-shadow:inset 0 
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1213c",
+    build: "RW-1213d",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
