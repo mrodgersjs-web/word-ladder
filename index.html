@@ -1519,6 +1519,22 @@ body[data-mode="kids"][data-kskin="chalk"] .tm-note{color:#F4F1E6}
 .help-body a{color:inherit;font-weight:700}
 body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][data-kskin="chalk"] .hm-item{border-color:rgba(244,241,230,.3)}
 
+/* ---- player chip (always visible) ---- */
+.pchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line,#D9D2C3);background:var(--paper,#fff);color:inherit;border-radius:999px;padding:4px 10px 4px 6px;font:700 12.5px var(--ui,system-ui);cursor:pointer;max-width:100%;min-height:32px}
+.pchip-dot{width:18px;height:18px;border-radius:50%;flex:0 0 18px;background:#2C5CFF}
+.pchip-lab{opacity:.6;font-weight:600}
+.pchip-n{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip-c{opacity:.5;font-size:10px}
+.pchip-row{display:flex;justify-content:center;margin:2px 0 8px}
+#mbar .pchip{margin-left:auto;padding:3px 8px 3px 4px;min-height:30px;font-size:12px}
+#mbar .pchip .pchip-lab{display:none}
+#mbar .pchip + .mclock{margin-left:6px}
+#mbar .mtools ~ .pchip{margin-left:6px}
+@media(max-width:360px){#mbar .pchip .pchip-n{max-width:60px}}
+@media(min-width:641px){.pchip-row{display:none}}
+body[data-mode="kids"][data-kskin="chalk"] .pchip{background:rgba(255,255,255,.08);border-color:rgba(244,241,230,.4);color:#F4F1E6}
+.prof .ren-in{flex:1;min-width:0;padding:8px 10px;border:1.5px solid var(--line,#D9D2C3);border-radius:10px;font:600 14px var(--ui,system-ui)}
+
 </style>
 </head>
 <header class="top">
@@ -1558,7 +1574,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
   <div class="mbar" id="mbar">
     <button class="mback" id="m-back" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <span class="mpill" id="m-par">Par 5</span>
-    <span class="mclock" id="m-clock" aria-label="Solve time">0:00</span>
+    <button class="pchip" aria-label="Switch or add player"><span class="pchip-dot"></span><span class="pchip-lab">Playing as</span><span class="pchip-n">You</span><span class="pchip-c">▾</span></button><span class="mclock" id="m-clock" aria-label="Solve time">0:00</span>
   </div>
 
   <section class="view" id="view-menu" role="region" aria-label="Main menu">
@@ -1578,7 +1594,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
       </div>
       </div>
     </div>
-    <div class="home-hero"><h1>Rungaroo<sup class="tm">™</sup></h1><span class="kids-logo big" aria-label="Rungaroo Kids"><svg viewBox="0 0 172 58" role="img" aria-hidden="true"><text x="163" y="13" font-family="Arial" font-weight="700" font-size="9" fill="var(--kl-ink,#103C3A)">™</text><g transform="translate(2 4) scale(.82)"><ellipse cx="22" cy="10" rx="6.5" ry="15" fill="#F08A2C" transform="rotate(-14 22 10)"/><ellipse cx="42" cy="8" rx="6.5" ry="15" fill="#F08A2C" transform="rotate(12 42 8)"/><ellipse cx="22" cy="12" rx="3" ry="10" fill="#FFD7A8" transform="rotate(-14 22 12)"/><ellipse cx="42" cy="10" rx="3" ry="10" fill="#FFD7A8" transform="rotate(12 42 10)"/><ellipse cx="32" cy="38" rx="22" ry="20" fill="#F08A2C"/><ellipse cx="32" cy="47" rx="13" ry="9" fill="#FFD7A8"/><ellipse cx="32" cy="42" rx="3.8" ry="2.8" fill="#3A2414"/><path d="M27 50 Q32 54 37 50" fill="none" stroke="#3A2414" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="33" r="3.4" fill="#3A2414"/><circle cx="41" cy="33" r="3.4" fill="#3A2414"/><circle cx="24" cy="32" r="1.1" fill="#fff"/><circle cx="42" cy="32" r="1.1" fill="#fff"/><circle cx="23" cy="33" r="6.3" fill="none" stroke="#2A1F14" stroke-width="2"/><circle cx="41" cy="33" r="6.3" fill="none" stroke="#2A1F14" stroke-width="2"/><path d="M29.3 33h5.4" stroke="#2A1F14" stroke-width="2"/></g><rect x="58" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="69" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">R</text><rect x="84" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="95" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">U</text><rect x="110" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="121" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">N</text><rect x="136" y="4" width="22" height="22" rx="5" fill="#E9B44C" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="147" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">G</text><rect x="58" y="31" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="69" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">A</text><rect x="84" y="31" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="95" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">R</text><rect x="110" y="31" width="22" height="22" rx="5" fill="#29A3E8" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="121" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#fff">O</text><rect x="136" y="31" width="22" height="22" rx="5" fill="#29A3E8" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="147" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#fff">O</text></svg></span><p id="home-date"></p></div>
+    <div class="pchip-row"><button class="pchip" aria-label="Switch or add player"><span class="pchip-dot"></span><span class="pchip-lab">Playing as</span><span class="pchip-n">You</span><span class="pchip-c">▾</span></button></div><div class="home-hero"><h1>Rungaroo<sup class="tm">™</sup></h1><span class="kids-logo big" aria-label="Rungaroo Kids"><svg viewBox="0 0 172 58" role="img" aria-hidden="true"><text x="163" y="13" font-family="Arial" font-weight="700" font-size="9" fill="var(--kl-ink,#103C3A)">™</text><g transform="translate(2 4) scale(.82)"><ellipse cx="22" cy="10" rx="6.5" ry="15" fill="#F08A2C" transform="rotate(-14 22 10)"/><ellipse cx="42" cy="8" rx="6.5" ry="15" fill="#F08A2C" transform="rotate(12 42 8)"/><ellipse cx="22" cy="12" rx="3" ry="10" fill="#FFD7A8" transform="rotate(-14 22 12)"/><ellipse cx="42" cy="10" rx="3" ry="10" fill="#FFD7A8" transform="rotate(12 42 10)"/><ellipse cx="32" cy="38" rx="22" ry="20" fill="#F08A2C"/><ellipse cx="32" cy="47" rx="13" ry="9" fill="#FFD7A8"/><ellipse cx="32" cy="42" rx="3.8" ry="2.8" fill="#3A2414"/><path d="M27 50 Q32 54 37 50" fill="none" stroke="#3A2414" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="33" r="3.4" fill="#3A2414"/><circle cx="41" cy="33" r="3.4" fill="#3A2414"/><circle cx="24" cy="32" r="1.1" fill="#fff"/><circle cx="42" cy="32" r="1.1" fill="#fff"/><circle cx="23" cy="33" r="6.3" fill="none" stroke="#2A1F14" stroke-width="2"/><circle cx="41" cy="33" r="6.3" fill="none" stroke="#2A1F14" stroke-width="2"/><path d="M29.3 33h5.4" stroke="#2A1F14" stroke-width="2"/></g><rect x="58" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="69" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">R</text><rect x="84" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="95" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">U</text><rect x="110" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="121" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">N</text><rect x="136" y="4" width="22" height="22" rx="5" fill="#E9B44C" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="147" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">G</text><rect x="58" y="31" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="69" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">A</text><rect x="84" y="31" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="95" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">R</text><rect x="110" y="31" width="22" height="22" rx="5" fill="#29A3E8" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="121" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#fff">O</text><rect x="136" y="31" width="22" height="22" rx="5" fill="#29A3E8" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="147" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#fff">O</text></svg></span><p id="home-date"></p></div>
     <div class="mmeta" id="m-meta"></div>
     <div class="mlist" id="m-list"></div>
     <div class="mnext"><span>Next puzzles in</span><b id="m-countdown">--:--:--</b></div>
@@ -2124,7 +2140,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1212h",
+    build: "RW-1213b",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2653,7 +2669,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
       var h0 = tools.querySelector(".g-hint"); if (h0) { h0.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Hint'; h0.setAttribute("aria-label", "Hint, minus 45 points"); }
       var r0 = tools.querySelector(".g-restart"); if (r0) { r0.textContent = "Restart"; }
       var clock = document.getElementById("m-clock");
-      mbar.insertBefore(tools, clock);
+      mbar.insertBefore(tools, mbar.querySelector(".pchip") || clock);
     }
     this.fitTiles();
   };
@@ -3091,6 +3107,10 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
     av.textContent = (p.name || "Y").trim().charAt(0).toUpperCase();
     av.style.background = p.color || "#2C5CFF";
     av.title = "Playing as " + p.name;
+    Array.prototype.forEach.call(document.querySelectorAll(".pchip"), function (c) {
+      c.querySelector(".pchip-dot").style.background = p.color || "#2C5CFF";
+      c.querySelector(".pchip-n").textContent = p.name || "You";
+    });
     $("mile-badge").textContent = E.unlockedCount(s);
     Array.prototype.forEach.call(document.querySelectorAll(".modesw button"), function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-mode") === E.mode());
@@ -4071,7 +4091,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
           (k ? "<tr><td>Each rung under par</td><td>+25</td></tr>" : "") +
           "<tr><td>Each rung over par</td><td>−10</td></tr><tr><td>Each undo</td><td>−5</td></tr><tr><td>Each hint</td><td>−45</td></tr>" +
           "</table>" },
-      { t: "3, 2, 1, GO!", d: "Each puzzle shows its par, then counts down. Your clock starts on GO.", v: '<div class="tgo"><div class="go-par">PAR <b>' + T.par + '</b></div><div class="go-n">GO!</div></div>' }
+      { t: "3, 2, 1, GO!", d: "Each puzzle shows its par, then counts down. Your clock starts on GO. Sharing this device? Tap the player name at the top to add a player for each person, so streaks and badges stay separate.", v: '<div class="tgo"><div class="go-par">PAR <b>' + T.par + '</b></div><div class="go-n">GO!</div></div>' }
     ];
   }
   function showTutorial(fromHelp) {
@@ -4168,7 +4188,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
 
   function showProfiles() {
     var store = E.loadStore(), s = E.st();
-    var html = "<h2>Players</h2><p class=\"sub\">Each player keeps their own points, streak and badges on this device.</p>";
+    var html = "<h2>Players</h2><p class=\"sub\">Each player keeps their own points, streak and badges on this device. Renaming a player keeps all their history.</p>";
     html += store.profiles.map(function (p) {
       var bucket = kid() ? (p.stats.kids || {}) : (p.stats.classic || {});
       var active = p.id === store.active;
@@ -4176,6 +4196,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
         '<span class="avatar" style="background:' + p.color + '">' + p.name.charAt(0).toUpperCase() + "</span>" +
         '<div class="prof-info"><div class="prof-n">' + p.name + (active ? " · playing" : "") + "</div>" +
         '<div class="prof-m">' + (bucket.solved || 0) + " solved · " + (bucket.points || 0) + " pts · " + (E.liveStreak(bucket)) + "-day streak</div></div>" +
+        '<button class="btn ghost sm" data-ren="' + p.id + '">Rename</button>' +
         (active ? "" : '<button class="btn ghost sm" data-switch="' + p.id + '">Play</button>') +
         (store.profiles.length > 1 ? '<button class="btn ghost sm" data-del="' + p.id + '">Remove</button>' : "") +
         "</div>";
@@ -4200,6 +4221,18 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
     });
     Array.prototype.forEach.call(document.querySelectorAll("#modal [data-switch]"), function (b) {
       b.addEventListener("click", function () { E.setActive(b.getAttribute("data-switch")); closeModal(); switchTab(ui.tab); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#modal [data-ren]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-ren"), cur = (E.loadStore().profiles.filter(function (p) { return p.id === id; })[0] || {}).name || "";
+        var row = b.closest(".prof");
+        row.innerHTML = '<input class="ren-in" maxlength="18" value="' + cur.replace(/"/g, "&quot;") + '" aria-label="New name"><button class="btn sm ren-ok">Save</button><button class="btn ghost sm ren-x">Cancel</button>';
+        var inp = row.querySelector(".ren-in"); inp.focus(); inp.select();
+        var save = function () { var n = (inp.value || "").trim(); if (!n) { H.toast("Give the player a name first."); return; } E.renameProfile(id, n); showProfiles(); refreshHeader(); H.toast("Renamed to " + n + ". All their history stays."); };
+        row.querySelector(".ren-ok").addEventListener("click", save);
+        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") save(); });
+        row.querySelector(".ren-x").addEventListener("click", showProfiles);
+      });
     });
     Array.prototype.forEach.call(document.querySelectorAll("#modal [data-del]"), function (b) {
       b.addEventListener("click", function () {
@@ -4341,6 +4374,7 @@ body[data-mode="kids"][data-kskin="chalk"] .help-menu,body[data-mode="kids"][dat
     if ($("btn-settings")) $("btn-settings").addEventListener("click", showSettings);
     applySkin();
     $("m-player").addEventListener("click", showProfiles);
+  Array.prototype.forEach.call(document.querySelectorAll(".pchip"), function (c) { c.addEventListener("click", showProfiles); });
     $("m-sound").addEventListener("click", function () {
       $("btn-sound").click();
       $("m-sound").classList.toggle("off", !H.soundOn());
