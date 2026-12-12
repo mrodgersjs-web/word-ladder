@@ -2211,7 +2211,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1211e",
+    build: "RW-1212s",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3859,7 +3859,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
     var title = g.o && g.o.mode === "practice"
       ? (k ? "Rungaroo Kids practice" : "Rungaroo practice")
       : (k ? "Rungaroo Kids #" : "Rungaroo #") + E.puzzleNo(idx) + (k ? "" : " (" + g.len + " letters)");
-    var stepLine = "Rungs " + moves + "/" + par + " " + (d === 0 ? "(par)" : d < 0 ? "(" + d + ")" : "(+" + d + ")") + (g.hints ? " \u00b7 " + g.hints + (g.hints === 1 ? " hint" : " hints") : "") + " \u00b7 Time " + fmtTime(secs);
+    var stepLine = "Rungs " + moves + "/" + par + " \u00b7 " + (d === 0 ? "Par" : d < 0 ? (-d) + " under par" : d + " over par") + (g.hints ? " \u00b7 " + g.hints + (g.hints === 1 ? " hint" : " hints") : "") + " \u00b7 Time " + fmtTime(secs);
     var rows = [blank.repeat ? blank.repeat(g.len) : new Array(g.len + 1).join(blank)];
     g.moves.forEach(function (w, i) {
       var r = "";
@@ -3869,9 +3869,8 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
     });
     if (!ok) { var mr = ""; for (var j3 = 0; j3 < g.len; j3++) mr += miss; rows.push(mr); }
     rows.reverse();   // climb: finish on top
-    var pts = (ok && g.gain ? " \u00b7 " + g.gain + " pts" : "") + (g.rungo ? " \u00b7 RUNGO" : "");
-    var tally = (E.st().rungos || 0);
-    var extra = tally ? ["RUNGOs: " + tally] : [];
+    var pts = (ok ? " \u00b7 " + (g.gain || 0) + " pts" : "") + (g.rungo ? " \u00b7 RUNGO" : "");
+    var extra = [];
     return [head, title + pts, stepLine].concat(rows).concat(extra).concat([SHARE_URL]).join("\n");
   }
 
