@@ -1889,6 +1889,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
       for (var i = 0; i < ns.length; i++) {
         var n = ns[i];
         if (prev.has(n)) continue;
+        if (n !== to && isBanned(n)) continue; // never route through a banned word (kids mode)
         prev.set(n, q[qi]);
         if (n === to) {
           var path = [], p = to;
@@ -1901,8 +1902,11 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
     return null;
   }
 
+  // Hint / best route: the true fewest rungs (never longer than par); everyday words only when just as short.
   function optimalPath(from, to, len) {
-    return shortestPath(from, to, len, true) || shortestPath(from, to, len, false);
+    var full = shortestPath(from, to, len, false), easy = shortestPath(from, to, len, true);
+    if (easy && full && easy.length === full.length) return easy;
+    return full || easy;
   }
   // RUNGO route: the true fewest rungs through every word the player may type.
   // Prefer an everyday-word route when it is just as short, so the reveal stays readable.
