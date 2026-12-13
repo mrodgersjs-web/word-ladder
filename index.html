@@ -1817,13 +1817,13 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
   function mod(n, m) { return ((n % m) + m) % m; }
   // hand-picked launch week (day offset from launch -> [start, target, theme])
   var LAUNCH_WEEK = {
-    c4: [["rung","word","Rung one"],["cold","warm","Winter warm-up"],["seed","tree","Grow"],["book","read","Back to the books"],["wave","sand","Beach day"],["milk","cake","Treat yourself"],["lost","find","Find your way"]],
-    c5: [["heads","start","Rung one"],["sleep","dream","Winter warm-up"],["plant","bloom","Grow"],["brain","think","Back to the books"],["coast","beach","Beach day"],["party","cakes","Treat yourself"],["loses","finds","Find your way"],["spark","shine","Shine bright"]],
+    c4: [["rung","word","Rung one"],["cold","warm","Winter warm-up"],["seed","tree","Grow"],["book","read","Back to the books"],["wave","sand","Beach day"],["milk","cake","Treat yourself"],["lost","find","Find your way"],null,null,null,null,null,["hand","deal","Deal me in"]],
+    c5: [["heads","start","Rung one"],["sleep","dream","Winter warm-up"],["plant","bloom","Grow"],["brain","think","Back to the books"],["coast","beach","Beach day"],["party","cakes","Treat yourself"],["loses","finds","Find your way"],["spark","shine","Shine bright"],["ready","start","Ready, set, go"],null,["flour","bread","Bake day"],["cards","games","Game night"],["stone","shell","Beach walk"],["bells","rings","Christmas Eve"]],
     k4: [["rung","tall","Rung one"],["warm","cold","Winter warm-up"],["tree","seed","Grow"],["book","read","Back to the books"],["fish","wave","Beach day"],["cake","pies","Treat yourself"],["find","lost","Find your way"]]
   };
   function pick(len, idx) {
     var off = idx - LAUNCH_IDX, lw = LAUNCH_WEEK[(MODE === "kids" ? "k" : "c") + len];
-    if (lw && off >= 0 && off < lw.length) { var o = lw[off]; if (o[3] == null) o[3] = parFrom(o[0], o[1], len); return [o[0], o[1], o[2], o[3]]; }
+    if (lw && off >= 0 && off < lw.length && lw[off]) { var o = lw[off]; if (o[3] == null) o[3] = parFrom(o[0], o[1], len); return [o[0], o[1], o[2], o[3]]; }
     var b = bank(len);
     return b.length ? b[mod(idx, b.length)] : null;
   }
@@ -2211,7 +2211,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1212t",
+    build: "RW-1212u",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
