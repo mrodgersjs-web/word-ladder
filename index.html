@@ -1608,6 +1608,18 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-rungo{background:rgba(
 body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(242,156,156,.3)!important;border-color:#F29C9C!important;color:#F4F1E6!important}
 .heat{grid-auto-flow:row!important;grid-template-rows:none!important;grid-template-columns:repeat(14,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important}
 .heat i{width:auto!important;height:auto!important;aspect-ratio:1;border-radius:4px}
+
+/* Christmas Climber pin: deep red enamel, gold rim, star cap, shimmer */
+.kb-bd.pin.xmas{background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.7) 0,transparent 30%),conic-gradient(from 0deg,#FFE58A,#C9961E,#FFF2B8,#B9850F,#FFE58A);position:relative;overflow:visible;box-shadow:0 0 0 2px rgba(255,211,77,.55),0 6px 12px rgba(200,16,46,.35),inset 0 -2px 3px rgba(0,0,0,.3)}
+.kb-bd.pin.xmas .pin-in{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.5) 0 16%,transparent 38%),radial-gradient(circle at 50% 125%,rgba(0,0,0,.4),transparent 60%),#C8102E;overflow:hidden;position:relative}
+.kb-bd.pin.xmas .pin-in::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);animation:xmasShine 3.2s ease-in-out infinite}
+.kb-bd.pin.xmas::before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;margin-left:-8px;background:#FFD34D;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));z-index:2}
+.kb-bd.pin.xmas svg{width:40px;height:40px}
+.kb-bd.pin.xmas.lk{background:linear-gradient(145deg,#F3D6DB,#C99AA3)}
+.kb-bd.pin.xmas.lk .pin-in{background:#E9C3CA}
+.kb-bd.pin.xmas.lk .pin-in::after,.kb-bd.pin.xmas.lk::before{display:none}
+@keyframes xmasShine{0%,55%{transform:translateX(-60%)}80%,100%{transform:translateX(60%)}}
+@media (prefers-reduced-motion: reduce){.kb-bd.pin.xmas .pin-in::after{animation:none;display:none}}
 </style>
 </head>
 <header class="top">
@@ -1824,6 +1836,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   // Launch: Fri Dec 11 2026 = Day 1 / Puzzle No. 1
   var LAUNCH_IDX = dayIndex(new Date(2026, 11, 11));
   function puzzleNo(idx) { return idx >= LAUNCH_IDX ? idx - LAUNCH_IDX + 1 : idx + 1; }
+  function isXmas(d) { d = d || new Date(); return d.getMonth() === 11 && d.getDate() === 25; }
   function launched(d) { return dayIndex(d || new Date()) >= LAUNCH_IDX; }
   function ds(d) {
     var m = d.getMonth() + 1, day = d.getDate();
@@ -1836,9 +1849,9 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   function mod(n, m) { return ((n % m) + m) % m; }
   // hand-picked launch week (day offset from launch -> [start, target, theme])
   var LAUNCH_WEEK = {
-    c4: [["rung","word","Rung one"],["cold","warm","Winter warm-up"],["seed","tree","Grow"],["book","read","Back to the books"],["wave","sand","Beach day"],["milk","cake","Treat yourself"],["lost","find","Find your way"],null,null,null,null,null,["hand","deal","Deal me in"]],
-    c5: [["heads","start","Rung one"],["sleep","dream","Winter warm-up"],["plant","bloom","Grow"],["brain","think","Back to the books"],["coast","beach","Beach day"],["party","cakes","Treat yourself"],["loses","finds","Find your way"],["spark","shine","Shine bright"],["ready","start","Ready, set, go"],null,["flour","bread","Bake day"],["cards","games","Game night"],["stone","shell","Beach walk"],["bells","rings","Christmas Eve"]],
-    k4: [["rung","tall","Rung one"],["warm","cold","Winter warm-up"],["tree","seed","Grow"],["book","read","Back to the books"],["fish","wave","Beach day"],["cake","pies","Treat yourself"],["find","lost","Find your way"]]
+    c4: [["rung","word","Rung one"],["cold","warm","Winter warm-up"],["seed","tree","Grow"],["book","read","Back to the books"],["wave","sand","Beach day"],["milk","cake","Treat yourself"],["lost","find","Find your way"],null,null,null,null,null,["hand","deal","Deal me in"],null,["give","gift","Merry Christmas"]],
+    c5: [["heads","start","Rung one"],["sleep","dream","Winter warm-up"],["plant","bloom","Grow"],["brain","think","Back to the books"],["coast","beach","Beach day"],["party","cakes","Treat yourself"],["loses","finds","Find your way"],["spark","shine","Shine bright"],["ready","start","Ready, set, go"],null,["flour","bread","Bake day"],["cards","games","Game night"],["stone","shell","Beach walk"],["bells","rings","Christmas Eve"],["stars","shine","Merry Christmas"]],
+    k4: [["rung","tall","Rung one"],["warm","cold","Winter warm-up"],["tree","seed","Grow"],["book","read","Back to the books"],["fish","wave","Beach day"],["cake","pies","Treat yourself"],["find","lost","Find your way"],null,null,null,null,null,null,null,["bell","star","Merry Christmas"]]
   };
   function pick(len, idx) {
     var off = idx - LAUNCH_IDX, lw = LAUNCH_WEEK[(MODE === "kids" ? "k" : "c") + len];
@@ -2114,7 +2127,8 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
       { id: "five25", title: "Five-Letter Club", desc: "Solve 25 five-letter ladders.", target: 25, gold: false, icon: "five", cur: function (s) { return s.fiveSolved; } },
       { id: "clean10", title: "No Nets", desc: "Finish 10 ladders without a hint or an undo.", target: 10, gold: false, icon: "shield", cur: function (s) { return s.cleanSolves || 0; } },
       { id: "words250", title: "Word Nerd", desc: "Use 250 different words across your 4- and 5-letter ladders.", target: 250, gold: false, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } },
-      { id: "doubles20", title: "Daily Double", desc: "Complete both daily ladders on 20 days.", target: 20, gold: true, icon: "double", cur: function (s) { return s.dailyDoubles; } }
+      { id: "doubles20", title: "Daily Double", desc: "Complete both daily ladders on 20 days.", target: 20, gold: true, icon: "double", cur: function (s) { return s.dailyDoubles; } },
+      { id: "xmas", title: "Christmas Climber", desc: "Solve a daily ladder on Christmas Day. Limited edition: Dec 25 only.", target: 1, gold: true, icon: "star", limited: true, cur: function (s) { return s.xmas ? Object.keys(s.xmas).length : 0; } }
     ],
     kids: [
       { id: "first", title: "First Ladder", desc: "Finish your first ladder.", target: 1, gold: false, icon: "climb", cur: function (s) { return s.solved; } },
@@ -2129,11 +2143,17 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
       { id: "clean10", title: "No Help", desc: "Finish 10 ladders without a hint or an undo.", target: 10, gold: false, icon: "shield", cur: function (s) { return s.cleanSolves || 0; } },
       { id: "words100", title: "Word Collector", desc: "Collect 100 different words.", target: 100, gold: false, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } },
       { id: "words150", title: "Word Explorer", desc: "Collect 150 different words.", target: 150, gold: false, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } },
-      { id: "words200", title: "Word Champion", desc: "Collect 200 different words.", target: 200, gold: true, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } }
+      { id: "words200", title: "Word Champion", desc: "Collect 200 different words.", target: 200, gold: true, icon: "book", cur: function (s) { return s.uniqueWords ? Object.keys(s.uniqueWords).length : 0; } },
+      { id: "xmas", title: "Christmas Climber", desc: "Finish a ladder on Christmas Day. A special holiday pin, only on Dec 25!", target: 1, gold: true, icon: "star", limited: true, cur: function (s) { return s.xmas ? Object.keys(s.xmas).length : 0; } }
     ]
   };
 
-  function milestoneList() { return MILES[MODE === "kids" ? "kids" : "classic"]; }
+  function milestoneList() {
+    var l = MILES[MODE === "kids" ? "kids" : "classic"];
+    if (isXmas()) return l;
+    var s = null; try { s = st(); } catch (x) {}
+    return l.filter(function (m) { return !m.limited || (s && m.cur(s) >= m.target); });
+  }
   function milestoneState(s) {
     return milestoneList().map(function (m) {
       var cur = Math.min(m.cur(s), m.target);
@@ -2173,6 +2193,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
         if (dur > 1) { s.timeSum = (s.timeSum || 0) + dur; s.timeCount = (s.timeCount || 0) + 1; if (!s.fastest || dur < s.fastest) s.fastest = dur; }
       }
       if (res.rungo && o.mode === "daily") s.rungos = (s.rungos || 0) + 1;
+      if (o.mode === "daily" && isXmas()) { if (!s.xmas) s.xmas = {}; s.xmas[new Date().getFullYear()] = 1; }
       if (!s.finish) s.finish = {};
       var fk = res.rungo ? "rungo" : (delta < 0 ? (MODE === "kids" ? "under" : "par") : (delta === 0 ? "par" : (delta >= 3 ? "p3" : "p" + delta)));
       s.finish[fk] = (s.finish[fk] || 0) + 1;
@@ -2230,10 +2251,10 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1214a",
+    build: "RW-1214b",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
-    dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
+    dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
     isValid: isValid, isEveryday: isEveryday, oneLetter: oneLetter, neighbors: neighbors,
     optimalPath: optimalPath, rungoPath: rungoPath, parFrom: parFrom, scoreBreakdown: scoreBreakdown,
     loadStore: loadStore, saveStore: saveStore, profile: profile, st: st,
@@ -3656,6 +3677,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   // ---------- milestones ----------
   // ---------- Kids Badge Case (Treasure Chest) ----------
   var KB_G = {
+    holly: '<path d="M12 3.2l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.8-2.5 3.7-.4z" fill="#FFD34D" stroke="#B8862A" stroke-width=".5"/><path d="M2.6 19.6c1.8-3.9 5-5.4 8.6-4.6-.9 1.6-.3 3.2 1.1 4.2-3.6 1.3-6.7 1.4-9.7.4zM21.4 19.6c-1.8-3.9-5-5.4-8.6-4.6.9 1.6.3 3.2-1.1 4.2 3.6 1.3 6.7 1.4 9.7.4z" fill="#3DBE6E" stroke="#1E7A44" stroke-width=".6"/><circle cx="10.6" cy="16.3" r="1.7" fill="#fff"/><circle cx="13.4" cy="16.6" r="1.7" fill="#fff"/><circle cx="12" cy="14.6" r="1.5" fill="#fff"/>',
     ladder: '<path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
     flame: '<path d="M12 2c3 4 6 6.5 6 11.5a6 6 0 0 1-12 0c0-3 1.6-5 3-7 .8 2 1.6 3 3 3 0-3-1-5.5 0-7.5z" fill="currentColor"/>',
     star: '<path d="M12 2l3 7 7.4.6-5.6 4.8 1.8 7.3L12 17.8l-6.6 3.9 1.8-7.3L1.6 9.6 9 9z" fill="currentColor"/>',
@@ -3677,14 +3699,14 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     hundred: ["star", "#F5B301", "trophy"], streak7: ["shield", "#F08A2C", "flame"], streak14: ["shield", "#E9A100", "n:14"],
     wins5: ["circle", "#EF4444", "bolt"], rungo10: ["burst", "#EC4899", "star"], under25: ["circle", "#14B8A6", "feet"],
     clean10: ["shield", "#1E40AF", "check"], words100: ["hex", "#22C55E", "book"], words150: ["hex", "#F97316", "compass"],
-    words200: ["star", "#E9A100", "crown"]
+    words200: ["star", "#E9A100", "crown"], xmas: ["circle", "#C8102E", "holly"]
   };
   function kbBadge(m, d) {
     var lk = KB_LOOK[m.id] || ["circle", "#64748B", "star"], locked = !m.done;
     var g = locked ? kbNum("?") : (lk[2].indexOf("L:") === 0 ? kbLadderNum(lk[2].slice(2)) : (lk[2].indexOf("n:") === 0 ? kbNum(lk[2].slice(2)) : KB_G[lk[2]]));
     var st = (lk[0] === "burst" ? "clip-path:" + KB_BURST + ";" : "") + "--c:" + lk[1] + ";" + (d != null ? "--d:" + d + "s;" : "");
     st = "--c:" + lk[1] + ";" + (d != null ? "--d:" + d + "s;" : "");
-    return '<button class="kb-bd pin' + (locked ? " lk" : "") + '" style="' + st + '" data-id="' + m.id + '" aria-label="' + m.title + (locked ? " (not earned yet)" : "") + '"><span class="pin-in"><svg viewBox="0 0 24 24" aria-hidden="true">' + g + "</svg></span></button>";
+    return '<button class="kb-bd pin' + (m.id === "xmas" ? " xmas" : "") + (locked ? " lk" : "") + '" style="' + st + '" data-id="' + m.id + '" aria-label="' + m.title + (locked ? " (not earned yet)" : "") + '"><span class="pin-in"><svg viewBox="0 0 24 24" aria-hidden="true">' + g + "</svg></span></button>";
   }
   function openBadgeCase() {
     var ms = E.milestoneState(E.st());
@@ -3882,7 +3904,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     if (!g || !g.start) {
       // no active game: plain daily summary
       var s0 = E.st();
-      return (k ? "Rungaroo Kids" : "Rungaroo") + " #" + E.puzzleNo(idx) + "\n" + num(s0.points) + " points" + (E.liveStreak(s0) > 1 ? " · " + E.liveStreak(s0) + "-day streak" : "") + "\n" + SHARE_URL;
+      return (E.isXmas() ? "\uD83C\uDF84 " : "") + (k ? "Rungaroo Kids" : "Rungaroo") + " #" + E.puzzleNo(idx) + (E.isXmas() ? " \u00b7 Merry Christmas!" : "") + "\n" + num(s0.points) + " points" + (E.liveStreak(s0) > 1 ? " · " + E.liveStreak(s0) + "-day streak" : "") + "\n" + SHARE_URL;
     }
     var hitEmoji = k ? "\uD83D\uDFE6" : "\uD83D\uDFE8", blank = "\uD83D\uDFEA", win = "\uD83D\uDFE9", miss = "\uD83D\uDFE5";
     var ok = !!g.done, moves = g.moves.length, par = g.par, d = moves - par;
@@ -3890,7 +3912,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     var head = shareHeadline(moves, par, ok, k, g.rungo, g.hints);
     var title = g.o && g.o.mode === "practice"
       ? (k ? "Rungaroo Kids practice" : "Rungaroo practice")
-      : (k ? "Rungaroo Kids #" : "Rungaroo #") + E.puzzleNo(idx) + (k ? "" : " (" + g.len + " letters)");
+      : (E.isXmas() ? "\uD83C\uDF84 " : "") + (k ? "Rungaroo Kids #" : "Rungaroo #") + E.puzzleNo(idx) + (k ? "" : " (" + g.len + " letters)") + (E.isXmas() ? " \u00b7 Merry Christmas!" : "");
     var stepLine = "Rungs " + moves + "/" + par + " \u00b7 " + (d === 0 ? "Par" : d < 0 ? (-d) + " under par" : d + " over par") + (g.hints ? " \u00b7 " + g.hints + (g.hints === 1 ? " hint" : " hints") : "") + " \u00b7 Time " + fmtTime(secs);
     var rows = [blank.repeat ? blank.repeat(g.len) : new Array(g.len + 1).join(blank)];
     g.moves.forEach(function (w, i) {
@@ -4661,6 +4683,26 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   function tick(){var d=T-Date.now(); if(d<=0){location.reload();return}
     var s=Math.floor(d/1000); document.getElementById("lcd-h").textContent=p(Math.floor(s/3600)); document.getElementById("lcd-m").textContent=p(Math.floor(s%3600/60)); document.getElementById("lcd-s").textContent=p(s%60);}
   tick(); setInterval(tick,1000);
+})();</script>
+<script>(function(){
+  var d=new Date(); if(!(d.getMonth()===11&&d.getDate()===25)) return;
+  try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(x){}
+  var c=document.createElement('canvas'); c.id='xmas-snow'; c.setAttribute('aria-hidden','true');
+  c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5';
+  document.body.appendChild(c); var x=c.getContext('2d'), W, H, F=[];
+  function sz(){ W=c.width=innerWidth*devicePixelRatio; H=c.height=innerHeight*devicePixelRatio; }
+  sz(); addEventListener('resize', sz);
+  for(var i=0;i<70;i++) F.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,s:.15+Math.random()*.35,w:Math.random()*6});
+  function on(){ var m=document.getElementById('view-menu'); return !document.body.classList.contains('in-game') && (!m || m.offsetParent!==null || innerWidth>640); }
+  (function tick(){
+    x.clearRect(0,0,W,H);
+    if(on()){ c.style.display=''; var dk=document.body.dataset.kskin==='chalk';
+      for(var i=0;i<F.length;i++){ var f=F[i]; f.y+=f.s/H*devicePixelRatio*2.2; f.w+=.01; if(f.y>1.02){f.y=-.02;f.x=Math.random();}
+        x.beginPath(); x.arc((f.x+Math.sin(f.w)*.01)*W, f.y*H, f.r*devicePixelRatio, 0, 6.283);
+        x.fillStyle= dk?'rgba(255,255,255,.85)':'rgba(170,200,230,.8)'; x.fill(); } }
+    else c.style.display='none';
+    requestAnimationFrame(tick);
+  })();
 })();</script>
 </body>
 </html>
