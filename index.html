@@ -4586,10 +4586,22 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     gtag("config", GA_ID, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false });
     var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID; document.head.appendChild(s);
   }
+  // ---------- Microsoft Clarity: Classic mode only, same consent as GA. Kids never loads it. ----------
+  var CLARITY_ID = "zszibp7xsz", clLoaded = false;
+  function clarityLoad() {
+    if (clLoaded) return;
+    clLoaded = true;
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", CLARITY_ID);
+    window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
+  }
   function gaSync() {
     var want = !kid() && gaConsent() === "yes";
-    if (want) { gaLoad(); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; }
-    else { window["ga-disable-" + GA_ID] = true; gaOn = false; }
+    if (want) { gaLoad(); clarityLoad(); if (window.clarity) window.clarity("start"); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; }
+    else { window["ga-disable-" + GA_ID] = true; gaOn = false; if (clLoaded && window.clarity) window.clarity("stop"); }
     var bar = $("ga-consent");
     if (bar) bar.hidden = kid() || !!gaConsent();
   }
@@ -4599,7 +4611,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     var bar = document.createElement("div");
     bar.id = "ga-consent"; bar.className = "ga-consent"; bar.hidden = true;
     bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Cookie consent");
-    bar.innerHTML = '<p>We use Google Analytics cookies in Classic mode to see how the game is used. Kids mode never uses them.</p>' +
+    bar.innerHTML = '<p>We use Google Analytics and Microsoft Clarity cookies in Classic mode to see how the game is used. Kids mode never uses them.</p>' +
       '<div class="ga-btns"><button class="btn ghost sm" id="ga-no">Decline</button><button class="btn sm" id="ga-yes">Accept</button></div>';
     document.body.appendChild(bar);
     $("ga-yes").addEventListener("click", function () { try { localStorage.setItem("wl_ga_consent", "yes"); } catch (x) {} gaSync(); });
