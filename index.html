@@ -1842,7 +1842,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   };
   function pick(len, idx) {
     var off = idx - LAUNCH_IDX, lw = LAUNCH_WEEK[(MODE === "kids" ? "k" : "c") + len];
-    if (lw && off >= 0 && off < lw.length && lw[off]) { var o = lw[off]; if (o[3] == null) o[3] = parFrom(o[0], o[1], len); return [o[0], o[1], o[2], o[3]]; }
+    if (lw && off >= 0 && off < lw.length && lw[off]) { var o = lw[off]; if (o[3] == null) { var rp = rungoPath(o[0], o[1], len); o[3] = rp ? rp.length - 1 : parFrom(o[0], o[1], len); } return [o[0], o[1], o[2], o[3]]; }
     var b = bank(len);
     return b.length ? b[mod(idx, b.length)] : null;
   }
@@ -2230,7 +2230,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1213v",
+    build: "RW-1214a",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
