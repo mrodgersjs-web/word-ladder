@@ -1590,6 +1590,24 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
 .arch-lock{width:56px;height:56px;margin:4px auto 6px;border-radius:50%;display:grid;place-items:center;background:#EEF0F3;color:#7B8494}
 .arch-lock svg{width:26px;height:26px}
 
+
+/* Archive tiles match the legend */
+.arch button.a-solved{background:#D9F2E3!important;border-color:#7CC79A!important;color:#16663A!important}
+.arch button.a-great{background:#CDEFDB!important;border-color:#2F7D5B!important;color:#14553A!important}
+.arch button.a-rungo{background:#F6D27A!important;border-color:#B8862A!important;color:#5A4108!important}
+.arch button.a-out{background:#FBE0E0!important;border-color:#EDA3A3!important;color:#8A2B2B!important}
+body[data-mode="kids"] .arch button.a-rungo{background:#CFE0FF!important;border-color:#2F6BFF!important;color:#173A8A!important}
+.legend .lg-a-solved{background:#D9F2E3;box-shadow:inset 0 0 0 1.5px #7CC79A}
+.legend .lg-a-great{background:#CDEFDB;box-shadow:inset 0 0 0 1.5px #2F7D5B}
+.legend .lg-a-rungo{background:#F6D27A;box-shadow:inset 0 0 0 1.5px #B8862A}
+body[data-mode="kids"] .legend .lg-a-rungo{background:#CFE0FF;box-shadow:inset 0 0 0 1.5px #2F6BFF}
+.legend .lg-a-out{background:#FBE0E0;box-shadow:inset 0 0 0 1.5px #EDA3A3}
+.legend .lg-a-lock{background:#EEF0F3;box-shadow:inset 0 0 0 1.5px #D7DCE3}
+body[data-mode="kids"][data-kskin="chalk"] .arch button.a-solved,body[data-mode="kids"][data-kskin="chalk"] .arch button.a-great{background:rgba(134,217,154,.35)!important;border-color:#86D99A!important;color:#F4F1E6!important}
+body[data-mode="kids"][data-kskin="chalk"] .arch button.a-rungo{background:rgba(124,200,255,.35)!important;border-color:#7CC8FF!important;color:#F4F1E6!important}
+body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(242,156,156,.3)!important;border-color:#F29C9C!important;color:#F4F1E6!important}
+.heat{grid-auto-flow:row!important;grid-template-rows:none!important;grid-template-columns:repeat(14,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important}
+.heat i{width:auto!important;height:auto!important;aspect-ratio:1;border-radius:4px}
 </style>
 </head>
 <header class="top">
@@ -2212,7 +2230,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1212u",
+    build: "RW-1213v",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3401,6 +3419,13 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
     var lens = kid() ? [4] : [4, 5];
     var hosts = kid() ? ["arch-a"] : ["arch-a", "arch-b"];
     if (kid()) $("arch-b").innerHTML = "";
+    var alg = document.querySelector("#view-archive .legend");
+    if (alg) alg.innerHTML = '<span><i class="lg-a-solved"></i>Solved</span>' + (kid() ? '<span><i class="lg-a-great"></i>Great Climb</span>' : "") +
+      '<span><i class="lg-a-rungo"></i>RUNGO</span><span><i class="lg-a-out"></i>' + (kid() ? "So close" : "Out of rungs") + '</span>' +
+      '<span><i class="lg-a-lock"></i>Locked (not played)</span><span><i class="lg-today"></i>Today</span>';
+    var asub = $("arch-sub"); if (asub) asub.textContent = "Every daily ladder since launch. Tap one you played to see your climb and the RUNGO. Ladders you didn\u2019t play stay locked.";
+    var anote = document.querySelector("#view-archive .card-h .note"); if (anote) anote.textContent = "since Day 1";
+    var ah = document.querySelector("#view-archive .card-h h3"); if (ah) ah.textContent = kid() ? "Kids ladders" : "Daily 4 (top) · Daily 5 (bottom)";
 
     lens.forEach(function (len, li) {
       var host = $(hosts[li]), html = "";
@@ -3409,10 +3434,16 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
         var idx = todayIdx - i;
         var key = E.dailyKey(len, idx);
         var isToday = i === 0;
-        var done = !!boards[key] && boards[key].done;
-        var finished = !!boards[key] && (boards[key].done || boards[key].failed);
+        var bdx = boards[key] || null;
+        var done = !!bdx && bdx.done;
+        var finished = !!bdx && (bdx.done || bdx.failed);
         var locked = !isToday && !finished;
-        html += '<button class="' + (done ? "done" : "") + (isToday ? " today" : "") + (locked ? " locked" : "") + '" data-len="' + len + '" data-idx="' + idx + '"' + (locked ? ' aria-label="Puzzle ' + E.puzzleNo(idx) + ', locked"' : "") + '>' + (locked ? '<svg class="lk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>' : "") + E.puzzleNo(idx) + "</button>";
+        var st = "";
+        if (bdx && bdx.done && bdx.rungo) st = "a-rungo";
+        else if (bdx && bdx.done && kid() && (bdx.moves || []).length < 6) st = "a-great";
+        else if (bdx && bdx.done) st = "a-solved";
+        else if (bdx && bdx.failed) st = "a-out";
+        html += '<button class="' + st + (isToday ? " today" : "") + (locked ? " locked" : "") + '" data-len="' + len + '" data-idx="' + idx + '"' + (locked ? ' aria-label="Puzzle ' + E.puzzleNo(idx) + ', locked"' : "") + '>' + (locked ? '<svg class="lk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>' : "") + E.puzzleNo(idx) + "</button>";
       }
       host.innerHTML = html;
     });
@@ -3562,9 +3593,9 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
 
     var hist = s.history || {}, cells = [], today = new Date();
     var start = new Date(today.getTime());
-    start.setDate(start.getDate() - 83);
-    for (var b = 0; b < start.getDay(); b++) cells.push('<i style="visibility:hidden"></i>');
-    for (var i = 0; i < 84; i++) {
+    var back = Math.min(83, Math.max(0, E.dayIndex(today) - E.LAUNCH_IDX));
+    start.setDate(start.getDate() - back);
+    for (var i = 0; i <= back; i++) {
       var d = new Date(start.getTime());
       d.setDate(start.getDate() + i);
       var h = hist[E.ds(d)] || {};
@@ -3575,7 +3606,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
       if (day && day.r) { cls = "r"; lab = "RUNGO"; }
       else if (day && !day.ok) { cls = "f"; lab = kid() ? "So close" : "Out of rungs"; }
       else if (day && day.ok) { var under = kid() && day.m < day.par; cls = under ? "o" : "w"; lab = under ? "Great Climb" : "Solved"; }
-      if (i === 83) cls += " today";
+      if (i === back) cls += " today";
       cells.push('<i class="' + cls + '" title="' + E.ds(d) + " · " + lab + '"></i>');
     }
     $("heat").innerHTML = cells.join("");
@@ -3584,7 +3615,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.locked{background:rgba(2
     if (hc) {
       var hh = hc.querySelector(".card-h h3"), hn = hc.querySelector(".card-h .note"), ls = E.liveStreak(s);
       if (hh) hh.textContent = "Your climbs";
-      if (hn) hn.textContent = ls > 0 ? "\uD83D\uDD25 " + ls + "-day streak" : "last 12 weeks";
+      if (hn) hn.textContent = ls > 0 ? "\uD83D\uDD25 " + ls + "-day streak" : (back >= 83 ? "last 12 weeks" : "since Day 1");
       var lg = hc.querySelector(".legend");
       if (lg) lg.innerHTML =
         '<span><i class="lg-open"></i>Didn\u2019t play</span>' +
