@@ -1631,7 +1631,26 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
 @keyframes xmasShine{0%,55%{transform:translateX(-60%)}80%,100%{transform:translateX(60%)}}
 @media (prefers-reduced-motion: reduce){.kb-bd.pin.xmas .pin-in::after{animation:none;display:none}}
 
-/* Pass the Ladder */
+/* Pass the Ladder: simple invite screen */
+.pj-head{text-align:center;margin:8px 0 16px}
+.pj-title{font-family:var(--display);font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.pj-title b{color:var(--accent,#F08A2C)}
+.pj-sub{margin:8px 0 0;font-size:14px;color:var(--ink-2);line-height:1.5}
+.pj-card{padding:14px}
+.pj-card .opt{margin:0}
+.pj-card .ren-in{width:100%}
+.pj-actions{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pj-actions .btn{width:100%;padding:14px 16px;font-size:16px}
+.pj-decline{background:transparent!important;border-color:var(--line-2)!important;color:var(--ink-2)!important;font-weight:700}
+.pj-declined{text-align:center;padding:8px 0}
+.pj-declined .pj-actions{margin-top:18px}
+.pass-rejected{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1.5px solid #EDA3A3;background:#FBE0E0;color:#8A2B2B;font-weight:700;font-size:13.5px;line-height:1.45}
+body[data-mode="kids"][data-kskin="chalk"] .pass-rejected{background:rgba(242,156,156,.18);border-color:#F29C9C;color:#FFD9D9}
+body[data-mode="kids"][data-kskin="chalk"] .pj-decline{color:rgba(244,241,230,.7)!important;border-color:rgba(244,241,230,.3)!important}
+@media(max-width:640px){
+  .pass-rejected{margin:10px 0 12px}
+  .pj-head{margin-top:14px}
+}
 @media(max-width:640px){
   #view-pass .h1,#view-pass .lede{display:none}
   .pass-tools{flex:0 0 auto;margin-top:6px;justify-content:center}
@@ -1779,6 +1798,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   <section class="view" id="view-pass" role="tabpanel" aria-labelledby="tab-pass">
     <h1 class="h1">Pass the Ladder</h1>
     <p class="lede" id="pass-lede">Two players, one phone, one climb. Take turns changing one letter until you reach the top together. Always a fresh puzzle, never today's daily.</p>
+    <div class="pass-rejected" id="pass-rejected" hidden></div>
     <div class="card" id="pass-setup">
       <div class="card-h"><h3>Start a co-op climb</h3><span class="note">2 players</span></div>
       <div class="opt"><div class="opt-l"><span class="opt-t">Player 1</span></div><input class="ren-in" id="pass-n1" maxlength="12" value="Player 1" autocomplete="off" spellcheck="false"></div>
@@ -1801,7 +1821,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       <p class="note-line" id="pass-wait-note">Waiting…</p>
     </div>
     <div class="card pass-desk-only" id="pass-join" hidden>
-      <div class="card-h"><h3 id="pass-join-title">Join a game</h3><span class="note">Pass the Ladder</span></div>
+      <div class="card-h"><h3 id="pass-join-title">You've been invited to Pass the Ladder</h3><span class="note">Pass the Ladder</span></div>
       <p class="lede" id="pass-join-note"></p>
       <input type="hidden" id="pass-join-id">
       <div class="opt"><div class="opt-l"><span class="opt-t">Your name</span></div><input class="ren-in" id="pass-join-name" maxlength="12" value="Player 2" autocomplete="off" spellcheck="false"></div>
@@ -1811,6 +1831,23 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   </section>
 
   <section class="view" id="view-passjoin" role="tabpanel" aria-label="Pass the Ladder invite">
+    <div class="pj-head">
+      <div class="pj-title">You've been invited to<br><b>Pass the Ladder</b></div>
+      <p class="pj-sub" id="pass-join-note-m"></p>
+    </div>
+    <div class="card pj-card" id="pass-join-m">
+      <div class="opt"><div class="opt-l"><span class="opt-t">Your name</span></div><input class="ren-in" id="pass-join-name-m" maxlength="12" value="Player 2" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="pj-actions">
+      <button class="btn" id="pass-join-go-m">Join game</button>
+      <button class="btn ghost pj-decline" id="pass-decline-m">Decline</button>
+    </div>
+    <p class="note-line" id="pass-join-err-m" hidden></p>
+    <div class="pj-declined" id="pass-declined" hidden>
+      <div class="pj-title">Invite declined</div>
+      <p class="pj-sub" id="pass-declined-note">You declined the Pass the Ladder invite. The player who sent it has been told.</p>
+      <div class="pj-actions"><button class="btn" id="pass-declined-home">Back to Rungaroo</button></div>
+    </div>
     <div class="card" id="pass-wait-m" hidden>
       <div class="card-h"><h3>Waiting for Player 2</h3><span class="note" id="pass-code-m"></span></div>
       <p class="lede">Send this link by text or chat. The game starts as soon as they open it and join.</p>
@@ -2348,7 +2385,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215f",
+    build: "RW-1215g",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3580,8 +3617,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     updatePassTurn(g);
   }
   function openPass() {
-    if (isPhone()) setScreen("page");
-    switchTab("pass");
+    if (isPhone()) { setScreen("page"); switchTab("pass"); } else switchTab("pass");
     if (passRemoteG && passRemoteG.el && passRemoteG.el.isConnected && !$("pass-game").hidden) { return; }
     $("pass-wait").hidden = true; $("pass-join").hidden = true;
     $("pass-game").hidden = true; $("pass-setup").hidden = false;
@@ -3679,6 +3715,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   function applyRemoteGame(g, sg) {
     if (!g || !g.o.remote || !sg || sg.id !== g.o.remote.id) return;
+    if (sg.status === "declined") { passRejected(sg.declinedBy || "Player 2"); return; }
     if (sg.puzzle[0] !== g.start || sg.puzzle[1] !== g.target) { if (passMyIndex === null || passMyIndex === g.o.remote.myIndex) sgToGame(sg, g.o.remote.token, g.o.remote.myIndex); return; }
     var changed = false, i;
     for (i = 0; i < 2; i++) { var n = sg.names && sg.names[i]; if (n && g.o.pass.p[i].n !== n) { g.o.pass.p[i].n = n; changed = true; } }
@@ -3726,15 +3763,35 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       we.link.value = "https://www.rungaroo.com/#" + r.id;
       we.code.textContent = "game " + r.id;
       we.note.textContent = "Waiting for Player 2 to open the link…";
-      if (isPhone()) { setScreen("page"); switchTab("passjoin"); $("view-passjoin").classList.add("on"); $("view-pass").classList.remove("on"); }
+      if (isPhone()) {
+        setScreen("page");
+        ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile"].forEach(function (t) {
+          var el = $("view-" + t); if (el) el.classList.toggle("on", t === "passjoin");
+        });
+        ui.tab = "passjoin";
+      }
       waitRemoteJoin(r.id, r.token);
     }).catch(function () { H.toast("Could not reach the game server.", 2200); });
+  }
+  function passRejected(who) {
+    stopPassPoll(); stopPassWait(); passRemoteG = null;
+    $("pass-game").hidden = true;
+    $("pass-wait").hidden = true; $("pass-wait-m").hidden = true;
+    $("pass-join").hidden = true; $("pass-join-m").hidden = true;
+    $("pass-setup").hidden = false;
+    var rej = $("pass-rejected");
+    if (rej) { rej.hidden = false; rej.innerHTML = "<b>" + escName(who) + "</b> declined your Pass the Ladder invite."; }
+    H.toast(who + " declined the invite", 2600);
+    if (isPhone()) { setScreen("page"); }
+    switchTab("pass");
   }
   function waitRemoteJoin(id, token) {
     stopPassWait();
     passWaitT = setInterval(function () {
       passFetch("/state?id=" + id).then(function (r) {
-        if (!r || !r.game || r.game.status !== "live") return;
+        if (!r || !r.game) return;
+        if (r.game.status === "declined") { passRejected(r.game.declinedBy || "Player 2"); return; }
+        if (r.game.status !== "live") return;
         stopPassWait(); $("pass-wait").hidden = true; $("pass-wait-m").hidden = true;
         if (passMyIndex === null || passMyIndex === 0) sgToGame(r.game, token, 0);
       }).catch(function () {});
@@ -3760,8 +3817,14 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     je.title.textContent = "You have been invited to Pass the Ladder";
     je.note.textContent = "Game " + id;
     je.name.value = (E.profile && E.profile().name) || "Player 2";
-    if (isPhone()) { setScreen("page"); switchTab("passjoin"); $("view-passjoin").classList.add("on"); $("view-pass").classList.remove("on"); }
-    else switchTab("pass");
+    je.token = "";
+    if (isPhone()) {
+      setScreen("page");
+      ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile"].forEach(function (t) {
+        var el = $("view-" + t); if (el) el.classList.toggle("on", t === "passjoin");
+      });
+      ui.tab = "passjoin";
+    } else switchTab("pass");
     passFetch("/state?id=" + id).then(function (r) {
       if (!r || !r.game) { je.err.textContent = "Game " + id + " was not found. Ask for a fresh link."; je.err.hidden = false; return; }
       var host = (r.game.names && r.game.names[0]) || "the host";
@@ -3769,11 +3832,54 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       je.note.innerHTML = '<b>' + escName(host) + "</b> invited you to play. " + (r.game.puzzle[0] || "").toUpperCase() + " → " + (r.game.puzzle[1] || "").toUpperCase() + " · " + r.game.len + " letters";
     }).catch(function () { je.err.textContent = "Could not reach the game server. Check your connection."; je.err.hidden = false; });
   }
+  function declineRemoteGame() {
+    var je = passJoinEls();
+    var id = (je.id.value || "").toUpperCase().trim();
+    var name = (je.name.value || "").trim() || "Player 2";
+    je.err.hidden = true;
+    var tok = je.token || "";
+    passFetch("/decline", { id: id, token: tok, name: name }).then(function (r) {
+      stopPassPoll(); stopPassWait();
+      je.card.hidden = true;
+      var note = $("pass-declined-note");
+      if (note) { note.hidden = false; note.textContent = "You declined the invitation."; }
+      var dv = $("pass-declined");
+      if (dv) dv.hidden = false;
+      if (isPhone()) {
+        setScreen("menu"); openMenu();
+      } else {
+        switchTab("pass");
+      }
+    }).catch(function () {
+      je.err.textContent = "Could not reach the game server."; je.err.hidden = false;
+    });
+  }
   // join buttons (wired after joinRemoteGame is defined)
   (function () {
     if (!$("pass-join-go") && !$("pass-join-go-m")) return;
     ["pass-join-go", "pass-join-go-m"].forEach(function (id) { var b = $(id); if (b) b.addEventListener("click", joinRemoteGame); });
     ["pass-join-name", "pass-join-name-m"].forEach(function (id) { var inp = $(id); if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); joinRemoteGame(); } }); });
+    var dcl = $("pass-decline-m");
+    if (dcl) dcl.addEventListener("click", function () {
+      var je = passJoinEls();
+      var id = (je.id.value || "").toUpperCase().trim();
+      var name = (je.name.value || "").trim() || "Player 2";
+      je.err.hidden = true;
+      // claim the guest slot, then mark the game declined so the host is told
+      passFetch("/join", { id: id, name: name }).then(function (r) {
+        if (!r || r.error) { je.err.textContent = r && r.error === "full" ? "This game already has two players." : "Could not decline. Ask for a fresh link."; je.err.hidden = false; return; }
+        passFetch("/decline", { id: id, token: r.token, name: name }).then(function () {
+          stopPassPoll(); stopPassWait();
+          je.card.hidden = true;
+          var dv = $("pass-declined"); if (dv) dv.hidden = false;
+          var hd = $("pj-head"); if (hd) hd.hidden = true;
+          var ac = document.querySelector("#view-passjoin .pj-actions"); if (ac) ac.hidden = true;
+          setScreen("page");
+        }).catch(function () { je.err.textContent = "Could not reach the game server."; je.err.hidden = false; });
+      }).catch(function () { je.err.textContent = "Could not reach the game server."; je.err.hidden = false; });
+    });
+    var dhome = $("pass-declined-home");
+    if (dhome) dhome.addEventListener("click", function () { setScreen("menu"); openMenu(); });
   })();
 
   function joinRemoteGame() {
@@ -3784,6 +3890,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     passFetch("/join", { id: id, name: name }).then(function (r) {
       if (!r || r.error) { je.err.textContent = r && r.error === "full" ? "This game already has two players." : "Could not join. Ask for a fresh link."; je.err.hidden = false; return; }
       je.card.hidden = true;
+      je.token = r.token;
       sgToGame(r.game, r.token, r.myIndex);
     }).catch(function () { je.err.textContent = "Could not reach the game server."; je.err.hidden = false; });
   }
