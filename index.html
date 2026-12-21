@@ -1624,6 +1624,10 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
 @media (prefers-reduced-motion: reduce){.kb-bd.pin.xmas .pin-in::after{animation:none;display:none}}
 
 /* Pass the Ladder */
+.pass-dev.on{background:var(--ink,#103C3A);color:#fff;border-color:var(--ink,#103C3A)}
+.pass-link{display:flex;gap:8px;margin:8px 0}
+.pass-link input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--line-2);border-radius:10px;font:700 13px var(--ui,system-ui);background:var(--field,#fff);color:var(--ink,#103C3A)}
+#pass-new[disabled],#pass-restart[disabled]{pointer-events:none}
 #view-pass .ren-in{width:150px;padding:9px 12px;border:1.5px solid var(--line-2);border-radius:10px;font:700 15px var(--ui,system-ui);background:var(--field,#fff);color:var(--ink,#103C3A)}
 .pass-turn{display:flex;align-items:center;gap:9px;border:2px solid #2C5CFF;border-radius:13px;padding:9px 13px;margin:0 0 12px;font-weight:800;background:var(--surface,#fff)}
 .pass-turn i{width:13px;height:13px;border-radius:50%;flex:none}
@@ -1749,6 +1753,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       <div class="card-h"><h3>Start a co-op climb</h3><span class="note">2 players</span></div>
       <div class="opt"><div class="opt-l"><span class="opt-t">Player 1</span></div><input class="ren-in" id="pass-n1" maxlength="12" value="Player 1" autocomplete="off" spellcheck="false"></div>
       <div class="opt"><div class="opt-l"><span class="opt-t">Player 2</span></div><input class="ren-in" id="pass-n2" maxlength="12" value="Player 2" autocomplete="off" spellcheck="false"></div>
+      <div class="opt"><div class="opt-l"><span class="opt-t">Playing on</span></div>
+        <div class="rowline"><button class="btn ghost sm pass-dev" id="pass-dev-1">One phone</button><button class="btn ghost sm pass-dev" id="pass-dev-2">Two devices</button></div></div>
       <div class="opt"><div class="opt-l"><span class="opt-t">Ladder size</span><span class="opt-s" id="pass-len-sub">4 letters</span></div>
         <div class="rowline"><button class="btn ghost sm" id="pass-4">4 letters</button><button class="btn ghost sm" id="pass-5">5 letters</button></div></div>
       <div class="modal-actions" style="padding-top:10px"><button class="btn" id="pass-go">Start climbing</button></div>
@@ -1757,6 +1763,20 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       <div class="pass-turn" id="pass-turn"></div>
       <div id="pass-board"></div>
       <div class="rowline" style="margin-top:10px"><button class="btn ghost sm" id="pass-new">New puzzle</button><button class="btn ghost sm" id="pass-restart">Restart ladder</button></div>
+    </div>
+    <div class="card" id="pass-wait" hidden>
+      <div class="card-h"><h3>Waiting for Player 2</h3><span class="note" id="pass-code"></span></div>
+      <p class="lede">Send this link by text or chat. The game starts as soon as they open it and join.</p>
+      <div class="pass-link"><input id="pass-link" readonly><button class="btn ghost sm" id="pass-copy">Copy</button></div>
+      <p class="note-line" id="pass-wait-note">Waiting…</p>
+    </div>
+    <div class="card" id="pass-join" hidden>
+      <div class="card-h"><h3 id="pass-join-title">Join a game</h3><span class="note">Pass the Ladder</span></div>
+      <p class="lede" id="pass-join-note"></p>
+      <input type="hidden" id="pass-join-id">
+      <div class="opt"><div class="opt-l"><span class="opt-t">Your name</span></div><input class="ren-in" id="pass-join-name" maxlength="12" value="Player 2" autocomplete="off" spellcheck="false"></div>
+      <p class="note-line" id="pass-join-err" hidden></p>
+      <div class="modal-actions" style="padding-top:10px"><button class="btn" id="pass-join-go">Join game</button></div>
     </div>
   </section>
 
@@ -2281,7 +2301,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215a",
+    build: "RW-1215b",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3008,6 +3028,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
 
   Game.prototype.press = function (k) {
     if (this.done || this.failed || this.counting) return;
+    if (this.o && this.o.remote && this.o.pass && this.o.pass.turn !== this.o.remote.myIndex) { if (k === "ENTER") H.toast("Waiting for the other player's move…", 1500); return; }
     if (!this.started) { this.startCountdown(); return; }
     if (k === "ENTER") { this.submit(); return; }
     if (k === "DEL") { this.input = this.input.slice(0, -1); this.hintActive = false; this.draw(); return; }
@@ -3053,7 +3074,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if (!E.oneLetter(this.cur(), w)) { this.flash("Change exactly one letter from " + this.cur().toUpperCase() + "."); return; }
 
     this.moves.push(w); if (!this.hintStack) this.hintStack = []; this.hintStack[this.moves.length - 1] = !!this.hintActive;
-    if (this.o.pass) { this.passWho = this.passWho || []; this.passWho.push(this.o.pass.turn); this.o.pass.turn = 1 - this.o.pass.turn; if (window.WLUI && window.WLUI.updatePassTurn) window.WLUI.updatePassTurn(this); }
+    if (this.o.pass) { this.passWho = this.passWho || []; this.passWho.push(this.o.pass.turn); this.o.pass.turn = 1 - this.o.pass.turn; if (window.WLUI && window.WLUI.updatePassTurn) window.WLUI.updatePassTurn(this);
+      if (this.o.remote && window.WLUI && window.WLUI.passRemoteMove) window.WLUI.passRemoteMove(this, w, !!this.hintStack[this.hintStack.length - 1]); }
     var s = E.st();
     s.words = (s.words || 0) + 1;
     if (!s.uniqueWords) s.uniqueWords = {}; s.uniqueWords[w] = 1;   // each mode has its own stats, so Kids and Classic words stay separate
@@ -3085,7 +3107,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   Game.prototype.undo = function () {
     if (!this.moves.length) return;
     this.moves.pop();
-    if (this.o.pass) { this.passWho = this.passWho || []; if (this.passWho.length > this.moves.length) { var pw = this.passWho.pop(); this.o.pass.turn = (pw == null) ? 0 : pw; } if (window.WLUI && window.WLUI.updatePassTurn) window.WLUI.updatePassTurn(this); }
+    if (this.o.pass) { this.passWho = this.passWho || []; if (this.passWho.length > this.moves.length) { var pw = this.passWho.pop(); this.o.pass.turn = (pw == null) ? 0 : pw; } if (window.WLUI && window.WLUI.updatePassTurn) window.WLUI.updatePassTurn(this);
+      if (this.o.remote && window.WLUI && window.WLUI.passRemoteUndo) window.WLUI.passRemoteUndo(this); }
     if (this.hintStack && this.hintStack.length > this.moves.length) { if (this.hintStack.pop()) this.hinted = Math.max(0, (this.hinted || 0) - 1); }
     this.undos++;
     this.input = "";
@@ -3480,9 +3503,17 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   function updatePassTurn(g) {
     var el = $("pass-turn"); if (!el || !g || !g.o.pass) return;
-    var pl = g.o.pass.p[g.o.pass.turn];
-    el.innerHTML = '<i style="background:' + pl.c + '"></i><span class="pw-t"><b>' + pl.n + "</b>&rsquo;s turn &middot; change one letter</span>";
-    el.style.borderColor = pl.c;
+    var r = g.o.remote, i = g.o.pass.turn, pl = g.o.pass.p[i], html;
+    if (r && r.myIndex !== i) {
+      var other = g.o.pass.p[r.myIndex === 0 ? 1 : 0];
+      html = '<i style="background:' + other.c + '"></i><span class="pw-t">Waiting for <b>' + other.n + "</b>&hellip;</span>";
+      el.style.borderColor = other.c;
+    } else {
+      var who = r ? "Your turn" : pl.n + "&rsquo;s turn";
+      html = '<i style="background:' + pl.c + '"></i><span class="pw-t"><b>' + who + "</b> &middot; change one letter</span>";
+      el.style.borderColor = pl.c;
+    }
+    el.innerHTML = html;
   }
   function startPass(len) {
     var puz = passPuzzle(len); if (!puz) { H.toast("No puzzles available."); return; }
@@ -3502,6 +3533,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   function openPass() {
     if (isPhone()) setScreen("page");
     switchTab("pass");
+    if (passRemoteG && passRemoteG.el && passRemoteG.el.isConnected && !$("pass-game").hidden) { return; }
+    $("pass-wait").hidden = true; $("pass-join").hidden = true;
     $("pass-game").hidden = true; $("pass-setup").hidden = false;
     var k = kid();
     if ($("pass-5")) $("pass-5").style.display = k ? "none" : "";
@@ -3509,17 +3542,174 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   (function () {
     if (!$("pass-go")) return;
-    $("pass-go").addEventListener("click", function () { startPass(passLen); });
+    $("pass-go").addEventListener("click", function () { if (passRemoteMode) createRemoteGame(); else startPass(passLen); });
+    function setPassRemote(on) {
+      passRemoteMode = on;
+      $("pass-dev-1").classList.toggle("on", !on); $("pass-dev-2").classList.toggle("on", on);
+      $("pass-go").textContent = on ? "Create game & get link" : "Start climbing";
+      var n2 = $("pass-n2").closest(".opt"); if (n2) n2.style.display = on ? "none" : "";
+      if (on) { $("pass-n2").value = "Player 2"; }
+    }
+    $("pass-dev-1").addEventListener("click", function () { setPassRemote(false); });
+    $("pass-dev-2").addEventListener("click", function () { setPassRemote(true); });
+    if ($("pass-copy")) $("pass-copy").addEventListener("click", function () {
+      var inp = $("pass-link"); inp.select();
+      try { document.execCommand("copy"); H.toast("Link copied", 1200); } catch (x) {}
+      if (navigator.clipboard) navigator.clipboard.writeText(inp.value).catch(function () {});
+    });
+    if ($("pass-join-go")) $("pass-join-go").addEventListener("click", joinRemoteGame);
+    if ($("pass-join-name")) $("pass-join-name").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("pass-join-go").click(); } });
     $("pass-4").addEventListener("click", function () { passLen = 4; $("pass-len-sub").textContent = "4 letters"; });
     $("pass-5").addEventListener("click", function () { passLen = 5; $("pass-len-sub").textContent = "5 letters"; });
-    $("pass-new").addEventListener("click", function () { startPass(ui.cur && ui.cur.o && ui.cur.o.pass ? ui.cur.len : passLen); });
+    $("pass-new").addEventListener("click", function () {
+      var g = ui.cur;
+      if (g && g.o && g.o.remote) {
+        if (g.o.remote.myIndex !== 0) { H.toast("Only the host can pick a new puzzle."); return; }
+        var np = passPuzzle(g.len); if (!np) return;
+        passRemoteReset(g, np, E.parFor(np, 9999)); return;
+      }
+      startPass(ui.cur && ui.cur.o && ui.cur.o.pass ? ui.cur.len : passLen);
+    });
     $("pass-restart").addEventListener("click", function () {
-      var g = ui.cur; if (g && g.o.pass) { g.restart(); g.o.pass.turn = 0; g.passWho = []; updatePassTurn(g); }
+      var g = ui.cur;
+      if (g && g.o && g.o.remote) {
+        if (g.o.remote.myIndex !== 0) { H.toast("Only the host can restart."); return; }
+        passRemoteReset(g, [g.start, g.target, g.theme, g.best], g.par); return;
+      }
+      if (g && g.o.pass) { g.restart(); g.o.pass.turn = 0; g.passWho = []; updatePassTurn(g); }
     });
     [$("pass-n1"), $("pass-n2")].forEach(function (inp) {
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("pass-go").click(); } });
     });
+    setPassRemote(false);
+    var hm = (location.hash || "").match(/^#([A-HJKMNP-Z2-9]{5})\b/i);
+    if (hm) setTimeout(function () { openPassJoin(hm[1].toUpperCase()); }, 500);
   })();
+  // ---------- pass the ladder: two devices (shared game server) ----------
+  var PASS_API = "https://rungaroo-pass.james-105.workers.dev";
+  var passRemoteMode = false, passRemoteG = null, passPollT = null, passWaitT = null;
+  function passFetch(path, body) {
+    return fetch(PASS_API + path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined).then(function (r) { return r.json(); });
+  }
+  function stopPassPoll() { if (passPollT) { clearInterval(passPollT); passPollT = null; } }
+  function stopPassWait() { if (passWaitT) { clearInterval(passWaitT); passWaitT = null; } }
+  function sgToGame(sg, token, myIndex) {
+    var puz = [sg.puzzle[0], sg.puzzle[1], sg.puzzle[2] || "Pass the Ladder", sg.puzzle[3]];
+    var key = "passr" + (sg.mode || "classic") + sg.len + "-" + sg.id;
+    var s = E.st(); if (s.boards && s.boards[key]) { delete s.boards[key]; E.saveStore(); }
+    $("pass-setup").hidden = true; $("pass-wait").hidden = true; $("pass-join").hidden = true; $("pass-game").hidden = false;
+    $("pass-board").innerHTML = "";
+    var names = [sg.names && sg.names[0] || "Player 1", sg.names && sg.names[1] || "Player 2"];
+    var g = new G({ len: sg.len, puzzle: puz, mode: "pass", key: key,
+      pass: { p: [{ n: names[0], c: "#2C5CFF" }, { n: names[1], c: "#F08A2C" }], turn: sg.turn },
+      remote: { id: sg.id, token: token, myIndex: myIndex } });
+    if (sg.par) g.par = sg.par;
+    g.passWho = sg.passWho.slice(); g.hintStack = sg.hints.slice(); g.hints = sg.hints.filter(Boolean).length; g.undos = sg.undos || 0;
+    passRemoteG = g;
+    g.mount($("pass-board"));
+    ui.cur = g; window.setActiveGame(g);
+    if (sg.status === "done") finishRemoteGame(g);
+    else if (sg.status === "failed") failRemoteGame(g);
+    updatePassTurn(g); updatePassHostButtons(g);
+    startPassPoll(g);
+    return g;
+  }
+  function finishRemoteGame(g) { if (!g.done) g.win(); }
+  function failRemoteGame(g) { if (!g.failed) g.lose(); }
+  function startPassPoll(g) {
+    stopPassPoll();
+    passPollT = setInterval(function () {
+      if (passRemoteG !== g || !g.o.remote) { stopPassPoll(); return; }
+      passFetch("/state?id=" + g.o.remote.id).then(function (r) { if (r && r.game) applyRemoteGame(g, r.game); }).catch(function () {});
+    }, 2500);
+  }
+  function applyRemoteGame(g, sg) {
+    if (!g || !g.o.remote || !sg || sg.id !== g.o.remote.id) return;
+    if (sg.puzzle[0] !== g.start || sg.puzzle[1] !== g.target) { sgToGame(sg, g.o.remote.token, g.o.remote.myIndex); return; }
+    var changed = false, i;
+    for (i = 0; i < 2; i++) { var n = sg.names && sg.names[i]; if (n && g.o.pass.p[i].n !== n) { g.o.pass.p[i].n = n; changed = true; } }
+    var same = sg.moves.length === g.moves.length && sg.moves.every(function (w, k) { return w === g.moves[k]; });
+    if (!same) {
+      g.moves = sg.moves.slice(); g.passWho = sg.passWho.slice(); g.hintStack = sg.hints.slice();
+      g.hints = sg.hints.filter(Boolean).length; g.undos = sg.undos || 0; g.o.pass.turn = sg.turn;
+      g.input = ""; g.hintActive = false;
+      if (g.done || g.failed) { g.done = false; g.failed = false; g.breakdown = null; g.rungo = false; g.gain = 0; closeModal(); }
+      changed = true;
+    }
+    if (sg.status === "done" && !g.done) { g.o.pass.turn = sg.turn; finishRemoteGame(g); changed = true; }
+    else if (sg.status === "failed" && !g.failed) { failRemoteGame(g); changed = true; }
+    if (changed) { updatePassTurn(g); updatePassHostButtons(g); try { g.save(); g.draw(); } catch (x) {} }
+  }
+  function syncRemote(g) { passFetch("/state?id=" + g.o.remote.id).then(function (r) { if (r && r.game) applyRemoteGame(g, r.game); }).catch(function () {}); }
+  function passRemoteMove(g, w, hint) {
+    var r = g.o.remote;
+    passFetch("/move", { id: r.id, token: r.token, word: w, hint: hint }).then(function (res) {
+      if (res && res.game) applyRemoteGame(g, res.game);
+      else if (res && res.error) { H.toast(res.error === "not_your_turn" ? "The other player moved first." : "Move rejected.", 2000); syncRemote(g); }
+    }).catch(function () { H.toast("Connection hiccup. Your move is on this screen only.", 2200); });
+  }
+  function passRemoteUndo(g) {
+    passFetch("/undo", { id: g.o.remote.id, token: g.o.remote.token }).then(function (res) { if (res && res.game) applyRemoteGame(g, res.game); }).catch(function () {});
+  }
+  function passRemoteReset(g, puz, par) {
+    passFetch("/reset", { id: g.o.remote.id, token: g.o.remote.token, puzzle: puz, par: par }).then(function (res) {
+      if (res && res.game) sgToGame(res.game, g.o.remote.token, g.o.remote.myIndex);
+      else if (res && res.error) H.toast(res.error === "host_only" ? "Only the host can change the puzzle." : "Could not reset.", 2000);
+    }).catch(function () { H.toast("Could not reach the game server.", 2000); });
+  }
+  function updatePassHostButtons(g) {
+    var host = !(g.o.remote && g.o.remote.myIndex !== 0);
+    if ($("pass-new")) { $("pass-new").disabled = !host; $("pass-new").style.opacity = host ? "" : ".45"; }
+    if ($("pass-restart")) { $("pass-restart").disabled = !host; $("pass-restart").style.opacity = host ? "" : ".45"; }
+  }
+  function createRemoteGame() {
+    var len = passLen, puz = passPuzzle(len); if (!puz) { H.toast("No puzzles available."); return; }
+    var n1 = ($("pass-n1").value || "").trim() || "Player 1";
+    passFetch("/new", { len: len, mode: E.mode(), name: n1, puzzle: puz, par: E.parFor(puz, 9999) }).then(function (r) {
+      if (!r || !r.id) { H.toast("Could not create the game. Check your connection.", 2200); return; }
+      $("pass-setup").hidden = true; $("pass-join").hidden = true; $("pass-wait").hidden = false;
+      $("pass-link").value = "https://www.rungaroo.com/#" + r.id;
+      $("pass-code").textContent = "game " + r.id;
+      $("pass-wait-note").textContent = "Waiting for Player 2 to open the link…";
+      waitRemoteJoin(r.id, r.token);
+    }).catch(function () { H.toast("Could not reach the game server.", 2200); });
+  }
+  function waitRemoteJoin(id, token) {
+    stopPassWait();
+    passWaitT = setInterval(function () {
+      passFetch("/state?id=" + id).then(function (r) {
+        if (!r || !r.game || r.game.status !== "live") return;
+        stopPassWait(); $("pass-wait").hidden = true;
+        sgToGame(r.game, token, 0);
+      }).catch(function () {});
+    }, 2000);
+  }
+  function openPassJoin(id) {
+    if (isPhone()) setScreen("page");
+    switchTab("pass");
+    stopPassPoll(); stopPassWait(); passRemoteG = null;
+    $("pass-game").hidden = true; $("pass-setup").hidden = true; $("pass-wait").hidden = true;
+    $("pass-join").hidden = false; $("pass-join-err").hidden = true;
+    $("pass-join-id").value = id;
+    $("pass-join-title").textContent = "Join a game";
+    $("pass-join-note").textContent = "Game " + id;
+    passFetch("/state?id=" + id).then(function (r) {
+      if (!r || !r.game) { $("pass-join-err").textContent = "Game " + id + " was not found. Ask for a fresh link."; $("pass-join-err").hidden = false; return; }
+      var host = (r.game.names && r.game.names[0]) || "the host";
+      $("pass-join-title").textContent = "Join " + host + "'s game";
+      $("pass-join-note").textContent = (r.game.puzzle[0] || "").toUpperCase() + " → " + (r.game.puzzle[1] || "").toUpperCase() + " · " + r.game.len + " letters";
+    }).catch(function () { $("pass-join-err").textContent = "Could not reach the game server. Check your connection."; $("pass-join-err").hidden = false; });
+  }
+  function joinRemoteGame() {
+    var id = ($("pass-join-id").value || "").toUpperCase().trim();
+    var name = ($("pass-join-name").value || "").trim() || "Player 2";
+    passFetch("/join", { id: id, name: name }).then(function (r) {
+      if (!r || r.error) { $("pass-join-err").textContent = r && r.error === "full" ? "This game already has two players." : "Could not join. Ask for a fresh link."; $("pass-join-err").hidden = false; return; }
+      $("pass-join").hidden = true;
+      sgToGame(r.game, r.token, r.myIndex);
+    }).catch(function () { $("pass-join-err").textContent = "Could not reach the game server."; $("pass-join-err").hidden = false; });
+  }
+
   // ---------- archive ----------
   function renderArchive() {
     var now = new Date(), todayIdx = E.dayIndex(now);
@@ -4137,7 +4327,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         "<div><b>Badge earned · " + m.title + "</b><span>" + m.desc + "</span></div></div>";
     });
 
-    var nextLabel = g.o.pass ? "Another ladder" : (g.o.mode === "practice" ? (kidMode ? "Another ladder" : "Next ladder")
+    var nextLabel = g.o.pass ? (g.o.remote ? (g.o.remote.myIndex === 0 ? "Another ladder" : "Close") : "Another ladder") : (g.o.mode === "practice" ? (kidMode ? "Another ladder" : "Next ladder")
       : (g.len === 4 && !kidMode ? "Play the daily 5" : (kidMode ? "Done for today" : "Done for today")));
     if (revisit) html = '<p class="revisit">Already solved today. Share it again any time.</p>' + html;
     html += '<div class="modal-actions">' +
@@ -4151,7 +4341,9 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if ($("m-rungo")) $("m-rungo").addEventListener("click", function () { revealRungo(g, $("m-rungo"), $("m-rungo-path")); });
     $("m-next").addEventListener("click", function () {
       closeModal();
-      if (g.o.pass) { closeModal(); startPass(g.len); return; }
+      if (g.o.pass) { closeModal();
+        if (g.o.remote) { if (g.o.remote.myIndex === 0) { var np2 = passPuzzle(g.len); if (np2) passRemoteReset(g, np2, E.parFor(np2, 9999)); } return; }
+        startPass(g.len); return; }
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
       if (!kidMode && g.len === 4) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; renderDaily(); } return; }
       if (isPhone()) { openMenu(); return; }
@@ -4738,6 +4930,10 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   UI.showWord = showWord;
   UI.updatePassTurn = updatePassTurn;
   UI.startPass = startPass;
+  UI.passRemoteMove = passRemoteMove;
+  UI.passRemoteUndo = passRemoteUndo;
+  UI.passRemoteReset = passRemoteReset;
+  UI.openPassJoin = openPassJoin;
   window.WLUI = UI;
   window.WLShare = function () { return shareText(ui.cur || {}); };
 
