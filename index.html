@@ -181,7 +181,7 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
 @media(max-width:640px){
   :root{ --gap:6px; }
   /* Pass the Ladder: same full-height shell as the daily game */
-  #view-pass{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
+  #view-pass.on{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
   #pass-game{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
   #pass-board{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
   #pass-board>.card.play{flex:1 1 0%;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
@@ -190,7 +190,8 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   #pass-turn{flex:0 0 auto;margin-bottom:6px}
   /* full-height app shell so the board and keys fill the screen */
   main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 8px}
-  .view.on{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
+  .view{display:none!important}
+  .view.on{display:flex!important;flex-direction:column;flex:1 1 0%;min-height:0}
   #daily-stage,#practice-stage{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
   .card.play{flex:1 1 0%;display:flex;flex-direction:column;min-height:0;justify-content:flex-start}
   .board{flex:1 1 0%;justify-content:center;padding:2px 0}
@@ -1658,8 +1659,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pj-decline{color:rgba(244,241,230,.7
 }
 @media(max-width:640px){
   .pass-desk-only{display:none!important}
-  #view-passjoin{padding:12px 0}
-  #view-passjoin .card{margin-bottom:12px}
+  #view-passjoin.on{padding:12px 0}
+  #view-passjoin.on .card{margin-bottom:12px}
 }
 .pass-dev.on{background:var(--ink,#103C3A);color:#fff;border-color:var(--ink,#103C3A)}
 .pass-link{display:flex;gap:8px;margin:8px 0}
@@ -2385,7 +2386,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215g",
+    build: "RW-1215h",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
