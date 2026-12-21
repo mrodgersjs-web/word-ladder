@@ -3606,6 +3606,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     el.innerHTML = html;
   }
   function startPass(len) {
+    document.body.setAttribute("data-pass-join", "0");
     var puz = passPuzzle(len); if (!puz) { H.toast("No puzzles available."); return; }
     var n1 = ($("pass-n1").value || "").trim() || "Player 1";
     var n2 = ($("pass-n2").value || "").trim() || "Player 2";
@@ -3722,6 +3723,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var s = E.st(); if (s.boards && s.boards[key]) { delete s.boards[key]; E.saveStore(); }
     $("pass-setup").hidden = true; $("pass-wait").hidden = true; $("pass-wait-m").hidden = true; $("pass-join").hidden = true; $("pass-join-m").hidden = true;
     $("pass-game").hidden = false;
+    passJoinOn(false);
     if (isPhone()) setScreen("page");
     switchTab("pass");
     $("pass-board").innerHTML = "";
