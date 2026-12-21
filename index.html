@@ -1624,6 +1624,11 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
 @media (prefers-reduced-motion: reduce){.kb-bd.pin.xmas .pin-in::after{animation:none;display:none}}
 
 /* Pass the Ladder */
+@media(max-width:640px){
+  .pass-desk-only{display:none!important}
+  #view-passjoin{padding:12px 0}
+  #view-passjoin .card{margin-bottom:12px}
+}
 .pass-dev.on{background:var(--ink,#103C3A);color:#fff;border-color:var(--ink,#103C3A)}
 .pass-link{display:flex;gap:8px;margin:8px 0}
 .pass-link input{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--line-2);border-radius:10px;font:700 13px var(--ui,system-ui);background:var(--field,#fff);color:var(--ink,#103C3A)}
@@ -1764,19 +1769,36 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       <div id="pass-board"></div>
       <div class="rowline" style="margin-top:10px"><button class="btn ghost sm" id="pass-new">New puzzle</button><button class="btn ghost sm" id="pass-restart">Restart ladder</button></div>
     </div>
-    <div class="card" id="pass-wait" hidden>
+    <div class="card pass-desk-only" id="pass-wait" hidden>
       <div class="card-h"><h3>Waiting for Player 2</h3><span class="note" id="pass-code"></span></div>
       <p class="lede">Send this link by text or chat. The game starts as soon as they open it and join.</p>
       <div class="pass-link"><input id="pass-link" readonly><button class="btn ghost sm" id="pass-copy">Copy</button></div>
       <p class="note-line" id="pass-wait-note">Waiting…</p>
     </div>
-    <div class="card" id="pass-join" hidden>
+    <div class="card pass-desk-only" id="pass-join" hidden>
       <div class="card-h"><h3 id="pass-join-title">Join a game</h3><span class="note">Pass the Ladder</span></div>
       <p class="lede" id="pass-join-note"></p>
       <input type="hidden" id="pass-join-id">
       <div class="opt"><div class="opt-l"><span class="opt-t">Your name</span></div><input class="ren-in" id="pass-join-name" maxlength="12" value="Player 2" autocomplete="off" spellcheck="false"></div>
       <p class="note-line" id="pass-join-err" hidden></p>
       <div class="modal-actions" style="padding-top:10px"><button class="btn" id="pass-join-go">Join game</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-passjoin" role="tabpanel" aria-label="Pass the Ladder invite">
+    <div class="card" id="pass-wait-m" hidden>
+      <div class="card-h"><h3>Waiting for Player 2</h3><span class="note" id="pass-code-m"></span></div>
+      <p class="lede">Send this link by text or chat. The game starts as soon as they open it and join.</p>
+      <div class="pass-link"><input id="pass-link-m" readonly><button class="btn ghost sm" id="pass-copy-m">Copy</button></div>
+      <p class="note-line" id="pass-wait-note-m">Waiting…</p>
+    </div>
+    <div class="card" id="pass-join-m" hidden>
+      <div class="card-h"><h3 id="pass-join-title-m">Join a game</h3><span class="note">Pass the Ladder</span></div>
+      <p class="lede" id="pass-join-note-m"></p>
+      <input type="hidden" id="pass-join-id-m">
+      <div class="opt"><div class="opt-l"><span class="opt-t">Your name</span></div><input class="ren-in" id="pass-join-name-m" maxlength="12" value="Player 2" autocomplete="off" spellcheck="false"></div>
+      <p class="note-line" id="pass-join-err-m" hidden></p>
+      <div class="modal-actions" style="padding-top:10px"><button class="btn" id="pass-join-go-m">Join game</button></div>
     </div>
   </section>
 
@@ -2301,7 +2323,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215b",
+    build: "RW-1215c",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3501,16 +3523,18 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     }
     return bank.length ? [bank[0][0], bank[0][1], (/^Daily (Four|Five)$/i.test(bank[0][2] || "") ? "Pass the Ladder" : (bank[0][2] || "Pass the Ladder")), bank[0][3]] : null;
   }
+  function escName(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function updatePassTurn(g) {
     var el = $("pass-turn"); if (!el || !g || !g.o.pass) return;
     var r = g.o.remote, i = g.o.pass.turn, pl = g.o.pass.p[i], html;
-    if (r && r.myIndex !== i) {
+    var mine = r ? (r.myIndex === i) : true;
+    if (r && !mine) {
       var other = g.o.pass.p[r.myIndex === 0 ? 1 : 0];
-      html = '<i style="background:' + other.c + '"></i><span class="pw-t">Waiting for <b>' + other.n + "</b>&hellip;</span>";
+      html = '<i style="background:' + other.c + '"></i><span class="pw-t">Waiting for <b>' + escName(other.n) + "</b>&hellip;</span>";
       el.style.borderColor = other.c;
     } else {
       var who = r ? "Your turn" : pl.n + "&rsquo;s turn";
-      html = '<i style="background:' + pl.c + '"></i><span class="pw-t"><b>' + who + "</b> &middot; change one letter</span>";
+      html = '<i style="background:' + pl.c + '"></i><span class="pw-t"><b>' + escName(who) + "</b> &middot; change one letter</span>";
       el.style.borderColor = pl.c;
     }
     el.innerHTML = html;
@@ -3552,13 +3576,13 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     }
     $("pass-dev-1").addEventListener("click", function () { setPassRemote(false); });
     $("pass-dev-2").addEventListener("click", function () { setPassRemote(true); });
-    if ($("pass-copy")) $("pass-copy").addEventListener("click", function () {
-      var inp = $("pass-link"); inp.select();
+    function passCopy(inp) {
+      inp.select(); inp.setSelectionRange(0, inp.value.length);
       try { document.execCommand("copy"); H.toast("Link copied", 1200); } catch (x) {}
       if (navigator.clipboard) navigator.clipboard.writeText(inp.value).catch(function () {});
-    });
-    if ($("pass-join-go")) $("pass-join-go").addEventListener("click", joinRemoteGame);
-    if ($("pass-join-name")) $("pass-join-name").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("pass-join-go").click(); } });
+    }
+    if ($("pass-copy")) $("pass-copy").addEventListener("click", function () { passCopy($("pass-link")); });
+    if ($("pass-copy-m")) $("pass-copy-m").addEventListener("click", function () { passCopy($("pass-link-m")); });
     $("pass-4").addEventListener("click", function () { passLen = 4; $("pass-len-sub").textContent = "4 letters"; });
     $("pass-5").addEventListener("click", function () { passLen = 5; $("pass-len-sub").textContent = "5 letters"; });
     $("pass-new").addEventListener("click", function () {
@@ -3587,7 +3611,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   })();
   // ---------- pass the ladder: two devices (shared game server) ----------
   var PASS_API = "https://rungaroo-pass.james-105.workers.dev";
-  var passRemoteMode = false, passRemoteG = null, passPollT = null, passWaitT = null;
+  var passRemoteMode = false, passRemoteG = null, passPollT = null, passWaitT = null, passMyIndex = null;
   function passFetch(path, body) {
     return fetch(PASS_API + path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined).then(function (r) { return r.json(); });
   }
@@ -3595,18 +3619,23 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   function stopPassWait() { if (passWaitT) { clearInterval(passWaitT); passWaitT = null; } }
   function sgToGame(sg, token, myIndex) {
     var puz = [sg.puzzle[0], sg.puzzle[1], sg.puzzle[2] || "Pass the Ladder", sg.puzzle[3]];
-    var key = "passr" + (sg.mode || "classic") + sg.len + "-" + sg.id;
+    var key = "passr" + (sg.mode || "classic") + sg.len + "-" + sg.id + "-" + myIndex;
     var s = E.st(); if (s.boards && s.boards[key]) { delete s.boards[key]; E.saveStore(); }
-    $("pass-setup").hidden = true; $("pass-wait").hidden = true; $("pass-join").hidden = true; $("pass-game").hidden = false;
+    $("pass-setup").hidden = true; $("pass-wait").hidden = true; $("pass-wait-m").hidden = true; $("pass-join").hidden = true; $("pass-join-m").hidden = true;
+    $("pass-game").hidden = false;
+    if (isPhone()) setScreen("page");
+    switchTab("pass");
     $("pass-board").innerHTML = "";
     var names = [sg.names && sg.names[0] || "Player 1", sg.names && sg.names[1] || "Player 2"];
     var g = new G({ len: sg.len, puzzle: puz, mode: "pass", key: key,
       pass: { p: [{ n: names[0], c: "#2C5CFF" }, { n: names[1], c: "#F08A2C" }], turn: sg.turn },
       remote: { id: sg.id, token: token, myIndex: myIndex } });
+    passMyIndex = myIndex;
     if (sg.par) g.par = sg.par;
     g.passWho = sg.passWho.slice(); g.hintStack = sg.hints.slice(); g.hints = sg.hints.filter(Boolean).length; g.undos = sg.undos || 0;
     passRemoteG = g;
     g.mount($("pass-board"));
+    window.__passRemoteG = g;
     ui.cur = g; window.setActiveGame(g);
     if (sg.status === "done") finishRemoteGame(g);
     else if (sg.status === "failed") failRemoteGame(g);
@@ -3625,7 +3654,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   function applyRemoteGame(g, sg) {
     if (!g || !g.o.remote || !sg || sg.id !== g.o.remote.id) return;
-    if (sg.puzzle[0] !== g.start || sg.puzzle[1] !== g.target) { sgToGame(sg, g.o.remote.token, g.o.remote.myIndex); return; }
+    if (sg.puzzle[0] !== g.start || sg.puzzle[1] !== g.target) { if (passMyIndex === null || passMyIndex === g.o.remote.myIndex) sgToGame(sg, g.o.remote.token, g.o.remote.myIndex); return; }
     var changed = false, i;
     for (i = 0; i < 2; i++) { var n = sg.names && sg.names[i]; if (n && g.o.pass.p[i].n !== n) { g.o.pass.p[i].n = n; changed = true; } }
     var same = sg.moves.length === g.moves.length && sg.moves.every(function (w, k) { return w === g.moves[k]; });
@@ -3667,10 +3696,12 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var n1 = ($("pass-n1").value || "").trim() || "Player 1";
     passFetch("/new", { len: len, mode: E.mode(), name: n1, puzzle: puz, par: E.parFor(puz, 9999) }).then(function (r) {
       if (!r || !r.id) { H.toast("Could not create the game. Check your connection.", 2200); return; }
-      $("pass-setup").hidden = true; $("pass-join").hidden = true; $("pass-wait").hidden = false;
-      $("pass-link").value = "https://www.rungaroo.com/#" + r.id;
-      $("pass-code").textContent = "game " + r.id;
-      $("pass-wait-note").textContent = "Waiting for Player 2 to open the link…";
+      var we = passWaitEls(), je = passJoinEls();
+      $("pass-setup").hidden = true; je.card.hidden = true; we.card.hidden = false;
+      we.link.value = "https://www.rungaroo.com/#" + r.id;
+      we.code.textContent = "game " + r.id;
+      we.note.textContent = "Waiting for Player 2 to open the link…";
+      if (isPhone()) { setScreen("page"); switchTab("passjoin"); $("view-passjoin").classList.add("on"); $("view-pass").classList.remove("on"); }
       waitRemoteJoin(r.id, r.token);
     }).catch(function () { H.toast("Could not reach the game server.", 2200); });
   }
@@ -3679,35 +3710,57 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     passWaitT = setInterval(function () {
       passFetch("/state?id=" + id).then(function (r) {
         if (!r || !r.game || r.game.status !== "live") return;
-        stopPassWait(); $("pass-wait").hidden = true;
-        sgToGame(r.game, token, 0);
+        stopPassWait(); $("pass-wait").hidden = true; $("pass-wait-m").hidden = true;
+        if (passMyIndex === null || passMyIndex === 0) sgToGame(r.game, token, 0);
       }).catch(function () {});
     }, 2000);
   }
-  function openPassJoin(id) {
-    if (isPhone()) setScreen("page");
-    switchTab("pass");
-    stopPassPoll(); stopPassWait(); passRemoteG = null;
-    $("pass-game").hidden = true; $("pass-setup").hidden = true; $("pass-wait").hidden = true;
-    $("pass-join").hidden = false; $("pass-join-err").hidden = true;
-    $("pass-join-id").value = id;
-    $("pass-join-title").textContent = "Join a game";
-    $("pass-join-note").textContent = "Game " + id;
-    passFetch("/state?id=" + id).then(function (r) {
-      if (!r || !r.game) { $("pass-join-err").textContent = "Game " + id + " was not found. Ask for a fresh link."; $("pass-join-err").hidden = false; return; }
-      var host = (r.game.names && r.game.names[0]) || "the host";
-      $("pass-join-title").textContent = "Join " + host + "'s game";
-      $("pass-join-note").textContent = (r.game.puzzle[0] || "").toUpperCase() + " → " + (r.game.puzzle[1] || "").toUpperCase() + " · " + r.game.len + " letters";
-    }).catch(function () { $("pass-join-err").textContent = "Could not reach the game server. Check your connection."; $("pass-join-err").hidden = false; });
+  function passJoinEls() {
+    var m = isPhone();
+    return { title: m ? $("pass-join-title-m") : $("pass-join-title"), note: m ? $("pass-join-note-m") : $("pass-join-note"),
+      err: m ? $("pass-join-err-m") : $("pass-join-err"), id: m ? $("pass-join-id-m") : $("pass-join-id"),
+      name: m ? $("pass-join-name-m") : $("pass-join-name"), go: m ? $("pass-join-go-m") : $("pass-join-go"),
+      card: m ? $("pass-join-m") : $("pass-join") };
   }
+  function passWaitEls() {
+    var m = isPhone();
+    return { code: m ? $("pass-code-m") : $("pass-code"), link: m ? $("pass-link-m") : $("pass-link"),
+      note: m ? $("pass-wait-note-m") : $("pass-wait-note"), card: m ? $("pass-wait-m") : $("pass-wait") };
+  }
+  function openPassJoin(id) {
+    stopPassPoll(); stopPassWait(); passRemoteG = null;
+    var je = passJoinEls(), we = passWaitEls();
+    je.card.hidden = false; je.err.hidden = true; we.card.hidden = true;
+    je.id.value = id;
+    je.title.textContent = "You have been invited to Pass the Ladder";
+    je.note.textContent = "Game " + id;
+    je.name.value = (E.profile && E.profile().name) || "Player 2";
+    if (isPhone()) { setScreen("page"); switchTab("passjoin"); $("view-passjoin").classList.add("on"); $("view-pass").classList.remove("on"); }
+    else switchTab("pass");
+    passFetch("/state?id=" + id).then(function (r) {
+      if (!r || !r.game) { je.err.textContent = "Game " + id + " was not found. Ask for a fresh link."; je.err.hidden = false; return; }
+      var host = (r.game.names && r.game.names[0]) || "the host";
+      je.title.textContent = "You have been invited to Pass the Ladder";
+      je.note.innerHTML = '<b>' + escName(host) + "</b> invited you to play. " + (r.game.puzzle[0] || "").toUpperCase() + " → " + (r.game.puzzle[1] || "").toUpperCase() + " · " + r.game.len + " letters";
+    }).catch(function () { je.err.textContent = "Could not reach the game server. Check your connection."; je.err.hidden = false; });
+  }
+  // join buttons (wired after joinRemoteGame is defined)
+  (function () {
+    if (!$("pass-join-go") && !$("pass-join-go-m")) return;
+    ["pass-join-go", "pass-join-go-m"].forEach(function (id) { var b = $(id); if (b) b.addEventListener("click", joinRemoteGame); });
+    ["pass-join-name", "pass-join-name-m"].forEach(function (id) { var inp = $(id); if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); joinRemoteGame(); } }); });
+  })();
+
   function joinRemoteGame() {
-    var id = ($("pass-join-id").value || "").toUpperCase().trim();
-    var name = ($("pass-join-name").value || "").trim() || "Player 2";
+    var je = passJoinEls();
+    var id = (je.id.value || "").toUpperCase().trim();
+    var name = (je.name.value || "").trim() || "Player 2";
+    je.err.hidden = true;
     passFetch("/join", { id: id, name: name }).then(function (r) {
-      if (!r || r.error) { $("pass-join-err").textContent = r && r.error === "full" ? "This game already has two players." : "Could not join. Ask for a fresh link."; $("pass-join-err").hidden = false; return; }
-      $("pass-join").hidden = true;
+      if (!r || r.error) { je.err.textContent = r && r.error === "full" ? "This game already has two players." : "Could not join. Ask for a fresh link."; je.err.hidden = false; return; }
+      je.card.hidden = true;
       sgToGame(r.game, r.token, r.myIndex);
-    }).catch(function () { $("pass-join-err").textContent = "Could not reach the game server."; $("pass-join-err").hidden = false; });
+    }).catch(function () { je.err.textContent = "Could not reach the game server."; je.err.hidden = false; });
   }
 
   // ---------- archive ----------
@@ -4036,7 +4089,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   // ---------- tabs ----------
   function switchTab(name) {
     ui.tab = name;
-    ["menu", "daily", "pass", "practice", "archive", "stats", "mile"].forEach(function (t) {
+    ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile"].forEach(function (t) {
       var el = $("view-" + t), tab = $("tab-" + t);
       if (el) el.classList.toggle("on", t === name);
       if (tab) tab.setAttribute("aria-selected", t === name ? "true" : "false");
@@ -4308,7 +4361,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var html = tag +
       (g.rungo ? '<div class="rungo-badge">RUNGO</div>' : "") +
       "<h2>" + shareHeadline(g.moves.length, g.par, true, kidMode, g.rungo, g.hints) + "</h2>" +
-      '<p class="sub">' + (g.o.pass ? g.o.pass.p[0].n + " & " + g.o.pass.p[1].n + " · " : "") + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " rungs · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + "</p>" +
+      '<p class="sub">' + (g.o.pass ? escName(g.o.pass.p[0].n) + " & " + escName(g.o.pass.p[1].n) + " · " : "") + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " rungs · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + "</p>" +
       ladderRecap(words) +
       (g.breakdown && g.breakdown.allHints ? '<p class="lede center">The hints did the climbing. Try it yourself tomorrow!</p>' : "") +
       (g.breakdown ? scoreRows(g.breakdown) : "");
