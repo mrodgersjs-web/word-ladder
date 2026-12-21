@@ -180,6 +180,12 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
    ============================================================ */
 @media(max-width:640px){
   :root{ --gap:6px; }
+  /* Pass the Ladder: give the game the same full-height shell as the daily game */
+  #pass-game{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
+  #pass-board{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
+  #pass-board>.card.play{flex:1 1 0%;min-height:0}
+  #pass-board .board{flex:1 1 auto;min-height:120px}
+  #pass-board .kb{margin-top:auto}
   /* full-height app shell so the board and keys fill the screen */
   main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 8px}
   .view.on{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
@@ -1766,7 +1772,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     </div>
     <div id="pass-game" hidden>
       <div class="pass-turn" id="pass-turn"></div>
-      <div id="pass-board"></div>
+      <div id="pass-board" class="pass-stage"></div>
       <div class="rowline" style="margin-top:10px"><button class="btn ghost sm" id="pass-new">New puzzle</button><button class="btn ghost sm" id="pass-restart">Restart ladder</button></div>
     </div>
     <div class="card pass-desk-only" id="pass-wait" hidden>
@@ -2323,7 +2329,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215c",
+    build: "RW-1215d",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
