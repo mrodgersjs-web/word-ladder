@@ -192,6 +192,9 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
   main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 8px}
   .view{display:none!important}
   .view.on{display:flex!important;flex-direction:column;flex:1 1 0%;min-height:0}
+  /* the invite link opens its own screen: nothing else may paint behind it */
+  body[data-pass-join="1"] .view{display:none!important}
+  body[data-pass-join="1"] #view-passjoin{display:flex!important;flex-direction:column;flex:1 1 0%;min-height:0;padding:12px 0}
   #daily-stage,#practice-stage{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
   .card.play{flex:1 1 0%;display:flex;flex-direction:column;min-height:0;justify-content:flex-start}
   .board{flex:1 1 0%;justify-content:center;padding:2px 0}
@@ -2386,7 +2389,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215h",
+    build: "RW-1215i",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3618,6 +3621,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     updatePassTurn(g);
   }
   function openPass() {
+    passJoinOn(false);
     if (isPhone()) { setScreen("page"); switchTab("pass"); } else switchTab("pass");
     if (passRemoteG && passRemoteG.el && passRemoteG.el.isConnected && !$("pass-game").hidden) { return; }
     $("pass-wait").hidden = true; $("pass-join").hidden = true;
@@ -3668,8 +3672,9 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("pass-go").click(); } });
     });
     setPassRemote(false);
+    document.body.setAttribute("data-pass-join", "0");
     var hm = (location.hash || "").match(/^#([A-HJKMNP-Z2-9]{5})\b/i);
-    if (hm) setTimeout(function () { openPassJoin(hm[1].toUpperCase()); }, 500);
+    if (hm) { passJoinOn(true); setTimeout(function () { openPassJoin(hm[1].toUpperCase()); }, 500); }
   })();
   // ---------- pass the ladder: two devices (shared game server) ----------
   var PASS_API = "https://rungaroo-pass.james-105.workers.dev";
@@ -3765,6 +3770,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       we.code.textContent = "game " + r.id;
       we.note.textContent = "Waiting for Player 2 to open the link…";
       if (isPhone()) {
+        passJoinOn(true);
         setScreen("page");
         ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile"].forEach(function (t) {
           var el = $("view-" + t); if (el) el.classList.toggle("on", t === "passjoin");
@@ -3775,7 +3781,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     }).catch(function () { H.toast("Could not reach the game server.", 2200); });
   }
   function passRejected(who) {
-    stopPassPoll(); stopPassWait(); passRemoteG = null;
+    stopPassPoll(); stopPassWait(); passRemoteG = null; passJoinOn(false);
     $("pass-game").hidden = true;
     $("pass-wait").hidden = true; $("pass-wait-m").hidden = true;
     $("pass-join").hidden = true; $("pass-join-m").hidden = true;
@@ -3810,8 +3816,10 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     return { code: m ? $("pass-code-m") : $("pass-code"), link: m ? $("pass-link-m") : $("pass-link"),
       note: m ? $("pass-wait-note-m") : $("pass-wait-note"), card: m ? $("pass-wait-m") : $("pass-wait") };
   }
+  function passJoinOn(on) { document.body.setAttribute("data-pass-join", on ? "1" : "0"); }
   function openPassJoin(id) {
     stopPassPoll(); stopPassWait(); passRemoteG = null;
+    passJoinOn(true);
     var je = passJoinEls(), we = passWaitEls();
     je.card.hidden = false; je.err.hidden = true; we.card.hidden = true;
     je.id.value = id;
@@ -3874,6 +3882,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
           je.card.hidden = true;
           var dv = $("pass-declined"); if (dv) dv.hidden = false;
           var hd = $("pj-head"); if (hd) hd.hidden = true;
+          passJoinOn(true);
           var ac = document.querySelector("#view-passjoin .pj-actions"); if (ac) ac.hidden = true;
           setScreen("page");
         }).catch(function () { je.err.textContent = "Could not reach the game server."; je.err.hidden = false; });
@@ -4244,6 +4253,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   function setScreen(kind) { document.body.setAttribute("data-mscreen", kind); }
 
   function openMenu() {
+    document.body.setAttribute("data-pass-join", "0");
     setScreen("menu");
     window.setActiveGame(null);
     switchTab("menu");
