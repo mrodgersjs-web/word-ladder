@@ -1622,6 +1622,15 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
 .kb-bd.pin.xmas.lk .pin-in::after,.kb-bd.pin.xmas.lk::before{display:none}
 @keyframes xmasShine{0%,55%{transform:translateX(-60%)}80%,100%{transform:translateX(60%)}}
 @media (prefers-reduced-motion: reduce){.kb-bd.pin.xmas .pin-in::after{animation:none;display:none}}
+
+/* Pass the Ladder */
+#view-pass .ren-in{width:150px;padding:9px 12px;border:1.5px solid var(--line-2);border-radius:10px;font:700 15px var(--ui,system-ui);background:var(--field,#fff);color:var(--ink,#103C3A)}
+.pass-turn{display:flex;align-items:center;gap:9px;border:2px solid #2C5CFF;border-radius:13px;padding:9px 13px;margin:0 0 12px;font-weight:800;background:var(--surface,#fff)}
+.pass-turn i{width:13px;height:13px;border-radius:50%;flex:none}
+.pass-turn .pw-t{font-size:14.5px}
+#view-menu .mgroup .mcell.pass-wide{grid-column:1/-1}
+body[data-mode="kids"] .pass-turn{border-radius:16px;border-width:3px}
+body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,255,.06)}
 </style>
 </head>
 <header class="top">
@@ -1650,6 +1659,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" id="tab-menu" aria-selected="false" aria-controls="view-menu"><span>Home</span></button>
     <button class="tab" role="tab" id="tab-daily" aria-selected="true" aria-controls="view-daily"><span>Daily</span></button>
+    <button class="tab" role="tab" id="tab-pass" aria-selected="false" aria-controls="view-pass"><span>Pass</span></button>
     <button class="tab" role="tab" id="tab-practice" aria-selected="false" aria-controls="view-practice"><span>Practice</span></button>
     <button class="tab" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive"><span>Archive</span></button>
     <button class="tab" role="tab" id="tab-stats" aria-selected="false" aria-controls="view-stats"><span>Stats</span></button>
@@ -1730,6 +1740,24 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
       <button class="btn ghost sm" id="pr-theme">Pick theme</button>
     </div>
     <div id="practice-stage" class="stage"></div>
+  </section>
+
+  <section class="view" id="view-pass" role="tabpanel" aria-labelledby="tab-pass">
+    <h1 class="h1">Pass the Ladder</h1>
+    <p class="lede" id="pass-lede">Two players, one phone, one climb. Take turns changing one letter until you reach the top together. Always a fresh puzzle, never today's daily.</p>
+    <div class="card" id="pass-setup">
+      <div class="card-h"><h3>Start a co-op climb</h3><span class="note">2 players</span></div>
+      <div class="opt"><div class="opt-l"><span class="opt-t">Player 1</span></div><input class="ren-in" id="pass-n1" maxlength="12" value="Player 1" autocomplete="off" spellcheck="false"></div>
+      <div class="opt"><div class="opt-l"><span class="opt-t">Player 2</span></div><input class="ren-in" id="pass-n2" maxlength="12" value="Player 2" autocomplete="off" spellcheck="false"></div>
+      <div class="opt"><div class="opt-l"><span class="opt-t">Ladder size</span><span class="opt-s" id="pass-len-sub">4 letters</span></div>
+        <div class="rowline"><button class="btn ghost sm" id="pass-4">4 letters</button><button class="btn ghost sm" id="pass-5">5 letters</button></div></div>
+      <div class="modal-actions" style="padding-top:10px"><button class="btn" id="pass-go">Start climbing</button></div>
+    </div>
+    <div id="pass-game" hidden>
+      <div class="pass-turn" id="pass-turn"></div>
+      <div id="pass-board"></div>
+      <div class="rowline" style="margin-top:10px"><button class="btn ghost sm" id="pass-new">New puzzle</button><button class="btn ghost sm" id="pass-restart">Restart ladder</button></div>
+    </div>
   </section>
 
   <section class="view" id="view-archive" role="tabpanel" aria-labelledby="tab-archive">
@@ -2253,7 +2281,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1214b",
+    build: "RW-1215a",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -2663,7 +2691,8 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
         word = "";
         cls = "";
       }
-      out.push('<div class="rung" data-rung="' + (i + 1) + '"><span class="rung-n">' + (i + 1) + "</span>" +
+      var pwStyle = (self.o.pass && self.passWho && self.passWho[i] != null) ? ' style="color:' + self.o.pass.p[self.passWho[i]].c + ';font-weight:800"' : "";
+      out.push('<div class="rung" data-rung="' + (i + 1) + '"><span class="rung-n"' + pwStyle + ">" + (i + 1) + "</span>" +
         cells(word, cls, i < this.moves.length, i + 1) + "</div>");
     }
 
@@ -3024,6 +3053,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     if (!E.oneLetter(this.cur(), w)) { this.flash("Change exactly one letter from " + this.cur().toUpperCase() + "."); return; }
 
     this.moves.push(w); if (!this.hintStack) this.hintStack = []; this.hintStack[this.moves.length - 1] = !!this.hintActive;
+    if (this.o.pass) { this.passWho = this.passWho || []; this.passWho.push(this.o.pass.turn); this.o.pass.turn = 1 - this.o.pass.turn; if (window.WLUI && window.WLUI.updatePassTurn) window.WLUI.updatePassTurn(this); }
     var s = E.st();
     s.words = (s.words || 0) + 1;
     if (!s.uniqueWords) s.uniqueWords = {}; s.uniqueWords[w] = 1;   // each mode has its own stats, so Kids and Classic words stay separate
@@ -3055,6 +3085,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   Game.prototype.undo = function () {
     if (!this.moves.length) return;
     this.moves.pop();
+    if (this.o.pass) { this.passWho = this.passWho || []; if (this.passWho.length > this.moves.length) { var pw = this.passWho.pop(); this.o.pass.turn = (pw == null) ? 0 : pw; } if (window.WLUI && window.WLUI.updatePassTurn) window.WLUI.updatePassTurn(this); }
     if (this.hintStack && this.hintStack.length > this.moves.length) { if (this.hintStack.pop()) this.hinted = Math.max(0, (this.hinted || 0) - 1); }
     this.undos++;
     this.input = "";
@@ -3102,7 +3133,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     });
     this.save();
     this.draw();
-    if (window.WLga && !this.kid()) window.WLga("puzzle_solved", { puzzle: this.len + "L", rungs: this.moves.length, par: this.par, rungo: !!this.rungo, hints: this.hints, undos: this.undos });
+    if (window.WLga && !this.kid()) window.WLga(this.o.pass ? "pass_solved" : "puzzle_solved", { puzzle: this.len + "L", rungs: this.moves.length, par: this.par, rungo: !!this.rungo, hints: this.hints, undos: this.undos });
     var self = this;
     if (this.rungo) { H.beep(880, 0.12, 0.05); setTimeout(function () { H.beep(1175, 0.12, 0.05); }, 120); setTimeout(function () { H.beep(1568, 0.22, 0.06); }, 240); }
     else { H.beep(1040, 0.18, 0.06); setTimeout(function () { H.beep(1320, 0.16, 0.05); }, 130); }
@@ -3435,6 +3466,60 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     $("pr-rand-sub").textContent = puz ? ("Now playing: " + puz[0].toUpperCase() + " → " + puz[1].toUpperCase() + " · " + "par " + E.parFor(puz, 9999)) : "";
   }
 
+  // ---------- pass the ladder (co-op, one device) ----------
+  var passLen = 4;
+  function passBank(len) { return (kid() ? (E.KPUZ && E.KPUZ[4]) : (E.PUZ && E.PUZ[len])) || []; }
+  function passPuzzle(len) {
+    var bank = passBank(len), todayIdx = E.dayIndex(new Date()), banned = {};
+    for (var off = -30; off <= 30; off++) { var d = E.pick(kid() ? 4 : len, todayIdx + off); if (d) banned[d[0] + ">" + d[1]] = 1; }
+    for (var tries = 0; tries < 80; tries++) {
+      var q = bank[Math.floor(Math.random() * bank.length)];
+      if (q && !banned[q[0] + ">" + q[1]]) return [q[0], q[1], (/^Daily (Four|Five)$/i.test(q[2] || "") ? "Pass the Ladder" : (q[2] || "Pass the Ladder")), q[3]];
+    }
+    return bank.length ? [bank[0][0], bank[0][1], (/^Daily (Four|Five)$/i.test(bank[0][2] || "") ? "Pass the Ladder" : (bank[0][2] || "Pass the Ladder")), bank[0][3]] : null;
+  }
+  function updatePassTurn(g) {
+    var el = $("pass-turn"); if (!el || !g || !g.o.pass) return;
+    var pl = g.o.pass.p[g.o.pass.turn];
+    el.innerHTML = '<i style="background:' + pl.c + '"></i><span class="pw-t"><b>' + pl.n + "</b>&rsquo;s turn &middot; change one letter</span>";
+    el.style.borderColor = pl.c;
+  }
+  function startPass(len) {
+    var puz = passPuzzle(len); if (!puz) { H.toast("No puzzles available."); return; }
+    var n1 = ($("pass-n1").value || "").trim() || "Player 1";
+    var n2 = ($("pass-n2").value || "").trim() || "Player 2";
+    var key = "pass" + E.mode() + len + "-" + puz[0] + puz[1];
+    var s = E.st(); if (s.boards && s.boards[key]) { delete s.boards[key]; E.saveStore(); }
+    $("pass-setup").hidden = true; $("pass-game").hidden = false;
+    var g = new G({ len: len, puzzle: puz, mode: "pass", key: key,
+      pass: { p: [{ n: n1, c: "#2C5CFF" }, { n: n2, c: "#F08A2C" }], turn: 0 },
+      onNext: function () { startPass(len); } });
+    g.passWho = [];
+    g.mount($("pass-board"));
+    ui.cur = g; window.setActiveGame(g);
+    updatePassTurn(g);
+  }
+  function openPass() {
+    if (isPhone()) setScreen("page");
+    switchTab("pass");
+    $("pass-game").hidden = true; $("pass-setup").hidden = false;
+    var k = kid();
+    if ($("pass-5")) $("pass-5").style.display = k ? "none" : "";
+    if (k && passLen === 5) { passLen = 4; if ($("pass-len-sub")) $("pass-len-sub").textContent = "4 letters"; }
+  }
+  (function () {
+    if (!$("pass-go")) return;
+    $("pass-go").addEventListener("click", function () { startPass(passLen); });
+    $("pass-4").addEventListener("click", function () { passLen = 4; $("pass-len-sub").textContent = "4 letters"; });
+    $("pass-5").addEventListener("click", function () { passLen = 5; $("pass-len-sub").textContent = "5 letters"; });
+    $("pass-new").addEventListener("click", function () { startPass(ui.cur && ui.cur.o && ui.cur.o.pass ? ui.cur.len : passLen); });
+    $("pass-restart").addEventListener("click", function () {
+      var g = ui.cur; if (g && g.o.pass) { g.restart(); g.o.pass.turn = 0; g.passWho = []; updatePassTurn(g); }
+    });
+    [$("pass-n1"), $("pass-n2")].forEach(function (inp) {
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("pass-go").click(); } });
+    });
+  })();
   // ---------- archive ----------
   function renderArchive() {
     var now = new Date(), todayIdx = E.dayIndex(now);
@@ -3761,7 +3846,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   // ---------- tabs ----------
   function switchTab(name) {
     ui.tab = name;
-    ["menu", "daily", "practice", "archive", "stats", "mile"].forEach(function (t) {
+    ["menu", "daily", "pass", "practice", "archive", "stats", "mile"].forEach(function (t) {
       var el = $("view-" + t), tab = $("tab-" + t);
       if (el) el.classList.toggle("on", t === name);
       if (tab) tab.setAttribute("aria-selected", t === name ? "true" : "false");
@@ -3798,7 +3883,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     ui.pracLen = len;
     setScreen("game");
     startPractice(len, Math.floor(Math.random() * 100));
-    ["menu", "daily", "practice", "archive", "stats", "mile"].forEach(function (t) {
+    ["menu", "daily", "pass", "practice", "archive", "stats", "mile"].forEach(function (t) {
       var el = $("view-" + t); if (el) el.classList.toggle("on", t === "practice");
     });
     ui.tab = "practice";
@@ -3830,7 +3915,8 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
       '<button class="mcell" data-act="archive"><span class="mc-t">Archive</span><span class="mc-s">Last 60</span></button>' +
       '<button class="mcell" data-act="stats"><span class="mc-t">Stats</span><span class="mc-s">Numbers</span></button>' +
       '<button class="mcell" data-act="mile"><span class="mc-t">Badges</span><span class="mc-s">' + E.unlockedCount(st) + " unlocked</span></button>" +
-      "</div>";
+      "</div>" +
+      '<div class="mgroup"><button class="mcell pass-wide" data-act="pass"><span class="mc-t">Pass the Ladder</span><span class="mc-s">Two players &middot; one phone</span></button></div>';
     $("m-list").innerHTML = html;
     if ($("home-date")) $("home-date").textContent = E.prettyDate(now) + " · Puzzle No. " + E.puzzleNo(idx) + (kid() ? " · Kids" : "");
     paintTag();
@@ -3914,6 +4000,8 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     var head = shareHeadline(moves, par, ok, k, g.rungo, g.hints);
     var title = g.o && g.o.mode === "practice"
       ? (k ? "Rungaroo Kids practice" : "Rungaroo practice")
+      : g.o && g.o.mode === "pass" && g.o.pass
+      ? "Rungaroo Pass the Ladder \u00b7 " + g.o.pass.p[0].n + " & " + g.o.pass.p[1].n
       : (E.isXmas() ? "\uD83C\uDF84 " : "") + (k ? "Rungaroo Kids #" : "Rungaroo #") + E.puzzleNo(idx) + (k ? "" : " (" + g.len + " letters)") + (E.isXmas() ? " \u00b7 Merry Christmas!" : "");
     var stepLine = "Rungs " + moves + "/" + par + " \u00b7 " + (d === 0 ? "Par" : d < 0 ? (-d) + " under par" : d + " over par") + (g.hints ? " \u00b7 " + g.hints + (g.hints === 1 ? " hint" : " hints") : "") + " \u00b7 Time " + fmtTime(secs);
     var rows = [blank.repeat ? blank.repeat(g.len) : new Array(g.len + 1).join(blank)];
@@ -4030,7 +4118,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     var html = tag +
       (g.rungo ? '<div class="rungo-badge">RUNGO</div>' : "") +
       "<h2>" + shareHeadline(g.moves.length, g.par, true, kidMode, g.rungo, g.hints) + "</h2>" +
-      '<p class="sub">' + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " rungs · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + "</p>" +
+      '<p class="sub">' + (g.o.pass ? g.o.pass.p[0].n + " & " + g.o.pass.p[1].n + " · " : "") + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " rungs · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + "</p>" +
       ladderRecap(words) +
       (g.breakdown && g.breakdown.allHints ? '<p class="lede center">The hints did the climbing. Try it yourself tomorrow!</p>' : "") +
       (g.breakdown ? scoreRows(g.breakdown) : "");
@@ -4049,8 +4137,8 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
         "<div><b>Badge earned · " + m.title + "</b><span>" + m.desc + "</span></div></div>";
     });
 
-    var nextLabel = g.o.mode === "practice" ? (kidMode ? "Another ladder" : "Next ladder")
-      : (g.len === 4 && !kidMode ? "Play the daily 5" : (kidMode ? "Done for today" : "Done for today"));
+    var nextLabel = g.o.pass ? "Another ladder" : (g.o.mode === "practice" ? (kidMode ? "Another ladder" : "Next ladder")
+      : (g.len === 4 && !kidMode ? "Play the daily 5" : (kidMode ? "Done for today" : "Done for today")));
     if (revisit) html = '<p class="revisit">Already solved today. Share it again any time.</p>' + html;
     html += '<div class="modal-actions">' +
       '<button class="btn ghost" id="m-close">Close</button>' +
@@ -4063,6 +4151,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     if ($("m-rungo")) $("m-rungo").addEventListener("click", function () { revealRungo(g, $("m-rungo"), $("m-rungo-path")); });
     $("m-next").addEventListener("click", function () {
       closeModal();
+      if (g.o.pass) { closeModal(); startPass(g.len); return; }
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
       if (!kidMode && g.len === 4) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; renderDaily(); } return; }
       if (isPhone()) { openMenu(); return; }
@@ -4078,7 +4167,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
       '<p class="sub">' + g.theme + " · " + g.len + " letters · par " + g.par + "</p>" +
       (kid()
         ? '<p class="lede">You used all ' + g.maxMoves() + " rungs. " + g.target.toUpperCase() + " was hiding! Tap below to see the way, then come back tomorrow for a new ladder.</p>"
-        : '<p class="lede">All ' + g.maxMoves() + " rungs used before reaching " + g.target.toUpperCase() + ". No points this time." + (g.o.mode === "daily" ? " Solve the other daily today to keep your streak going." : "") + "</p>");
+        : '<p class="lede">All ' + g.maxMoves() + " rungs used before reaching " + g.target.toUpperCase() + ". No points this time." + (g.o.mode === "daily" ? " Solve the other daily today to keep your streak going." : g.o.pass ? " Tap New puzzle on the Pass screen for a fresh climb." : "") + "</p>");
     html += '<div class="rungo-reveal"><button class="btn ghost" id="l-rungo">See the RUNGO</button><div id="l-rungo-path" hidden></div></div>';
     html += '<div class="modal-actions">' +
       '<button class="btn ghost" id="l-back">Close</button>' +
@@ -4487,7 +4576,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
     $("opt-len").style.display = kid() ? "none" : "";
     refreshHeader();
 
-    ["daily", "practice", "archive", "stats", "mile"].forEach(function (t) {
+    ["daily", "pass", "practice", "archive", "stats", "mile"].forEach(function (t) {
       $("tab-" + t).addEventListener("click", function () { switchTab(t); });
     });
     if ($("tab-menu")) $("tab-menu").addEventListener("click", function () { switchTab("menu"); });
@@ -4546,6 +4635,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
         if (act === "daily" || act === "daily4") { ui.slot = "w"; switchTab("daily"); return; }
         if (act === "daily5") { ui.slot = "m"; switchTab("daily"); return; }
         if (act === "practice4" || act === "practice5") { ui.pracLen = act === "practice5" ? 5 : 4; ui.pracGame = null; switchTab("practice"); return; }
+        if (act === "pass") { switchTab("pass"); return; }
         if (act === "archive" || act === "stats" || act === "mile") { switchTab(act); return; }
         return;
       }
@@ -4553,6 +4643,7 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
       if (act === "daily5") { openDaily("m"); return; }
       if (act === "practice4") { openPractice(4); return; }
       if (act === "practice5") { openPractice(5); return; }
+      if (act === "pass") { openPass(); return; }
       if (act === "archive" || act === "stats" || act === "mile") { setScreen("page"); switchTab(act); return; }
     });
 
@@ -4645,6 +4736,8 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
   UI.gaSync = gaSync;
   UI.reopenResult = reopenResult;
   UI.showWord = showWord;
+  UI.updatePassTurn = updatePassTurn;
+  UI.startPass = startPass;
   window.WLUI = UI;
   window.WLShare = function () { return shareText(ui.cur || {}); };
 
