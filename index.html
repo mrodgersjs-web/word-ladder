@@ -180,12 +180,14 @@ main{max-width:900px;margin:0 auto;padding:22px 20px 96px}
    ============================================================ */
 @media(max-width:640px){
   :root{ --gap:6px; }
-  /* Pass the Ladder: give the game the same full-height shell as the daily game */
+  /* Pass the Ladder: same full-height shell as the daily game */
+  #view-pass{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
   #pass-game{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
-  #pass-board{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
-  #pass-board>.card.play{flex:1 1 0%;min-height:0}
-  #pass-board .board{flex:1 1 auto;min-height:120px}
-  #pass-board .kb{margin-top:auto}
+  #pass-board{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  #pass-board>.card.play{flex:1 1 0%;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
+  #pass-board .board{flex:1 1 0%;min-height:0}
+  #pass-board .kb{margin:8px auto 0}
+  #pass-turn{flex:0 0 auto;margin-bottom:6px}
   /* full-height app shell so the board and keys fill the screen */
   main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 8px}
   .view.on{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
@@ -1631,6 +1633,11 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
 
 /* Pass the Ladder */
 @media(max-width:640px){
+  #view-pass .h1,#view-pass .lede{display:none}
+  .pass-tools{flex:0 0 auto;margin-top:6px;justify-content:center}
+  .pass-tools .btn{flex:1 1 auto;margin:0 3px}
+}
+@media(max-width:640px){
   .pass-desk-only{display:none!important}
   #view-passjoin{padding:12px 0}
   #view-passjoin .card{margin-bottom:12px}
@@ -1646,6 +1653,18 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
 #view-menu .mgroup .mcell.pass-wide{grid-column:1/-1}
 body[data-mode="kids"] .pass-turn{border-radius:16px;border-width:3px}
 body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,255,.06)}
+
+/* ---- Pass the Ladder on phones: mirror the daily game's board exactly ---- */
+@media(max-width:640px){
+  #view-pass{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
+  #pass-game{display:flex;flex-direction:column;flex:1 1 0%;min-height:0}
+  #pass-board{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  #pass-board>.card.play{flex:1 1 0%;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
+  #pass-board>.card.play:not(.ended) .board{flex:1 1 0%;min-height:0;justify-content:center;container-type:size;overflow:hidden}
+  #pass-board>.card.play.ended .board{container-type:inline-size}
+  #pass-turn{flex:0 0 auto;margin-bottom:6px}
+  .pass-tools{flex:0 0 auto;margin-top:6px}
+}
 </style>
 </head>
 <header class="top">
@@ -1773,7 +1792,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     <div id="pass-game" hidden>
       <div class="pass-turn" id="pass-turn"></div>
       <div id="pass-board" class="pass-stage"></div>
-      <div class="rowline" style="margin-top:10px"><button class="btn ghost sm" id="pass-new">New puzzle</button><button class="btn ghost sm" id="pass-restart">Restart ladder</button></div>
+      <div class="rowline pass-tools"><button class="btn ghost sm" id="pass-new">New puzzle</button><button class="btn ghost sm" id="pass-restart">Restart ladder</button></div>
     </div>
     <div class="card pass-desk-only" id="pass-wait" hidden>
       <div class="card-h"><h3>Waiting for Player 2</h3><span class="note" id="pass-code"></span></div>
@@ -2329,7 +2348,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215d",
+    build: "RW-1215e",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
