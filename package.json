@@ -1,0 +1,17 @@
+{
+  "name": "rungaroo-word-ladder",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Rungaroo daily word ladder game with I22 WhatsApp viral share cards, salted ?ref= friend challenges, and safe localStorage streak persistence.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

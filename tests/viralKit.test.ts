@@ -1,0 +1,384 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { describe, it } from "node:test";
+import {
+  assertSpoilerFree,
+  auditMobileLayout,
+  buildChallengeUrl,
+  buildPathFingerprint,
+  buildWhatsAppShareBundle,
+  compareChallengeAttempt,
+  computeSafeToastRect,
+  createChallengePayload,
+  createMemoryStorage,
+  createRungarooViralRuntime,
+  decodeChallengeToken,
+  deriveSaltedRefCode,
+  encodeChallengeToken,
+  formatBadgeProgress,
+  formatDuration,
+  generateShareCard,
+  parseChallengeFromUrl,
+  parseLandingChallengeInfo,
+  rectsOverlap,
+  ReferralTracker,
+  renderShareCardToPngBlob,
+  StreakStore,
+} from "../src/viral/index.ts";
+import type { MobileLayoutSnapshot, PuzzleOutcome, ReferralEvent } from "../src/viral/types.ts";
+
+const CLASSIC_WIN: PuzzleOutcome = {
+  puzzleNo: 12,
+  dateIso: "2026-12-22",
+  mode: "classic",
+  wordLength: 4,
+  theme: "Winter warm-up",
+  startWord: "COLD",
+  targetWord: "WARM",
+  moves: ["CORD", "CARD", "WARD", "WARM"],
+  par: 4,
+  solved: true,
+  rungo: false,
+  hintsUsed: 0,
+  undosUsed: 0,
+  elapsedSeconds: 47,
+  streakDays: 6,
+  pointsEarned: 100,
+};
+
+const NEAR_MISS_WIN: PuzzleOutcome = {
+  ...CLASSIC_WIN,
+  moves: ["CORD", "CORN", "CARN", "CARD", "WARD", "WARM"],
+  par: 5,
+  elapsedSeconds: 83,
+  streakDays: 12,
+};
+
+const KIDS_WIN: PuzzleOutcome = {
+  ...CLASSIC_WIN,
+  mode: "kids",
+  theme: "Farm Friends",
+  startWord: "DUCK",
+  targetWord: "FARM",
+  moves: ["DARK", "FARK", "FARM"],
+  par: 6,
+  rungo: true,
+  streakDays: 3,
+};
+
+describe("1-Tap WhatsApp Emoji Ladder Share Card (I22)", () => {
+  it("builds a spoiler-free wa.me/?text=... URL with emoji grid, Path ID, streak, and challenge deep link", () => {
+    const wa = buildWhatsAppShareBundle(CLASSIC_WIN, { refCode: "r_ABCD1234" });
+
+    assert.ok(wa.href.startsWith("https://wa.me/?text="));
+    const decoded = decodeURIComponent(wa.href.slice("https://wa.me/?text=".length));
+    assert.equal(decoded, wa.text);
+    assert.ok(wa.text.includes("Rungaroo #12 (4L)"));
+    assert.ok(wa.text.includes("COLD → WARM"));
+    assert.ok(wa.text.includes("🔥 6d streak"));
+    assert.ok(wa.text.includes(wa.fingerprint.id));
+    assert.ok(wa.text.includes("🟩🟩🟩🟩"));
+    assert.ok(wa.challengeUrl.includes("?c="));
+    assert.ok(wa.challengeUrl.includes("ref=r_ABCD1234"));
+    assert.ok(wa.challengeUrl.includes("utm_source=whatsapp"));
+
+    // Strictly spoiler-free: no intermediate move word may leak
+    assert.deepEqual(assertSpoilerFree(wa.text, CLASSIC_WIN), {
+      safe: true,
+      leakedWords: [],
+    });
+  });
+
+  it("frames 1-over-par near misses positively and builds Story + OG SVG cards", async () => {
+    const fp = buildPathFingerprint(NEAR_MISS_WIN);
+    assert.equal(fp.isNearMiss, true);
+    assert.match(fp.headline, /1 Over Par/i);
+
+    const og = generateShareCard(CLASSIC_WIN, { format: "og_16_9", refCode: "r_WXYZ9876" });
+    const story = generateShareCard(CLASSIC_WIN, { format: "story_9_16", refCode: "r_WXYZ9876" });
+    assert.equal(og.width, 1200);
+    assert.equal(og.height, 630);
+    assert.equal(story.width, 1080);
+    assert.equal(story.height, 1920);
+    assert.ok(og.svg.includes("#103C3A"));
+    assert.ok(story.svg.includes("RUNGAROO™"));
+    assert.equal(assertSpoilerFree(og.svg, CLASSIC_WIN).safe, true);
+    assert.equal(assertSpoilerFree(story.svg, CLASSIC_WIN).safe, true);
+
+    let drawn = false;
+    const mockCanvas = {
+      width: 1200,
+      height: 630,
+      getContext: () => ({
+        drawImage: () => {
+          drawn = true;
+        },
+      }),
+      toBlob: (cb: (b: Blob | null) => void) => {
+        cb(new Blob([new Uint8Array([137, 80, 78, 71])], { type: "image/png" }));
+      },
+    } as unknown as HTMLCanvasElement;
+    const mockImage: {
+      onload: (() => void) | null;
+      onerror: (() => void) | null;
+      src: string;
+    } = {
+      onload: null,
+      onerror: null,
+      set src(_v: string) {
+        queueMicrotask(() => mockImage.onload?.());
+      },
+    };
+    const blob = await renderShareCardToPngBlob(og, {
+      createCanvas: () => mockCanvas,
+      createImage: () => mockImage as unknown as HTMLImageElement,
+    });
+    assert.equal(drawn, true);
+    assert.equal(blob.type, "image/png");
+    assert.equal(formatDuration(65), "1:05");
+  });
+
+  it("hard-strips refCode and UTM tracking from Kids mode WhatsApp/share links", () => {
+    const wa = buildWhatsAppShareBundle(KIDS_WIN, { refCode: "r_SHOULDDROP" });
+    assert.equal(wa.refCode, null);
+    assert.ok(!wa.challengeUrl.includes("ref="));
+    assert.ok(!wa.challengeUrl.includes("utm_source="));
+  });
+});
+
+describe("?ref= Salted Attribution & Friend Challenge Deep Links", () => {
+  it("derives deterministic zero-PII salted anonymous ref codes", () => {
+    const a = deriveSaltedRefCode("0123456789abcdef0123456789abcdef");
+    const b = deriveSaltedRefCode("0123456789abcdef0123456789abcdef");
+    const c = deriveSaltedRefCode("fedcba9876543210fedcba9876543210");
+    assert.match(a, /^r_[A-Z0-9]{8}$/);
+    assert.equal(a, b);
+    assert.notEqual(a, c);
+  });
+
+  it("round-trips signed ?c=&ref= links, rejects tampering, and pre-fills opponent rungs", () => {
+    const url = buildChallengeUrl(CLASSIC_WIN, {
+      refCode: "r_PLAYER01",
+      channel: "whatsapp",
+    });
+    assert.ok(url.length < 280);
+
+    const landing = parseLandingChallengeInfo(url, "classic");
+    assert.equal(landing.hasChallenge, true);
+    assert.equal(landing.isSigned, true);
+    assert.equal(landing.startWord, "COLD");
+    assert.equal(landing.targetWord, "WARM");
+    assert.equal(landing.challengerMoves, 4);
+    assert.equal(landing.challengerPar, 4);
+    assert.equal(landing.refCode, "r_PLAYER01");
+    assert.match(landing.hudTargetText ?? "", /Beat friend: 4 rungs/);
+
+    const payload = createChallengePayload(CLASSIC_WIN, "r_PLAYER01");
+    const tampered = encodeChallengeToken({ ...payload, mv: 1 });
+    assert.equal(decodeChallengeToken(tampered).ok, false);
+
+    // Campaign / India Reel ?c=in_d01_cold_warm&ref=wa_bengaluru_d01 fallback
+    const indiaUrl = "https://www.rungaroo.com/?c=in_d01_cold_warm&ref=wa_bengaluru_d01&rungs=4&par=4";
+    const indiaLanding = parseLandingChallengeInfo(indiaUrl, "classic");
+    assert.equal(indiaLanding.hasChallenge, true);
+    assert.equal(indiaLanding.startWord, "COLD");
+    assert.equal(indiaLanding.targetWord, "WARM");
+    assert.equal(indiaLanding.challengerMoves, 4);
+    assert.equal(indiaLanding.refCode, "wa_bengaluru_d01");
+  });
+
+  it("computes head-to-head challenge verdicts and blocks self-referral + Kids tracking", () => {
+    const challenger = createChallengePayload(CLASSIC_WIN, "r_FRIEND99");
+    assert.equal(
+      compareChallengeAttempt(challenger, { ...CLASSIC_WIN, elapsedSeconds: 30 }).verdict,
+      "beat",
+    );
+    assert.equal(compareChallengeAttempt(challenger, CLASSIC_WIN).verdict, "tied");
+    assert.equal(
+      compareChallengeAttempt(challenger, {
+        ...CLASSIC_WIN,
+        moves: ["CORD", "CORN", "CARD", "WARD", "WARM"],
+      }).verdict,
+      "trailed",
+    );
+    assert.equal(
+      compareChallengeAttempt(challenger, { ...CLASSIC_WIN, solved: false }).verdict,
+      "incomplete",
+    );
+
+    const senderStorage = createMemoryStorage();
+    const sender = new ReferralTracker(senderStorage);
+    const senderRef = sender.getOrCreateRefCode({ mode: "classic", analyticsConsent: true });
+    assert.ok(senderRef && /^r_[A-Z0-9]{8}$/.test(senderRef));
+    if (!senderRef) throw new Error("Expected senderRef");
+
+    const url = buildChallengeUrl(CLASSIC_WIN, { refCode: senderRef, channel: "whatsapp" });
+    assert.equal(
+      sender.captureInboundUrl(url, { mode: "classic", analyticsConsent: true }).reason,
+      "self_referral",
+    );
+
+    const friend = new ReferralTracker(createMemoryStorage());
+    const inbound = friend.captureInboundUrl(url, { mode: "classic", analyticsConsent: true });
+    assert.equal(inbound.attributed, true);
+    assert.equal(inbound.refCode, senderRef);
+
+    // Hard COPPA block in Kids mode
+    const kidsTracker = new ReferralTracker(createMemoryStorage());
+    assert.equal(kidsTracker.getOrCreateRefCode({ mode: "kids", analyticsConsent: true }), null);
+    assert.equal(
+      kidsTracker.captureInboundUrl(url, { mode: "kids", analyticsConsent: true }).reason,
+      "kids_mode_blocked",
+    );
+    const parsedKids = parseChallengeFromUrl(
+      `${buildChallengeUrl(KIDS_WIN)}&ref=r_POISON99&utm_source=tiktok`,
+    );
+    assert.equal(parsedKids.refCode, null);
+    assert.equal(parsedKids.utmSource, null);
+  });
+
+  it("computes K-factor accurately across WhatsApp invites and referred solves", () => {
+    const events: ReferralEvent[] = [];
+    for (let u = 1; u <= 10; u++) {
+      const refCode = `r_USR${String(u).padStart(5, "0")}`;
+      for (let k = 1; k <= 4; k++) {
+        events.push({
+          type: "whatsapp_share_clicked",
+          ts: "2026-12-22T02:30:00Z",
+          puzzleNo: 10 + k,
+          mode: "classic",
+          refCode,
+          channel: "whatsapp",
+        });
+      }
+    }
+    for (let s = 1; s <= 14; s++) {
+      const refCode = `r_USR${String(((s - 1) % 10) + 1).padStart(5, "0")}`;
+      const puzzleNo = 10 + Math.floor((s - 1) / 10) + 1;
+      events.push(
+        { type: "challenge_link_opened", ts: "2026-12-22T02:35:00Z", puzzleNo, mode: "classic", refCode, channel: "whatsapp" },
+        { type: "referred_puzzle_started", ts: "2026-12-22T02:36:00Z", puzzleNo, mode: "classic", refCode, channel: "whatsapp" },
+        { type: "referred_puzzle_solved", ts: "2026-12-22T02:38:00Z", puzzleNo, mode: "classic", refCode, channel: "whatsapp" },
+      );
+    }
+    const snap = ReferralTracker.computeKFactor(events, 10);
+    assert.equal(snap.kFactor, 1.4);
+    assert.equal(snap.meetsTargetK12, true);
+  });
+});
+
+describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () => {
+  it("persists consecutive daily streaks, survives corrupt JSON, and syncs profile stats", () => {
+    const storage = createMemoryStorage();
+    let fakeNow = new Date(2026, 11, 21, 12, 0, 0);
+    const store = new StreakStore(storage, () => fakeNow);
+
+    const day1 = store.recordDailySolve("classic", "2026-12-21");
+    assert.equal(day1.streak, 1);
+    assert.equal(day1.bestStreak, 1);
+
+    // Same day repeat solve keeps streak at 1
+    const day1Repeat = store.recordDailySolve("classic", "2026-12-21");
+    assert.equal(day1Repeat.streak, 1);
+
+    // Next day increments to 2
+    fakeNow = new Date(2026, 11, 22, 12, 0, 0);
+    const day2 = store.recordDailySolve("classic", "2026-12-22");
+    assert.equal(day2.streak, 2);
+    assert.equal(day2.bestStreak, 2);
+    assert.match(store.formatBadgeLabel(day2), /2-day streak/);
+
+    // Syncing with higher profile streak reconciles upward
+    const synced = store.syncWithProfile("classic", {
+      streak: 5,
+      bestStreak: 9,
+      lastDaily: "2026-12-22",
+      solved: 14,
+    });
+    assert.equal(synced.streak, 5);
+    assert.equal(synced.bestStreak, 9);
+
+    // Corrupt storage recovers cleanly
+    storage.setItem("rg_streak_v1_classic", "{bad json");
+    assert.equal(store.read("classic").streak, 0);
+  });
+
+  it("prevents mobile toast collisions and NaN% badge regressions across 320-430px viewports", () => {
+    assert.deepEqual(formatBadgeProgress(undefined, 10), {
+      current: 0,
+      target: 10,
+      pct: 0,
+      done: false,
+      labelLeft: "0 / 10",
+      labelRight: "0%",
+    });
+    assert.equal(formatBadgeProgress(Number.NaN, 25).labelRight, "0%");
+
+    const headerRect = { x: 0, y: 0, w: 390, h: 52 };
+    const chipRect = { x: 123, y: 58, w: 144, h: 32 };
+    const consentRect = { x: 12, y: 722, w: 366, h: 110 };
+    const safeToast = computeSafeToastRect({
+      viewportWidth: 390,
+      viewportHeight: 844,
+      headerRect,
+      playerChipRect: chipRect,
+      consentRect,
+      isInGame: false,
+      toastWidth: 220,
+      toastHeight: 40,
+    });
+    assert.equal(rectsOverlap(safeToast, chipRect), false);
+    const audit = auditMobileLayout({
+      viewportWidth: 390,
+      viewportHeight: 844,
+      scrollWidth: 390,
+      isInGame: false,
+      headerRect,
+      playerChipRect: chipRect,
+      toastRect: safeToast,
+      consentRect,
+      dailyPrimaryCtaRect: { x: 10, y: 120, w: 370, h: 68 },
+      footerButtonsRect: null,
+    } as MobileLayoutSnapshot);
+    assert.equal(audit.passed, true);
+  });
+
+  it("runtime bridge and built viral.js bundle execute cleanly in a browser-like VM", () => {
+    const rt = createRungarooViralRuntime(createMemoryStorage());
+    const wa = rt.buildWhatsAppShare(CLASSIC_WIN);
+    assert.ok(wa.href.startsWith("https://wa.me/?text="));
+    const friendRt = createRungarooViralRuntime(createMemoryStorage());
+    const landed = friendRt.captureLandingChallenge(wa.challengeUrl, "classic", true);
+    assert.equal(landed.hasChallenge, true);
+    assert.equal(landed.challengerMoves, 4);
+
+    const bundlePath = path.resolve(import.meta.dirname, "..", "viral.js");
+    if (fs.existsSync(bundlePath)) {
+      const code = fs.readFileSync(bundlePath, "utf8");
+      const mem = new Map<string, string>();
+      const fakeWindow: Record<string, unknown> = {};
+      const sandbox = {
+        window: fakeWindow,
+        globalThis: fakeWindow,
+        URL,
+        TextEncoder,
+        TextDecoder,
+        btoa,
+        atob,
+        localStorage: {
+          getItem: (k: string) => (mem.has(k) ? mem.get(k) : null),
+          setItem: (k: string, v: string) => mem.set(k, String(v)),
+          removeItem: (k: string) => mem.delete(k),
+        },
+        crypto: globalThis.crypto,
+      };
+      vm.runInNewContext(code, sandbox, { filename: "viral.js" });
+      const api = fakeWindow.RungarooViral as ReturnType<typeof createRungarooViralRuntime>;
+      assert.ok(api && typeof api.buildWhatsAppShare === "function");
+      const smokeWa = api.buildWhatsAppShare(CLASSIC_WIN);
+      assert.ok(smokeWa.href.startsWith("https://wa.me/?text="));
+    }
+  });
+});

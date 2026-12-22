@@ -1,0 +1,20 @@
+{
+  "name": "Rungaroo — Daily Word Ladder",
+  "short_name": "Rungaroo",
+  "description": "Change one letter at a time to climb from start to target. Free daily 4-letter and 5-letter word ladders plus Kids mode.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF3E2",
+  "theme_color": "#103C3A",
+  "categories": ["games", "word", "education"],
+  "icons": [
+    {
+      "src": "/og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
