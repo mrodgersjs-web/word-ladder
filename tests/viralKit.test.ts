@@ -582,4 +582,58 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(sw.includes("url.origin !== self.location.origin"));
     assert.ok(!sw.includes("googletagmanager") && !sw.includes("clarity.ms"));
   });
+
+  it("wires zero-tap challenge auto-launch, lose-screen WhatsApp dare, Daily streak hook, and 9:16 Story PNG export with Kids COPPA isolation", () => {
+    const rt = createRungarooViralRuntime(createMemoryStorage());
+    const loseOutcome: PuzzleOutcome = {
+      puzzleNo: 22,
+      dateIso: "2026-12-22",
+      mode: "classic",
+      wordLength: 4,
+      theme: "Morning Chai",
+      startWord: "CHAI",
+      targetWord: "GOLD",
+      moves: ["CHAT", "COAT", "COST", "MOST", "MOAT", "BOAT", "BOLT", "COLT"],
+      par: 5,
+      solved: false,
+      rungo: false,
+      hintsUsed: 0,
+      undosUsed: 0,
+      elapsedSeconds: 48,
+      streakDays: 2,
+      pointsEarned: 0,
+    };
+
+    const dare = rt.buildWhatsAppShare(loseOutcome, "https://www.rungaroo.com/");
+    assert.ok(dare.href.startsWith("https://wa.me/?text="));
+    assert.ok(dare.text.includes("CHAI → GOLD stopped me"));
+    assert.ok(dare.fingerprint.emojiRowsTopToBottom[0]?.includes("🟥"));
+    assert.equal(assertSpoilerFree(dare.text, loseOutcome).safe, true);
+
+    // Friend who solves the stumped ladder gets the beat verdict
+    const solvedReply: PuzzleOutcome = {
+      ...loseOutcome,
+      moves: ["CHAT", "COAT", "COLT", "COLD", "GOLD"],
+      solved: true,
+      elapsedSeconds: 29,
+    };
+    const h2h = rt.compareToInbound(dare.challengeUrl, "classic", solvedReply);
+    assert.equal(h2h?.verdict, "beat");
+    assert.ok(h2h?.headline.includes("stumped your friend"));
+
+    // Kids mode lose outcome carries zero ref or UTM params
+    const kidsDare = rt.buildWhatsAppShare({ ...loseOutcome, mode: "kids" }, "https://www.rungaroo.com/");
+    assert.equal(kidsDare.refCode, null);
+    assert.ok(!kidsDare.challengeUrl.includes("ref="));
+    assert.ok(!kidsDare.challengeUrl.includes("utm_source="));
+
+    // Verify index.html wires all 4 K-factor conversion surfaces cleanly
+    const root = path.resolve(import.meta.dirname, "..");
+    const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    assert.ok(html.includes("openChallengeGame(ui.inboundChallenge)"), "missing zero-tap challenge auto-launch");
+    assert.ok(html.includes('id="l-wa-share"'), "missing lose-screen WhatsApp dare CTA");
+    assert.ok(html.includes('id="l-challenge-link"'), "missing lose-screen copy dare link CTA");
+    assert.ok(html.includes('id="s-story-png"'), "missing 9:16 Story PNG export button in share sheet");
+    assert.ok(html.includes("Play Today's Daily · Start Streak"), "missing post-challenge Daily streak hook");
+  });
 });

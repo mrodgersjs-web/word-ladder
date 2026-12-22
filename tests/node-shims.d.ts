@@ -26,15 +26,20 @@ declare module "node:test" {
 }
 
 declare module "node:fs" {
+  export interface BinaryBuffer {
+    readUInt32BE(offset: number): number;
+  }
   export function existsSync(p: string): boolean;
   export function readFileSync(p: string, enc: "utf8"): string;
+  export function readFileSync(p: string): BinaryBuffer;
   const fs: { existsSync: typeof existsSync; readFileSync: typeof readFileSync };
   export default fs;
 }
 
 declare module "node:path" {
   export function resolve(...parts: string[]): string;
-  const path: { resolve: typeof resolve };
+  export function join(...parts: string[]): string;
+  const path: { resolve: typeof resolve; join: typeof join };
   export default path;
 }
 

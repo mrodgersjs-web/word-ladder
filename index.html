@@ -3554,23 +3554,24 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
           ui.pracLen = len;
           if (isPhone()) setScreen("game");
           var stage = $("practice-stage");
-          stage.innerHTML = '<p class="stage-note">' + (ch.bannerText || "Friend Challenge") + '</p><div id="prac-board"></div>';
+          var escChallengeText = function (str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+          stage.innerHTML = '<p class="stage-note">' + escChallengeText(ch.bannerText || "Friend Challenge") + '</p><div id="prac-board"></div>';
           var g = new G({
             len: len, idx: idx, mode: "practice", puzzle: customPuz,
             key: "ch-" + sLow + "-" + tLow + "-" + (ch.challengerMoves || 0),
             challengeTarget: ch.hudTargetText,
             onNext: function () { startPractice(len, Math.floor(Math.random() * 100)); }
           });
-          if ($("m-par")) $("m-par").textContent = "Par " + g.par;
-          g.mount($("prac-board"));
-          ui.cur = g; ui.pracGame = g; window.setActiveGame(g);
           document.body.setAttribute("data-pass-join", "0");
-          ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile"].forEach(function (t) {
+          ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile", "friends"].forEach(function (t) {
             var el = $("view-" + t), tb = $("tab-" + t);
             if (el) el.classList.toggle("on", t === "practice");
             if (tb) tb.setAttribute("aria-selected", t === "practice" ? "true" : "false");
           });
           ui.tab = "practice";
+          if ($("m-par")) $("m-par").textContent = "Par " + g.par;
+          g.mount($("prac-board"));
+          ui.cur = g; ui.pracGame = g; window.setActiveGame(g);
           refreshHeader();
           return;
         }
@@ -4801,7 +4802,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
 
   function copyText(t) {
     var done = false;
-    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); done = true; } } catch (e) {}
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { var p = navigator.clipboard.writeText(t); if (p && typeof p.catch === "function") p.catch(function () {}); done = true; } } catch (e) {}
     if (!done) {
       var ta = document.createElement("textarea");
       ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -4870,6 +4871,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   function showShareSheet(g, text, url) {
     var shareUrl = url || shareUrlFor(g);
     var links = shareLinks(text, shareUrl);
+    var canStoryPng = !kid() && !!(g && g.start && window.RungarooViral && window.RungarooViral.shareCardPng);
     var html = "<h2>Share your ladder</h2>" +
       '<p class="sub">Post it, text it, or mail it. The result text goes with the link.</p>' +
       '<div class="share-grid">' +
@@ -4878,6 +4880,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
           '<span class="share-ic">' + SHARE_ICONS[l.id] + "</span><span>" + l.label + "</span></a>";
       }).join("") +
       "</div>" +
+      (canStoryPng ? '<button type="button" class="rg-ch-btn" id="s-story-png">Share 9:16 Story Card (PNG)</button>' : "") +
       '<div class="share-preview share-card">' + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").split("\n").map(function (l, i) { return '<div class="' + (i === 0 ? "sc-h" : i === 1 ? "sc-t" : i === 2 ? "sc-s" : (/^RUNGOs:/.test(l) ? "sc-r sc-tally" : "sc-r")) + '">' + l + "</div>"; }).join("") + "</div>" +
       '<div class="modal-actions">' +
       '<button class="btn ghost" id="s-copy">Copy text</button>' +
@@ -4885,6 +4888,21 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       (navigator.share && !isPhone() ? '<button class="btn" id="s-native">Device share</button>' : '<button class="btn" id="s-close">Done</button>') +
       "</div>";
     openModal(html);
+    if ($("s-story-png")) {
+      $("s-story-png").addEventListener("click", function () {
+        var btn = $("s-story-png");
+        if (btn) { btn.disabled = true; btn.textContent = "Rendering Story PNG..."; }
+        window.RungarooViral.shareCardPng(buildOutcomeFromGame(g), "story_9_16", gaConsent() === "yes", SHARE_URL)
+          .then(function (res) {
+            if (btn) { btn.disabled = false; btn.textContent = "Story Card Ready (9:16 PNG)"; }
+            H.toast(res && res.method === "web_share_file" ? "Story card shared!" : "9:16 Story PNG saved & text copied!", 2200);
+          })
+          .catch(function () {
+            if (btn) { btn.disabled = false; btn.textContent = "Share 9:16 Story Card (PNG)"; }
+            H.toast("Could not render PNG — use Copy text instead.", 2000);
+          });
+      });
+    }
     $("s-copy").addEventListener("click", function () {
       var ok = copyText(text);
       H.toast(ok ? "Result copied." : "Copy failed — select the text manually.");
@@ -4971,9 +4989,14 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         "<div><b>Badge earned · " + m.title + "</b><span>" + m.desc + "</span></div></div>";
     });
 
+    var todayHist = (s && s.history && s.history[E.ds(new Date())]) || {};
+    var challengeToDaily4 = !kidMode && g.o.mode === "practice" && !!(activeCh && activeCh.hasChallenge) && !(todayHist.w && todayHist.w.ok);
+    var challengeToDaily5 = !kidMode && g.o.mode === "practice" && !!(activeCh && activeCh.hasChallenge) && !challengeToDaily4 && !(todayHist.m && todayHist.m.ok);
     var nextLabel = g.o.pass ? (g.o.remote ? (g.o.remote.myIndex === 0 ? "Another ladder" : "Close") : "Another ladder")
+      : (challengeToDaily4 ? "Play Today's Daily · Start Streak"
+      : (challengeToDaily5 ? "Play Daily 5 · Keep Climbing"
       : (g.o.mode === "practice" ? (kidMode ? "Another ladder" : "Next ladder")
-      : (g.len === 4 && !kidMode ? "Play the daily 5" : "Done for today"));
+      : (g.len === 4 && !kidMode ? "Play the daily 5" : "Done for today"))));
     html += '<div class="modal-actions rg-win-modal-actions">' +
       '<button class="btn ghost" id="m-close">Close</button>' +
       '<button class="btn ghost" id="m-share">' + (!kidMode && wa ? "More share" : "Share") + "</button>" +
@@ -5025,6 +5048,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       if (g.o.pass) { closeModal();
         if (g.o.remote) { if (g.o.remote.myIndex === 0) { var np2 = passPuzzle(g.len); if (np2) passRemoteReset(g, np2, E.parFor(np2, 9999)); } return; }
         startPass(g.len); return; }
+      if (challengeToDaily4) { if (isPhone()) { openDaily("w"); } else { ui.slot = "w"; switchTab("daily"); } return; }
+      if (challengeToDaily5) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; switchTab("daily"); } return; }
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
       if (!kidMode && g.len === 4) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; renderDaily(); } return; }
       if (isPhone()) { openMenu(); return; }
@@ -5034,18 +5059,67 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
 
   UI.showLose = function (g, revisit) {
     refreshHeader();
-    var path = E.optimalPath(g.start, g.target, g.len);
-    var html = (kid() ? '<div class="fail-art kids"><span></span></div>' : '<div class="fail-art classic"><i></i><i></i><i class="br"></i><i></i></div>') +
-      "<h2>" + (kid() ? "So close! Try again tomorrow" : "Out of Rungs") + "</h2>" +
+    var kidMode = kid();
+    var outcome = buildOutcomeFromGame(g);
+    var wa = (!kidMode && window.RungarooViral) ? window.RungarooViral.buildWhatsAppShare(outcome, SHARE_URL) : null;
+    var challengeUrl = (!kidMode && window.RungarooViral)
+      ? window.RungarooViral.buildChallengeLink(outcome, "copy_link", SHARE_URL)
+      : SHARE_URL;
+    var html = (kidMode ? '<div class="fail-art kids"><span></span></div>' : '<div class="fail-art classic"><i></i><i></i><i class="br"></i><i></i></div>') +
+      "<h2>" + (kidMode ? "So close! Try again tomorrow" : (wa ? wa.fingerprint.headline : "Out of Rungs")) + "</h2>" +
       '<p class="sub">' + g.theme + " · " + g.len + " letters · par " + g.par + "</p>" +
-      (kid()
+      (kidMode
         ? '<p class="lede">You used all ' + g.maxMoves() + " rungs. " + g.target.toUpperCase() + " was hiding! Tap below to see the way, then come back tomorrow for a new ladder.</p>"
-        : '<p class="lede">All ' + g.maxMoves() + " rungs used before reaching " + g.target.toUpperCase() + ". No points this time." + (g.o.mode === "daily" ? " Solve the other daily today to keep your streak going." : g.o.pass ? " Tap New puzzle on the Pass screen for a fresh climb." : "") + "</p>");
+        : '<p class="lede">All ' + g.maxMoves() + " rungs used before reaching " + g.target.toUpperCase() + ". Dare a friend to crack it or try another climb." + (g.o.mode === "daily" ? " Solve the other daily today to keep your streak going." : g.o.pass ? " Tap New puzzle on the Pass screen for a fresh climb." : "") + "</p>");
+    if (!kidMode && wa) {
+      var escLoseHtml = function (str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+      html += '<div class="rg-wa-card" id="rg-lose-wa-card" aria-label="Spoiler-free WhatsApp dare card">' +
+        '<div class="rg-wa-top">' +
+          '<span class="rg-wa-brand">RUNGAROO #' + outcome.puzzleNo + " · " + g.len + "L</span>" +
+          '<span class="rg-wa-fp">' + escLoseHtml(wa.fingerprint.id) + "</span>" +
+        "</div>" +
+        '<div class="rg-wa-sub">' + escLoseHtml(g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · Stumped · Par " + g.par) + "</div>" +
+        '<div class="rg-wa-grid">' + wa.fingerprint.emojiRowsTopToBottom.map(function (r) { return '<div class="rg-wa-row">' + r + "</div>"; }).join("") + "</div>" +
+        '<div class="rg-wa-dare">' + escLoseHtml(wa.fingerprint.dareLine) + "</div>" +
+      "</div>" +
+      '<a class="rg-wa-btn" id="l-wa-share" href="' + wa.href + '" target="_blank" rel="noopener noreferrer">' +
+        SHARE_ICONS.whatsapp + "<span>Dare a Friend on WhatsApp</span></a>" +
+      '<button type="button" class="rg-ch-btn" id="l-challenge-link">Copy Dare Link · Solve What Stumped Me</button>' +
+      '<div class="rg-ch-copied" id="rg-l-ch-copied" hidden></div>';
+    }
     html += '<div class="rungo-reveal"><button class="btn ghost" id="l-rungo">See the RUNGO</button><div id="l-rungo-path" hidden></div></div>';
     html += '<div class="modal-actions">' +
       '<button class="btn ghost" id="l-back">Close</button>' +
-      '<button class="btn" id="l-share">Share</button></div>';
+      '<button class="btn" id="l-share">' + (!kidMode && wa ? "More share" : "Share") + "</button></div>";
     openModal(html);
+    if ($("l-wa-share")) {
+      $("l-wa-share").addEventListener("click", function () {
+        if (window.RungarooViral && !kidMode) {
+          window.RungarooViral.recordEvent("classic", "whatsapp_share_clicked", outcome.puzzleNo, "whatsapp", {
+            refCode: wa ? (wa.refCode || undefined) : undefined,
+            fingerprintId: wa ? wa.fingerprint.id : undefined
+          });
+        }
+        H.toast("WhatsApp dare card ready!", 1800);
+      });
+    }
+    if ($("l-challenge-link")) {
+      $("l-challenge-link").addEventListener("click", function () {
+        var ok = copyText(challengeUrl);
+        if (window.RungarooViral && !kidMode) {
+          window.RungarooViral.recordEvent("classic", "challenge_link_copied", outcome.puzzleNo, "copy_link", {
+            fingerprintId: wa ? wa.fingerprint.id : undefined
+          });
+        }
+        $("l-challenge-link").textContent = "Dare Link Copied! (Friend tries to beat what stumped you)";
+        var box = $("rg-l-ch-copied");
+        if (box) {
+          box.textContent = "Friend sees your stumped-me dare (par " + g.par + "): " + challengeUrl;
+          box.hidden = false;
+        }
+        H.toast(ok ? "Dare link copied!" : "Dare link ready below.", 2200);
+      });
+    }
     $("l-back").addEventListener("click", closeModal);
     $("l-share").addEventListener("click", function () { openShare(g); });
     if ($("l-rungo")) $("l-rungo").addEventListener("click", function () { revealRungo(g, $("l-rungo"), $("l-rungo-path")); });
@@ -5544,6 +5618,11 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var lastPhone = isPhone();
     if (lastPhone) openMenu();
     else switchTab("menu");
+    var isPassInviteHash = /^#[A-HJKMNP-Z2-9]{5}\b/i.test(location.hash || "");
+    // Zero-tap deep-link launch for Classic Reel / Creator / WhatsApp challenges (never Kids)
+    if (!kid() && !isPassInviteHash && document.body.getAttribute("data-pass-join") !== "1" && ui.inboundChallenge && ui.inboundChallenge.hasChallenge && ui.inboundChallenge.startWord && ui.inboundChallenge.targetWord) {
+      openChallengeGame(ui.inboundChallenge);
+    }
     tick();
 
     // keep the layout right if the width settles after boot (in-app browsers, rotation, split screen)
@@ -5564,7 +5643,6 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     setInterval(tick, 1000);
 
     var todayKey = E.ds(new Date());
-    var isPassInviteHash = /^#[A-HJKMNP-Z2-9]{5}\b/i.test(location.hash || "");
     if (!isPassInviteHash && document.body.getAttribute("data-pass-join") !== "1" && !(ui.inboundChallenge && ui.inboundChallenge.hasChallenge) && !E.lsGet("wl_tut_off") && E.lsGet("wl_tut_day") !== todayKey) {
       E.lsSet("wl_tut_day", todayKey);
       setTimeout(function () { showTutorial(false); }, 500);
