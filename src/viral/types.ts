@@ -11,6 +11,9 @@ export type ShareChannel =
   | "whatsapp"
   | "sms"
   | "instagram_story"
+  | "instagram_reel"
+  | "creator"
+  | "youtube"
   | "tiktok"
   | "x"
   | "copy_link"
@@ -101,6 +104,7 @@ export interface LandingChallengeInfo {
   challengerFp: string | null;
   refCode: string | null;
   utmSource: string | null;
+  campaignTag: string | null;
   payload: ChallengePayload | null;
 }
 
@@ -148,7 +152,15 @@ export interface ReferralEvent {
   refCode: string;
   channel: ShareChannel;
   fingerprintId?: string;
+  campaignTag?: string;
 }
+
+export interface ViralTelemetryEvent {
+  name: string;
+  params: Record<string, string | number>;
+}
+
+export type TelemetrySink = (name: string, params: Record<string, string | number>) => void;
 
 export interface KFactorSnapshot {
   uniqueReferrers: number;

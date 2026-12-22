@@ -16,7 +16,11 @@ import {
 } from "./indiaPuzzles.ts";
 import { computeSafeToastRect, formatBadgeProgress } from "./mobileLayoutGuard.ts";
 import { assertSpoilerFree, buildPathFingerprint } from "./pathFingerprint.ts";
-import { createSafeBrowserStorage, ReferralTracker } from "./referralTracker.ts";
+import {
+  createSafeBrowserStorage,
+  inferChannelFromRef,
+  ReferralTracker,
+} from "./referralTracker.ts";
 import {
   buildWhatsAppShareBundle,
   executeOneTapShare,
@@ -31,12 +35,41 @@ import type {
   LandingChallengeInfo,
   PersistedStreakState,
   PuzzleOutcome,
+  ReferralEvent,
   ReferralEventType,
   ShareCardFormat,
   ShareChannel,
   StorageLike,
+  TelemetrySink,
+  ViralTelemetryEvent,
   WhatsAppShareBundle,
 } from "./types.ts";
+
+const MAX_TELEMETRY_BUFFER = 25;
+
+const TELEMETRY_EVENT_NAMES: Record<ReferralEventType, string> = {
+  invite_created: "viral_invite_created",
+  whatsapp_share_clicked: "viral_whatsapp_share",
+  share_card_exported: "viral_card_exported",
+  challenge_link_copied: "viral_challenge_copied",
+  challenge_link_opened: "viral_challenge_opened",
+  referred_puzzle_started: "viral_referred_started",
+  referred_puzzle_solved: "viral_referred_solved",
+};
+
+function toTelemetryEvent(event: ReferralEvent): ViralTelemetryEvent {
+  const params: Record<string, string | number> = {
+    channel: event.channel,
+    puzzle_no: event.puzzleNo,
+    ref_code: event.refCode,
+  };
+  if (event.campaignTag) params.campaign_tag = event.campaignTag;
+  if (event.fingerprintId) params.fingerprint_id = event.fingerprintId;
+  return {
+    name: TELEMETRY_EVENT_NAMES[event.type] || `viral_${event.type}`,
+    params,
+  };
+}
 
 export interface RungarooViralRuntime {
   version: string;
@@ -50,8 +83,17 @@ export interface RungarooViralRuntime {
     type: ReferralEventType,
     puzzleNo: number,
     channel: ShareChannel,
-    opts?: { refCode?: string; fingerprintId?: string; analyticsConsent?: boolean },
+    opts?: {
+      refCode?: string;
+      fingerprintId?: string;
+      campaignTag?: string;
+      analyticsConsent?: boolean;
+    },
   ): boolean;
+  flushTelemetry(sink: TelemetrySink, mode: GameMode, consent: boolean): number;
+  clearTelemetry(): void;
+  getPendingTelemetryCount(): number;
+  inferChannelFromRef: typeof inferChannelFromRef;
   getKFactorSnapshot(): KFactorSnapshot;
   getInboundAttribution(): ReturnType<ReferralTracker["readInboundAttribution"]>;
   syncStreak(
@@ -84,9 +126,25 @@ export function createRungarooViralRuntime(
 ): RungarooViralRuntime {
   const tracker = new ReferralTracker(storage);
   const streaks = new StreakStore(storage);
+  let pendingTelemetry: ViralTelemetryEvent[] = [];
+  let activeSink: TelemetrySink | null = null;
+
+  function enqueueTelemetry(mode: GameMode, event: ReferralEvent | undefined): void {
+    if (mode === "kids" || !event) return;
+    const item = toTelemetryEvent(event);
+    if (activeSink) {
+      try {
+        activeSink(item.name, item.params);
+      } catch {
+        // Never allow telemetry sink errors to affect gameplay
+      }
+      return;
+    }
+    pendingTelemetry = [...pendingTelemetry, item].slice(-MAX_TELEMETRY_BUFFER);
+  }
 
   return {
-    version: "I22-india-viral-1.0",
+    version: "I22-india-viral-1.1",
 
     getOrCreateRefCode(mode) {
       return tracker.getOrCreateRefCode({ mode, analyticsConsent: true });
@@ -118,8 +176,16 @@ export function createRungarooViralRuntime(
 
     captureLandingChallenge(url, mode, consent) {
       const info = parseLandingChallengeInfo(url, mode);
+      if (mode === "kids") {
+        activeSink = null;
+        pendingTelemetry = [];
+        return info;
+      }
       if (mode === "classic" && info.hasChallenge) {
-        tracker.captureInboundUrl(url, { mode, analyticsConsent: consent });
+        const inbound = tracker.captureInboundUrl(url, { mode, analyticsConsent: consent });
+        if (inbound.attributed && inbound.event) {
+          enqueueTelemetry(mode, inbound.event);
+        }
       }
       return info;
     },
@@ -131,6 +197,11 @@ export function createRungarooViralRuntime(
     },
 
     recordEvent(mode, type, puzzleNo, channel, opts) {
+      if (mode === "kids") {
+        activeSink = null;
+        pendingTelemetry = [];
+        return false;
+      }
       const res = tracker.recordEvent(
         { mode, analyticsConsent: opts?.analyticsConsent ?? true },
         {
@@ -139,10 +210,48 @@ export function createRungarooViralRuntime(
           channel,
           refCode: opts?.refCode,
           fingerprintId: opts?.fingerprintId,
+          campaignTag: opts?.campaignTag,
         },
       );
+      if (res.recorded && res.event) {
+        enqueueTelemetry(mode, res.event);
+      }
       return res.recorded;
     },
+
+    flushTelemetry(sink, mode, consent) {
+      if (mode === "kids" || !consent || typeof sink !== "function") {
+        activeSink = null;
+        if (mode === "kids") {
+          pendingTelemetry = [];
+        }
+        return 0;
+      }
+      activeSink = sink;
+      const toFlush = pendingTelemetry;
+      pendingTelemetry = [];
+      let flushed = 0;
+      for (const item of toFlush) {
+        try {
+          sink(item.name, item.params);
+          flushed++;
+        } catch {
+          // Ignore sink failure
+        }
+      }
+      return flushed;
+    },
+
+    clearTelemetry() {
+      activeSink = null;
+      pendingTelemetry = [];
+    },
+
+    getPendingTelemetryCount() {
+      return pendingTelemetry.length;
+    },
+
+    inferChannelFromRef,
 
     getKFactorSnapshot() {
       return ReferralTracker.computeKFactor(tracker.readEvents());
@@ -181,7 +290,7 @@ export function createRungarooViralRuntime(
         refCode,
         channel,
       });
-      tracker.recordEvent(
+      const rec = tracker.recordEvent(
         { mode: outcome.mode, analyticsConsent: consent },
         {
           type: "share_card_exported",
@@ -191,6 +300,9 @@ export function createRungarooViralRuntime(
           fingerprintId: result.artifact.fingerprint.id,
         },
       );
+      if (rec.recorded && rec.event) {
+        enqueueTelemetry(outcome.mode, rec.event);
+      }
       return result;
     },
 

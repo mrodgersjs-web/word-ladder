@@ -98,6 +98,35 @@ function validateManifest() {
   if (!parsed.name || !parsed.short_name || !parsed.start_url) {
     throw new Error("manifest.json is missing required PWA fields.");
   }
+  const icons = Array.isArray(parsed.icons) ? parsed.icons : [];
+  const sizesFound = new Set();
+  for (const icon of icons) {
+    const rel = String(icon.src || "").replace(/^\/+/, "");
+    const abs = path.join(ROOT, rel);
+    if (!fs.existsSync(abs)) {
+      throw new Error(`manifest.json icon missing on disk: ${icon.src}`);
+    }
+    const buf = fs.readFileSync(abs);
+    const isPng =
+      buf.length >= 24 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47;
+    if (!isPng) {
+      throw new Error(`manifest.json icon is not a valid PNG: ${icon.src}`);
+    }
+    const w = buf.readUInt32BE(16);
+    const h = buf.readUInt32BE(20);
+    const expected = `${w}x${h}`;
+    if (icon.sizes !== expected) {
+      throw new Error(`manifest.json icon ${icon.src} declared ${icon.sizes} but PNG is ${expected}`);
+    }
+    sizesFound.add(`${expected}:${icon.purpose || "any"}`);
+  }
+  if (!sizesFound.has("192x192:any") || !sizesFound.has("512x512:any") || !sizesFound.has("512x512:maskable")) {
+    throw new Error("manifest.json must provide 192x192 (any), 512x512 (any), and 512x512 (maskable) PNG icons for Android Chrome PWA installability.");
+  }
   return parsed.short_name;
 }
 

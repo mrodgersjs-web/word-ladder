@@ -3381,7 +3381,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       if (!this.kid()) {
         var inb = window.RungarooViral.getInboundAttribution();
         if (inb && inb.refCode) {
-          window.RungarooViral.recordEvent("classic", "referred_puzzle_solved", E.puzzleNo(E.dayIndex(new Date())), inb.channel || "whatsapp", { refCode: inb.refCode });
+          window.RungarooViral.recordEvent("classic", "referred_puzzle_solved", E.puzzleNo(E.dayIndex(new Date())), inb.channel || window.RungarooViral.inferChannelFromRef(inb.refCode), { refCode: inb.refCode, campaignTag: inb.campaignTag });
         }
       }
     }
@@ -3528,7 +3528,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if (!ch || !ch.hasChallenge) return;
     ui.activeChallenge = ch;
     if (window.RungarooViral && !kid() && ch.refCode) {
-      window.RungarooViral.recordEvent("classic", "referred_puzzle_started", ch.puzzleNo || E.puzzleNo(E.dayIndex(new Date())), ch.utmSource || "whatsapp", { refCode: ch.refCode });
+      var chChannel = window.RungarooViral.inferChannelFromRef(ch.refCode, ch.utmSource);
+      window.RungarooViral.recordEvent("classic", "referred_puzzle_started", ch.puzzleNo || E.puzzleNo(E.dayIndex(new Date())), chChannel, { refCode: ch.refCode, campaignTag: ch.campaignTag || undefined });
     }
     var now = new Date(), idx = E.dayIndex(now);
     if (!kid()) {
@@ -5600,8 +5601,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   function gaSync() {
     var want = !kid() && gaConsent() === "yes";
-    if (want) { gaLoad(); clarityLoad(); if (window.clarity) window.clarity("start"); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; }
-    else { window["ga-disable-" + GA_ID] = true; gaOn = false; if (clLoaded && window.clarity) window.clarity("stop"); }
+    if (want) { gaLoad(); clarityLoad(); if (window.clarity) window.clarity("start"); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; if (window.RungarooViral) window.RungarooViral.flushTelemetry(gaEvent, "classic", true); }
+    else { window["ga-disable-" + GA_ID] = true; gaOn = false; if (clLoaded && window.clarity) window.clarity("stop"); if (window.RungarooViral && (kid() || gaConsent() === "no")) window.RungarooViral.clearTelemetry(); }
     var bar = $("ga-consent");
     if (bar) bar.hidden = kid() || !!gaConsent();
   }

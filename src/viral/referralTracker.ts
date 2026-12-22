@@ -22,6 +22,42 @@ const STORAGE_KEY_INBOUND = "rg_classic_inbound_ref_v1";
 const MAX_STORED_EVENTS = 500;
 const DOMAIN_SALT = "rungaroo-viral-salted-v1";
 
+const ALLOWED_CHANNELS: readonly ShareChannel[] = [
+  "native",
+  "whatsapp",
+  "sms",
+  "instagram_story",
+  "instagram_reel",
+  "creator",
+  "youtube",
+  "tiktok",
+  "x",
+  "copy_link",
+  "download_png",
+];
+
+/**
+ * Deterministically infers attribution channel from explicit utm_source or ref prefix
+ * so Instagram Reels (`ig_*`), creator collabs (`cr_*`), YouTube (`yt_*`), and WhatsApp (`wa_*`/`r_*`)
+ * are never collapsed into a single bucket.
+ */
+export function inferChannelFromRef(
+  refCode: string | null | undefined,
+  utmSource?: string | null,
+): ShareChannel {
+  const normUtm = (utmSource || "").trim().toLowerCase();
+  if ((ALLOWED_CHANNELS as readonly string[]).includes(normUtm)) {
+    return normUtm as ShareChannel;
+  }
+  const normRef = (refCode || "").trim().toLowerCase();
+  if (normRef.startsWith("ig_reel") || normRef.startsWith("ig_")) return "instagram_reel";
+  if (normRef.startsWith("cr_")) return "creator";
+  if (normRef.startsWith("yt_")) return "youtube";
+  if (normRef.startsWith("tt_")) return "tiktok";
+  if (normRef.startsWith("wa_")) return "whatsapp";
+  return "whatsapp";
+}
+
 export interface TrackerPolicy {
   mode: GameMode;
   analyticsConsent: boolean;
@@ -126,6 +162,7 @@ export class ReferralTracker {
     refCode: string;
     puzzleNo: number;
     channel: ShareChannel;
+    campaignTag?: string;
     ts: string;
   } | null {
     const raw = this.storage.getItem(STORAGE_KEY_INBOUND);
@@ -135,13 +172,15 @@ export class ReferralTracker {
         refCode?: string;
         puzzleNo?: number;
         channel?: ShareChannel;
+        campaignTag?: string;
         ts?: string;
       };
       if (parsed && typeof parsed.refCode === "string" && parsed.refCode) {
         return {
           refCode: parsed.refCode,
           puzzleNo: typeof parsed.puzzleNo === "number" ? parsed.puzzleNo : 0,
-          channel: parsed.channel || "copy_link",
+          channel: parsed.channel || inferChannelFromRef(parsed.refCode),
+          ...(parsed.campaignTag ? { campaignTag: parsed.campaignTag } : {}),
           ts: parsed.ts || "",
         };
       }
@@ -159,6 +198,7 @@ export class ReferralTracker {
       refCode?: string;
       channel: ShareChannel;
       fingerprintId?: string;
+      campaignTag?: string;
       requireConsent?: boolean;
     },
   ): RecordOutcome {
@@ -200,6 +240,7 @@ export class ReferralTracker {
       refCode: code,
       channel: params.channel,
       ...(params.fingerprintId ? { fingerprintId: params.fingerprintId } : {}),
+      ...(params.campaignTag ? { campaignTag: params.campaignTag } : {}),
     };
 
     const next = [...events, event].slice(-MAX_STORED_EVENTS);
@@ -215,7 +256,15 @@ export class ReferralTracker {
     urlString: string,
     policy: TrackerPolicy,
     opts?: { requireConsent?: boolean },
-  ): { attributed: boolean; refCode: string | null; puzzleNo: number | null; reason?: string } {
+  ): {
+    attributed: boolean;
+    refCode: string | null;
+    puzzleNo: number | null;
+    channel?: ShareChannel;
+    campaignTag?: string | null;
+    event?: ReferralEvent;
+    reason?: string;
+  } {
     if (policy.mode === "kids") {
       return { attributed: false, refCode: null, puzzleNo: null, reason: "kids_mode_blocked" };
     }
@@ -254,27 +303,37 @@ export class ReferralTracker {
       };
     }
 
-    const channel = (parsed.utmSource as ShareChannel) || "whatsapp";
+    const channel = inferChannelFromRef(refCode, parsed.utmSource);
+    const campaignTag = parsed.campaignTag || undefined;
     this.storage.setItem(
       STORAGE_KEY_INBOUND,
       JSON.stringify({
         refCode,
         puzzleNo,
         channel,
+        ...(campaignTag ? { campaignTag } : {}),
         ts: this.nowIso(),
       }),
     );
 
-    this.recordEvent(policy, {
+    const rec = this.recordEvent(policy, {
       type: "challenge_link_opened",
       puzzleNo,
       refCode,
       channel,
       fingerprintId: parsed.challenge.payload?.fp,
+      campaignTag,
       requireConsent: opts?.requireConsent,
     });
 
-    return { attributed: true, refCode, puzzleNo: puzzleNo || null };
+    return {
+      attributed: true,
+      refCode,
+      puzzleNo: puzzleNo || null,
+      channel,
+      campaignTag: campaignTag || null,
+      event: rec.event,
+    };
   }
 
   static computeKFactor(events: ReferralEvent[], activeCohortUsers?: number): KFactorSnapshot {

@@ -303,12 +303,14 @@ export function parseLandingChallengeInfo(
     challengerFp: null,
     refCode: null,
     utmSource: null,
+    campaignTag: null,
     payload: null,
   };
 
   const parsed = parseChallengeFromUrl(urlString);
   const safeRef = mode === "kids" ? null : parsed.refCode;
   const safeUtm = mode === "kids" ? null : parsed.utmSource;
+  const safeCampaignTag = mode === "kids" ? null : parsed.campaignTag;
 
   if (parsed.challenge.ok && parsed.challenge.payload) {
     const p = parsed.challenge.payload;
@@ -337,6 +339,7 @@ export function parseLandingChallengeInfo(
       challengerFp: p.fp,
       refCode: p.m === "kids" ? null : safeRef,
       utmSource: p.m === "kids" ? null : safeUtm,
+      campaignTag: null,
       payload: p,
     };
   }
@@ -393,6 +396,7 @@ export function parseLandingChallengeInfo(
       challengerPar: resolvedPar,
       refCode: safeRef,
       utmSource: safeUtm,
+      campaignTag: safeCampaignTag,
     };
   }
 

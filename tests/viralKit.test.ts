@@ -22,6 +22,7 @@ import {
   formatBadgeProgress,
   formatDuration,
   generateShareCard,
+  inferChannelFromRef,
   parseChallengeFromUrl,
   parseLandingChallengeInfo,
   rectsOverlap,
@@ -451,6 +452,84 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
       assert.equal(engine.isValid(t, p.wordLength), true, `${p.id} target ${t}`);
       const rungo = engine.rungoPath(s, t, p.wordLength);
       assert.ok(rungo && rungo.length - 1 <= p.par, `${p.id} rungo path missing or > par`);
+    }
+  });
+
+  it("infers Reel/Creator/WhatsApp channels, buffers & flushes Classic-only GA4 telemetry, enforces Kids COPPA block, and ships valid Android PWA icons", () => {
+    assert.equal(inferChannelFromRef("ig_reel_s1"), "instagram_reel");
+    assert.equal(inferChannelFromRef("cr_english_with_geet"), "creator");
+    assert.equal(inferChannelFromRef("yt_shorts_04"), "youtube");
+    assert.equal(inferChannelFromRef("wa_chai_s2"), "whatsapp");
+    assert.equal(inferChannelFromRef("r_ABCD1234", "copy_link"), "copy_link");
+
+    const rt = createRungarooViralRuntime(createMemoryStorage());
+    const reelUrl = "https://www.rungaroo.com/?c=in_d15_chai_gold&ref=ig_reel_s2";
+    const info = rt.captureLandingChallenge(reelUrl, "classic", false);
+    assert.equal(info.hasChallenge, true);
+    assert.equal(info.campaignTag, "in_d15_chai_gold");
+    assert.equal(rt.getInboundAttribution()?.channel, "instagram_reel");
+    assert.equal(rt.getInboundAttribution()?.campaignTag, "in_d15_chai_gold");
+    assert.equal(rt.getPendingTelemetryCount(), 1);
+
+    const emitted: Array<{ name: string; params: Record<string, string | number> }> = [];
+    const sink = (name: string, params: Record<string, string | number>) => {
+      emitted.push({ name, params });
+    };
+
+    // Consent false must never flush
+    assert.equal(rt.flushTelemetry(sink, "classic", false), 0);
+    assert.equal(emitted.length, 0);
+    assert.equal(rt.getPendingTelemetryCount(), 1);
+
+    // Consent granted in Classic mode flushes buffered landing event once
+    assert.equal(rt.flushTelemetry(sink, "classic", true), 1);
+    assert.equal(rt.getPendingTelemetryCount(), 0);
+    assert.equal(emitted.length, 1);
+    assert.equal(emitted[0]?.name, "viral_challenge_opened");
+    assert.equal(emitted[0]?.params.channel, "instagram_reel");
+    assert.equal(emitted[0]?.params.ref_code, "ig_reel_s2");
+    assert.equal(emitted[0]?.params.campaign_tag, "in_d15_chai_gold");
+
+    // Subsequent Classic event streams immediately to active consented sink
+    rt.recordEvent("classic", "whatsapp_share_clicked", 15, "whatsapp", {
+      refCode: "r_PLAYER01",
+      fingerprintId: "FP-15C5",
+    });
+    assert.equal(emitted.length, 2);
+    assert.equal(emitted[1]?.name, "viral_whatsapp_share");
+    assert.equal(emitted[1]?.params.fingerprint_id, "FP-15C5");
+
+    // Switching to Kids mode hard-blocks telemetry and purges any pending queue
+    const kidsRt = createRungarooViralRuntime(createMemoryStorage());
+    kidsRt.captureLandingChallenge("https://www.rungaroo.com/?c=in_d01_cold_warm&ref=cr_creator1", "classic", false);
+    assert.equal(kidsRt.getPendingTelemetryCount(), 1);
+    assert.equal(kidsRt.flushTelemetry(sink, "kids", true), 0);
+    assert.equal(kidsRt.getPendingTelemetryCount(), 0);
+    assert.equal(kidsRt.recordEvent("kids", "whatsapp_share_clicked", 1, "whatsapp"), false);
+    assert.equal(emitted.length, 2);
+
+    // Explicit decline clears buffer and detaches sink
+    rt.clearTelemetry();
+    rt.recordEvent("classic", "challenge_link_copied", 15, "copy_link");
+    assert.equal(emitted.length, 2);
+
+    // Android Chrome PWA icons (192x192 any, 512x512 any, 512x512 maskable)
+    const root = path.resolve(import.meta.dirname, "..");
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8")) as {
+      icons: Array<{ src: string; sizes: string; purpose?: string }>;
+    };
+    const iconChecks = [
+      ["/icon-192.png", 192, "any"],
+      ["/icon-512.png", 512, "any"],
+      ["/icon-maskable-512.png", 512, "maskable"],
+    ] as const;
+    for (const [src, sz, purpose] of iconChecks) {
+      const entry = manifest.icons.find((i) => i.src === src && i.purpose === purpose);
+      assert.ok(entry, `Missing manifest entry ${src} (${purpose})`);
+      const buf = fs.readFileSync(path.join(root, src.slice(1)));
+      assert.equal(buf.readUInt32BE(0), 0x89504e47);
+      assert.equal(buf.readUInt32BE(16), sz);
+      assert.equal(buf.readUInt32BE(20), sz);
     }
   });
 });

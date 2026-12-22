@@ -545,12 +545,14 @@ function parseLandingChallengeInfo(
     challengerFp: null,
     refCode: null,
     utmSource: null,
+    campaignTag: null,
     payload: null,
   };
 
   const parsed = parseChallengeFromUrl(urlString);
   const safeRef = mode === "kids" ? null : parsed.refCode;
   const safeUtm = mode === "kids" ? null : parsed.utmSource;
+  const safeCampaignTag = mode === "kids" ? null : parsed.campaignTag;
 
   if (parsed.challenge.ok && parsed.challenge.payload) {
     const p = parsed.challenge.payload;
@@ -579,6 +581,7 @@ function parseLandingChallengeInfo(
       challengerFp: p.fp,
       refCode: p.m === "kids" ? null : safeRef,
       utmSource: p.m === "kids" ? null : safeUtm,
+      campaignTag: null,
       payload: p,
     };
   }
@@ -635,6 +638,7 @@ function parseLandingChallengeInfo(
       challengerPar: resolvedPar,
       refCode: safeRef,
       utmSource: safeUtm,
+      campaignTag: safeCampaignTag,
     };
   }
 
@@ -716,6 +720,42 @@ const STORAGE_KEY_EVENTS = "rg_classic_k_events_v1";
 const STORAGE_KEY_INBOUND = "rg_classic_inbound_ref_v1";
 const MAX_STORED_EVENTS = 500;
 const DOMAIN_SALT = "rungaroo-viral-salted-v1";
+
+const ALLOWED_CHANNELS                          = [
+  "native",
+  "whatsapp",
+  "sms",
+  "instagram_story",
+  "instagram_reel",
+  "creator",
+  "youtube",
+  "tiktok",
+  "x",
+  "copy_link",
+  "download_png",
+];
+
+/**
+ * Deterministically infers attribution channel from explicit utm_source or ref prefix
+ * so Instagram Reels (`ig_*`), creator collabs (`cr_*`), YouTube (`yt_*`), and WhatsApp (`wa_*`/`r_*`)
+ * are never collapsed into a single bucket.
+ */
+function inferChannelFromRef(
+  refCode                           ,
+  utmSource                ,
+)               {
+  const normUtm = (utmSource || "").trim().toLowerCase();
+  if ((ALLOWED_CHANNELS                     ).includes(normUtm)) {
+    return normUtm                ;
+  }
+  const normRef = (refCode || "").trim().toLowerCase();
+  if (normRef.startsWith("ig_reel") || normRef.startsWith("ig_")) return "instagram_reel";
+  if (normRef.startsWith("cr_")) return "creator";
+  if (normRef.startsWith("yt_")) return "youtube";
+  if (normRef.startsWith("tt_")) return "tiktok";
+  if (normRef.startsWith("wa_")) return "whatsapp";
+  return "whatsapp";
+}
 
 function randomHexBytes(byteLen        )         {
   if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
@@ -819,7 +859,8 @@ class ReferralTracker {
         return {
           refCode: parsed.refCode,
           puzzleNo: typeof parsed.puzzleNo === "number" ? parsed.puzzleNo : 0,
-          channel: parsed.channel || "copy_link",
+          channel: parsed.channel || inferChannelFromRef(parsed.refCode),
+          ...(parsed.campaignTag ? { campaignTag: parsed.campaignTag } : {}),
           ts: parsed.ts || "",
         };
       }
@@ -873,6 +914,7 @@ class ReferralTracker {
       refCode: code,
       channel: params.channel,
       ...(params.fingerprintId ? { fingerprintId: params.fingerprintId } : {}),
+      ...(params.campaignTag ? { campaignTag: params.campaignTag } : {}),
     };
 
     const next = [...events, event].slice(-MAX_STORED_EVENTS);
@@ -888,7 +930,9 @@ class ReferralTracker {
     urlString        ,
     policy               ,
     opts                               ,
-  )                                                                                            {
+  )
+
+    {
     if (policy.mode === "kids") {
       return { attributed: false, refCode: null, puzzleNo: null, reason: "kids_mode_blocked" };
     }
@@ -927,27 +971,37 @@ class ReferralTracker {
       };
     }
 
-    const channel = (parsed.utmSource                ) || "whatsapp";
+    const channel = inferChannelFromRef(refCode, parsed.utmSource);
+    const campaignTag = parsed.campaignTag || undefined;
     this.storage.setItem(
       STORAGE_KEY_INBOUND,
       JSON.stringify({
         refCode,
         puzzleNo,
         channel,
+        ...(campaignTag ? { campaignTag } : {}),
         ts: this.nowIso(),
       }),
     );
 
-    this.recordEvent(policy, {
+    const rec = this.recordEvent(policy, {
       type: "challenge_link_opened",
       puzzleNo,
       refCode,
       channel,
       fingerprintId: parsed.challenge.payload?.fp,
+      campaignTag,
       requireConsent: opts?.requireConsent,
     });
 
-    return { attributed: true, refCode, puzzleNo: puzzleNo || null };
+    return {
+      attributed: true,
+      refCode,
+      puzzleNo: puzzleNo || null,
+      channel,
+      campaignTag: campaignTag || null,
+      event: rec.event,
+    };
   }
 
   static computeKFactor(events                 , activeCohortUsers         )                  {
@@ -1807,15 +1861,57 @@ async function executeOneTapShare(
  * Zero external dependencies. Strict Kids-mode COPPA isolation.
  */
 
+const MAX_TELEMETRY_BUFFER = 25;
+
+const TELEMETRY_EVENT_NAMES                                    = {
+  invite_created: "viral_invite_created",
+  whatsapp_share_clicked: "viral_whatsapp_share",
+  share_card_exported: "viral_card_exported",
+  challenge_link_copied: "viral_challenge_copied",
+  challenge_link_opened: "viral_challenge_opened",
+  referred_puzzle_started: "viral_referred_started",
+  referred_puzzle_solved: "viral_referred_solved",
+};
+
+function toTelemetryEvent(event               )                      {
+  const params                                  = {
+    channel: event.channel,
+    puzzle_no: event.puzzleNo,
+    ref_code: event.refCode,
+  };
+  if (event.campaignTag) params.campaign_tag = event.campaignTag;
+  if (event.fingerprintId) params.fingerprint_id = event.fingerprintId;
+  return {
+    name: TELEMETRY_EVENT_NAMES[event.type] || `viral_${event.type}`,
+    params,
+  };
+}
+
 function createRungarooViralRuntime(
   storage              = createSafeBrowserStorage(),
   defaultBaseUrl = "https://www.rungaroo.com/",
 )                       {
   const tracker = new ReferralTracker(storage);
   const streaks = new StreakStore(storage);
+  let pendingTelemetry                        = [];
+  let activeSink                       = null;
+
+  function enqueueTelemetry(mode          , event                           )       {
+    if (mode === "kids" || !event) return;
+    const item = toTelemetryEvent(event);
+    if (activeSink) {
+      try {
+        activeSink(item.name, item.params);
+      } catch {
+        // Never allow telemetry sink errors to affect gameplay
+      }
+      return;
+    }
+    pendingTelemetry = [...pendingTelemetry, item].slice(-MAX_TELEMETRY_BUFFER);
+  }
 
   return {
-    version: "I22-india-viral-1.0",
+    version: "I22-india-viral-1.1",
 
     getOrCreateRefCode(mode) {
       return tracker.getOrCreateRefCode({ mode, analyticsConsent: true });
@@ -1847,8 +1943,16 @@ function createRungarooViralRuntime(
 
     captureLandingChallenge(url, mode, consent) {
       const info = parseLandingChallengeInfo(url, mode);
+      if (mode === "kids") {
+        activeSink = null;
+        pendingTelemetry = [];
+        return info;
+      }
       if (mode === "classic" && info.hasChallenge) {
-        tracker.captureInboundUrl(url, { mode, analyticsConsent: consent });
+        const inbound = tracker.captureInboundUrl(url, { mode, analyticsConsent: consent });
+        if (inbound.attributed && inbound.event) {
+          enqueueTelemetry(mode, inbound.event);
+        }
       }
       return info;
     },
@@ -1860,6 +1964,11 @@ function createRungarooViralRuntime(
     },
 
     recordEvent(mode, type, puzzleNo, channel, opts) {
+      if (mode === "kids") {
+        activeSink = null;
+        pendingTelemetry = [];
+        return false;
+      }
       const res = tracker.recordEvent(
         { mode, analyticsConsent: opts?.analyticsConsent ?? true },
         {
@@ -1868,10 +1977,48 @@ function createRungarooViralRuntime(
           channel,
           refCode: opts?.refCode,
           fingerprintId: opts?.fingerprintId,
+          campaignTag: opts?.campaignTag,
         },
       );
+      if (res.recorded && res.event) {
+        enqueueTelemetry(mode, res.event);
+      }
       return res.recorded;
     },
+
+    flushTelemetry(sink, mode, consent) {
+      if (mode === "kids" || !consent || typeof sink !== "function") {
+        activeSink = null;
+        if (mode === "kids") {
+          pendingTelemetry = [];
+        }
+        return 0;
+      }
+      activeSink = sink;
+      const toFlush = pendingTelemetry;
+      pendingTelemetry = [];
+      let flushed = 0;
+      for (const item of toFlush) {
+        try {
+          sink(item.name, item.params);
+          flushed++;
+        } catch {
+          // Ignore sink failure
+        }
+      }
+      return flushed;
+    },
+
+    clearTelemetry() {
+      activeSink = null;
+      pendingTelemetry = [];
+    },
+
+    getPendingTelemetryCount() {
+      return pendingTelemetry.length;
+    },
+
+    inferChannelFromRef,
 
     getKFactorSnapshot() {
       return ReferralTracker.computeKFactor(tracker.readEvents());
@@ -1910,7 +2057,7 @@ function createRungarooViralRuntime(
         refCode,
         channel,
       });
-      tracker.recordEvent(
+      const rec = tracker.recordEvent(
         { mode: outcome.mode, analyticsConsent: consent },
         {
           type: "share_card_exported",
@@ -1920,6 +2067,9 @@ function createRungarooViralRuntime(
           fingerprintId: result.artifact.fingerprint.id,
         },
       );
+      if (rec.recorded && rec.event) {
+        enqueueTelemetry(outcome.mode, rec.event);
+      }
       return result;
     },
 
