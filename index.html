@@ -1756,6 +1756,25 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   .pass-tools{flex:0 0 auto;margin-top:6px}
 }
 
+/* friends */
+#view-friends .fr-grid{margin-bottom:4px}
+.fr-card{margin-top:12px}
+.fr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fr-name{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-streak{flex:none;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--field,#f2f2f2);color:var(--ink-2,#555)}
+.fr-streak.hot{background:#FFE7C2;color:#8a4b00}
+.fr-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.fr-stats span{display:flex;flex-direction:column;font-size:10.5px;color:var(--ink-2,#666);text-transform:uppercase;letter-spacing:.04em}
+.fr-stats b{font-size:17px;color:var(--ink,#111);font-family:var(--display);letter-spacing:0;text-transform:none}
+.fr-line{font-size:12.5px;color:var(--ink-2,#666);margin:8px 0 0}
+.fr-acts{display:flex;gap:8px;margin-top:10px}
+.fr-inv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line,#eee)}
+.fr-inv-row:first-of-type{border-top:0}
+.fr-foot{margin-top:14px}
+.fr-mbadge{margin-left:6px}
+.pair-line{font-weight:700}
+@media(max-width:640px){.fr-stats{grid-template-columns:repeat(3,1fr)}#view-friends{padding-bottom:24px}}
+
 /* portrait lock: phones turned sideways see a rotate prompt */
 #rotate-lock{display:none}
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
@@ -1793,6 +1812,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     <button class="tab" role="tab" id="tab-menu" aria-selected="false" aria-controls="view-menu"><span>Home</span></button>
     <button class="tab" role="tab" id="tab-daily" aria-selected="true" aria-controls="view-daily"><span>Daily</span></button>
     <button class="tab" role="tab" id="tab-pass" aria-selected="false" aria-controls="view-pass"><span>Pass</span></button>
+    <button class="tab" role="tab" id="tab-friends" aria-selected="false" aria-controls="view-friends"><span>Friends</span><b class="badge" id="fr-badge" hidden>0</b></button>
     <button class="tab" role="tab" id="tab-practice" aria-selected="false" aria-controls="view-practice"><span>Practice</span></button>
     <button class="tab" role="tab" id="tab-archive" aria-selected="false" aria-controls="view-archive"><span>Archive</span></button>
     <button class="tab" role="tab" id="tab-stats" aria-selected="false" aria-controls="view-stats"><span>Stats</span></button>
@@ -1988,6 +2008,12 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="view" id="view-friends" role="tabpanel" aria-labelledby="tab-friends">
+    <h1 class="h1">Friends</h1>
+    <p class="lede">Everyone you have finished a Pass the Ladder game with on two devices. Your streak with a friend grows each day you solve a ladder together. Quitting a game before it is solved resets it.</p>
+    <div id="fr-body"></div>
   </section>
 
   <section class="view" id="view-mile" role="tabpanel" aria-labelledby="tab-mile">
@@ -2476,7 +2502,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215m",
+    build: "RW-1216a",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3574,6 +3600,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
 
   function refreshHeader() {
     var s = E.st(), p = E.profile(), sk = livePersistedStreak();
+    if ($("tab-friends")) $("tab-friends").style.display = kid() ? "none" : "";
     $("streak-n").textContent = sk.streak;
     $("pts-n").textContent = num(s.points);
     var av = $("btn-avatar");
@@ -3968,7 +3995,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   function passQuit() {
     var g = ui.cur && ui.cur.o && ui.cur.o.pass ? ui.cur : passRemoteG;
     var two = g && g.o && g.o.remote;
-    if (!window.confirm(two ? "Quit this game for both players? It will end your Pass the Ladder streak together." : "Quit this game?")) return;
+    if (!window.confirm(two && g.done ? "Leave this game for both players?" : two ? "Quit this game for both players? It will end your Pass the Ladder streak together." : "Quit this game?")) return;
     passEndGame();
   }
   function passEnded(who) { passExit((who || "The other player") + " ended the game"); }
@@ -3995,6 +4022,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     g.mount($("pass-board"));
     window.__passRemoteG = g;
     ui.cur = g; window.setActiveGame(g);
+    if (sg.pairStats) g.pairStats = sg.pairStats;
     if (sg.status === "done") finishRemoteGame(g);
     else if (sg.status === "failed") failRemoteGame(g);
     updatePassTurn(g); updatePassHostButtons(g);
@@ -4039,6 +4067,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       if (g.done || g.failed) { g.done = false; g.failed = false; g.breakdown = null; g.rungo = false; g.gain = 0; closeModal(); }
       changed = true;
     }
+    if (sg.pairStats && (!g.pairStats || g.pairStats.games !== sg.pairStats.games)) { g.pairStats = sg.pairStats; paintPair(g); friendsData = null; }
     if (sg.status === "done" && !g.done) { g.o.pass.turn = sg.turn; finishRemoteGame(g); changed = true; }
     else if (sg.status === "failed" && !g.failed) { failRemoteGame(g); changed = true; }
     if (changed) { updatePassTurn(g); updatePassHostButtons(g); try { g.save(); g.draw(); } catch (x) {} }
@@ -4056,7 +4085,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     passFetch("/undo", { id: g.o.remote.id, token: g.o.remote.token }).then(function (res) { if (res && res.game) applyRemoteGame(g, res.game); }).catch(function () {});
   }
   function passRemoteReset(g, puz, par) {
-    passFetch("/reset", { id: g.o.remote.id, token: g.o.remote.token, puzzle: puz, par: par }).then(function (res) {
+    passFetch("/reset", { id: g.o.remote.id, token: g.o.remote.token, puzzle: puz, par: par, shortest: shortestOf(puz, g.len) }).then(function (res) {
       if (res && res.game) sgToGame(res.game, g.o.remote.token, g.o.remote.myIndex);
       else if (res && res.error) H.toast(res.error === "host_only" ? "Only the host can change the puzzle." : "Could not reset.", 2000);
     }).catch(function () { H.toast("Could not reach the game server.", 2000); });
@@ -4066,21 +4095,23 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if ($("pass-new")) { $("pass-new").disabled = !host; $("pass-new").style.opacity = host ? "" : ".45"; }
     if ($("pass-restart")) { $("pass-restart").disabled = !host; $("pass-restart").style.opacity = host ? "" : ".45"; }
   }
-  function createRemoteGame() {
+  function createRemoteGame(opt) {
+    opt = opt && opt.fid ? opt : null;
     var len = passLen, puz = passPuzzle(len); if (!puz) { H.toast("No puzzles available."); return; }
     var n1 = ($("pass-n1").value || "").trim() || "Player 1";
-    passFetch("/new", { len: len, mode: E.mode(), name: n1, puzzle: puz, par: E.parFor(puz, 9999) }).then(function (r) {
+    if (opt && opt.myName) { n1 = opt.myName; $("pass-n1").value = n1; }
+    passFetch("/new", { len: len, mode: E.mode(), name: n1, puzzle: puz, par: E.parFor(puz, 9999), pid: myPid(), tz: new Date().getTimezoneOffset(), shortest: shortestOf(puz, len), inviteFid: opt && opt.fid ? opt.fid : undefined }).then(function (r) {
       if (!r || !r.id) { H.toast("Could not create the game. Check your connection.", 2200); return; }
       var we = passWaitEls(), je = passJoinEls();
       $("pass-setup").hidden = true; je.card.hidden = true; we.card.hidden = false;
       seatSave(r.id, r.token, 0);
       we.link.value = "https://play.rungaroo.com/" + r.id;
       we.code.textContent = "game " + r.id;
-      we.note.textContent = "Waiting for Player 2 to open the link…";
+      we.note.textContent = opt ? "Waiting for " + opt.name + "… They will also see this invite in their Friends list." : "Waiting for Player 2 to open the link…";
       if (isPhone()) {
         passJoinOn(true);
         setScreen("page");
-        ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile"].forEach(function (t) {
+        ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile", "friends"].forEach(function (t) {
           var el = $("view-" + t); if (el) el.classList.toggle("on", t === "passjoin");
         });
         ui.tab = "passjoin";
@@ -4159,7 +4190,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     je.token = "";
     if (isPhone()) {
       setScreen("page");
-      ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile"].forEach(function (t) {
+      ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile", "friends"].forEach(function (t) {
         var el = $("view-" + t); if (el) el.classList.toggle("on", t === "passjoin");
       });
       ui.tab = "passjoin";
@@ -4228,7 +4259,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var name = (je.name.value || "").trim() || "Player 2";
     je.err.hidden = true;
     var seat = seatGet(id);
-    passFetch("/join", { id: id, name: name, token: seat ? seat.t : undefined }).then(function (r) {
+    passFetch("/join", { id: id, name: name, token: seat ? seat.t : undefined, pid: myPid() }).then(function (r) {
       if (!r || r.error) {
         je.err.textContent = r && r.error === "full" ? "This game already has two players" + (r.guest ? " (" + r.guest + " joined)" : "") + ". If that was you, type the same name and tap Join again. Otherwise ask for a new link."
           : r && r.error === "ended" ? "This game has ended. Ask for a new link."
@@ -4568,7 +4599,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   // ---------- tabs ----------
   function switchTab(name) {
     ui.tab = name;
-    ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile"].forEach(function (t) {
+    ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile", "friends"].forEach(function (t) {
       var el = $("view-" + t), tab = $("tab-" + t);
       if (el) el.classList.toggle("on", t === name);
       if (tab) tab.setAttribute("aria-selected", t === name ? "true" : "false");
@@ -4581,6 +4612,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if (name === "archive") renderArchive();
     if (name === "stats") renderStats();
     if (name === "mile") renderMiles();
+    if (name === "friends") renderFriends(true);
     if (name === "menu") renderMenu();
     refreshHeader();
   }
@@ -4606,7 +4638,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     ui.pracLen = len;
     setScreen("game");
     startPractice(len, Math.floor(Math.random() * 100));
-    ["menu", "daily", "pass", "practice", "archive", "stats", "mile"].forEach(function (t) {
+    ["menu", "daily", "pass", "practice", "archive", "stats", "mile", "friends"].forEach(function (t) {
       var el = $("view-" + t); if (el) el.classList.toggle("on", t === "practice");
     });
     ui.tab = "practice";
@@ -4640,7 +4672,9 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       '<button class="mcell" data-act="stats"><span class="mc-t">Stats</span><span class="mc-s">Numbers</span></button>' +
       '<button class="mcell" data-act="mile"><span class="mc-t">Badges</span><span class="mc-s">' + E.unlockedCount(st) + " unlocked</span></button>" +
       "</div>" +
-      '<div class="mgroup"><button class="mcell pass-wide" data-act="pass"><span class="mc-t">Pass the Ladder</span><span class="mc-s">Two players &middot; one phone</span></button></div>';
+      '<div class="mgroup"><button class="mcell pass-wide" data-act="pass"><span class="mc-t">Pass the Ladder</span><span class="mc-s">Two players &middot; one phone</span></button>' +
+      (kid() ? "" : '<button class="mcell pass-wide" data-act="friends"><span class="mc-t">Friends<b class="badge fr-mbadge" id="fr-mbadge" hidden>0</b></span><span class="mc-s" id="m-friends-s">' + friendsSub() + '</span></button>') +
+      '</div>';
     $("m-list").innerHTML = html;
     if ($("cro-pitch")) {
       $("cro-pitch").innerHTML = kid()
@@ -4657,6 +4691,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         $("rg-ch-banner").hidden = true;
       }
     }
+    if (!kid()) loadFriends(false);
     if ($("home-date")) $("home-date").textContent = E.prettyDate(now) + " · Puzzle No. " + E.puzzleNo(idx) + (kid() ? " · Kids" : "");
     paintTag();
     var sk = livePersistedStreak();
@@ -4893,6 +4928,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if (h2h) {
       html += '<div class="rg-h2h" id="rg-h2h-banner"><b>' + h2h.headline + "</b><span>" + h2h.subline + "</span></div>";
     }
+
+    if (g.o.pass && g.o.remote && !kidMode) html += '<p class="note-line center pair-line" id="m-pair">' + pairLine(g) + "</p>";
 
     if (!kidMode && wa) {
       var escHtml = function (str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
@@ -5413,7 +5450,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     $("opt-len").style.display = kid() ? "none" : "";
     refreshHeader();
 
-    ["daily", "pass", "practice", "archive", "stats", "mile"].forEach(function (t) {
+    ["daily", "pass", "practice", "archive", "stats", "mile", "friends"].forEach(function (t) {
       $("tab-" + t).addEventListener("click", function () { switchTab(t); });
     });
     if ($("tab-menu")) $("tab-menu").addEventListener("click", function () { switchTab("menu"); });
@@ -5477,6 +5514,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       var b = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
       if (!b) return;
       var act = b.getAttribute("data-act");
+      if (act === "friends") { if (isPhone()) setScreen("page"); switchTab("friends"); return; }
       if (!isPhone()) {
         if (act === "daily" || act === "daily4") { ui.slot = "w"; switchTab("daily"); return; }
         if (act === "daily5") { ui.slot = "m"; switchTab("daily"); return; }
@@ -5589,7 +5627,112 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   UI.passRemoteUndo = passRemoteUndo;
   UI.passRemoteReset = passRemoteReset;
   UI.openPassJoin = openPassJoin;
+  // ---------- friends (Classic only; private player id per player profile) ----------
+  function rndPid() { var c = "abcdefghijklmnopqrstuvwxyz0123456789", s = "", a = new Uint32Array(20); try { crypto.getRandomValues(a); } catch (x) { for (var q = 0; q < 20; q++) a[q] = Math.floor(Math.random() * 1e9); } for (var i = 0; i < 20; i++) s += c[a[i] % 36]; return s; }
+  function myPid() {
+    if (kid()) return undefined;
+    try { var pr = E.profile(); if (!pr.pid) { pr.pid = rndPid(); E.saveStore(); } return pr.pid; } catch (x) { return undefined; }
+  }
+  function shortestOf(puz, len) { try { var pth = E.rungoPath(puz[0], puz[1], len); return pth ? pth.length - 1 : 0; } catch (x) { return 0; } }
+  function localDay(offDays) { var d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000 - (offDays || 0) * 86400000); return d.toISOString().slice(0, 10); }
+  function liveFriendStreak(f) { return f && f.streak && (f.lastSolvedDay === localDay(0) || f.lastSolvedDay === localDay(1)) ? f.streak : 0; }
+  var friendsData = null, friendsAt = 0, friendsBusy = null, friendsErr = false;
+  function loadFriends(force) {
+    if (kid()) return Promise.resolve(null);
+    if (!force && friendsData && Date.now() - friendsAt < 60000) { paintFriendBadges(); return Promise.resolve(friendsData); }
+    if (friendsBusy) return friendsBusy;
+    var pid = myPid(); if (!pid) return Promise.resolve(null);
+    friendsBusy = passFetch("/friends", { pid: pid }).then(function (r) {
+      friendsBusy = null;
+      if (!r || r.error) throw new Error("bad");
+      friendsData = r; friendsAt = Date.now(); friendsErr = false; paintFriendBadges();
+      if (ui.tab === "friends") paintFriends();
+      return r;
+    }).catch(function () { friendsBusy = null; friendsErr = true; if (ui.tab === "friends") paintFriends(); return null; });
+    return friendsBusy;
+  }
+  function friendsSub() {
+    if (!friendsData) return "Your co-op partners";
+    var n = friendsData.friends.length, iv = friendsData.invites.length;
+    if (iv) return iv + " invite" + (iv > 1 ? "s" : "") + " waiting";
+    return n ? n + " friend" + (n > 1 ? "s" : "") : "Your co-op partners";
+  }
+  function paintFriendBadges() {
+    var iv = friendsData ? friendsData.invites.length : 0;
+    ["fr-badge", "fr-mbadge"].forEach(function (id) { var b = $(id); if (b) { b.hidden = !iv; b.textContent = iv; } });
+    if ($("m-friends-s")) $("m-friends-s").textContent = friendsSub();
+  }
+  function agoText(ts) {
+    if (!ts) return "";
+    var d = Math.floor((new Date(localDay(0)) - new Date(new Date(ts - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10))) / 86400000);
+    return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago";
+  }
+  function friendCard(f) {
+    var ls = liveFriendStreak(f);
+    var last = f.lastPuzzle ? f.lastPuzzle[0].toUpperCase() + " → " + f.lastPuzzle[1].toUpperCase() : "";
+    var res = f.lastResult === "solved" ? "solved " + last + " in " + (f.lastPuzzle ? f.lastPuzzle[2] : "?") : f.lastResult === "quit" ? last + " was quit" : last + " not finished";
+    return '<div class="card fr-card">' +
+      '<div class="fr-top"><span class="fr-name">' + escName(f.name || "Friend") + '</span>' +
+      '<span class="fr-streak' + (ls ? " hot" : "") + '">' + (ls ? "\uD83D\uDD25 " + ls + "-day streak" : "No streak") + "</span></div>" +
+      '<div class="fr-stats"><span><b>' + num(f.games) + "</b>games</span><span><b>" + num(f.solved) + "</b>solved</span><span><b>" + num(f.rungos) + "</b>RUNGOs</span><span><b>" + num(f.points) + "</b>points</span><span><b>" + num(f.best) + "</b>best</span><span><b>" + num(f.bestStreak) + "</b>top streak</span></div>" +
+      '<p class="fr-line">Last played ' + agoText(f.lastTs) + (last ? " · " + escName(res) : "") + "</p>" +
+      '<div class="fr-acts"><button class="btn sm" data-finv="' + escName(f.fid) + '" data-fname="' + escName(f.name || "Friend") + '">Invite to play</button>' +
+      '<button class="btn ghost sm" data-frem="' + escName(f.fid) + '" data-fname="' + escName(f.name || "Friend") + '">Remove</button></div></div>';
+  }
+  function paintFriends() {
+    var el = $("fr-body"); if (!el) return;
+    if (kid()) { el.innerHTML = '<div class="card"><p class="lede" style="margin:0">Friends is part of Classic mode. Switch to Classic to see who you play Pass the Ladder with.</p></div>'; return; }
+    if (!friendsData) {
+      el.innerHTML = friendsErr ? '<div class="card"><p class="lede" style="margin:0 0 10px">Could not reach the game server.</p><button class="btn sm" id="fr-retry">Try again</button></div>' : '<div class="card"><p class="lede" style="margin:0">Loading your friends…</p></div>';
+      return;
+    }
+    var F = friendsData.friends, IV = friendsData.invites, html = "";
+    var games = 0, pts = 0, top = 0;
+    F.forEach(function (f) { games += f.games || 0; pts += f.points || 0; top = Math.max(top, liveFriendStreak(f)); });
+    html += '<div class="stat-grid fr-grid">' +
+      '<div class="stat"><div class="v">' + num(F.length) + '</div><div class="k">friends</div></div>' +
+      '<div class="stat"><div class="v">' + num(games) + '</div><div class="k">games together</div></div>' +
+      '<div class="stat hot"><div class="v">' + num(top) + '</div><div class="k">best live streak</div></div>' +
+      '<div class="stat"><div class="v">' + num(pts) + '</div><div class="k">co-op points</div></div></div>';
+    if (IV.length) {
+      html += '<div class="card fr-invites"><div class="card-h"><h3>Invites for you</h3><span class="note">' + IV.length + "</span></div>" +
+        IV.map(function (iv) { return '<div class="fr-inv-row"><span><b>' + escName(iv.from) + "</b> invited you · " + (iv.len || 4) + ' letters</span><button class="btn sm" data-fjoin="' + escName(iv.id) + '">Join</button></div>'; }).join("") + "</div>";
+    }
+    if (!F.length) {
+      html += '<div class="card fr-empty"><h3 style="margin:0 0 6px">No friends yet</h3><p class="lede" style="margin:0 0 12px">Play Pass the Ladder on two devices. When you finish a game, your partner shows up here with your streak and scores.</p><button class="btn sm" id="fr-start">Start a two-device game</button></div>';
+    } else html += F.map(friendCard).join("");
+    html += '<p class="note-line fr-foot">Your friends list belongs to <b>' + escName(E.profile().name || "You") + "</b> on this device. Moving to a new phone? The backup code in Settings carries it over.</p>";
+    el.innerHTML = html;
+  }
+  function renderFriends(force) { paintFriends(); loadFriends(force); }
+  function inviteFriend(fid, name) {
+    passRemoteMode = true;
+    try { $("pass-dev-2").click(); } catch (x) {}
+    var me = (friendsData && friendsData.name) || (E.profile().name !== "You" ? E.profile().name : "") || ($("pass-n1").value || "").trim() || "Player 1";
+    if (!isPhone()) switchTab("pass");
+    createRemoteGame({ fid: fid, name: name, myName: me });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-finv],[data-frem],[data-fjoin],#fr-retry,#fr-start") : null;
+    if (!t || !t.closest("#view-friends")) return;
+    if (t.id === "fr-retry") { friendsErr = false; renderFriends(true); return; }
+    if (t.id === "fr-start") { if (isPhone()) openPass(); else switchTab("pass"); try { $("pass-dev-2").click(); } catch (x) {} return; }
+    if (t.hasAttribute("data-fjoin")) { openPassJoin(t.getAttribute("data-fjoin")); return; }
+    if (t.hasAttribute("data-finv")) { inviteFriend(t.getAttribute("data-finv"), t.getAttribute("data-fname")); return; }
+    if (t.hasAttribute("data-frem")) {
+      if (!window.confirm("Remove " + t.getAttribute("data-fname") + " from your friends? Your streak and scores with them will be deleted.")) return;
+      passFetch("/friends/remove", { pid: myPid(), fid: t.getAttribute("data-frem") }).then(function () { renderFriends(true); }).catch(function () { H.toast("Could not reach the game server.", 2000); });
+    }
+  });
+  function pairLine(g) {
+    var ps = g.pairStats; if (!ps) return "";
+    var other = g.o.pass.p[g.o.remote.myIndex === 0 ? 1 : 0].n;
+    return (ps.streak > 1 ? "\uD83D\uDD25 " + ps.streak + "-day streak with " : ps.streak === 1 ? "Streak started with " : "Saved to Friends with ") + escName(other) +
+      " · " + num(ps.games) + " game" + (ps.games === 1 ? "" : "s") + " together · " + num(ps.points) + " co-op points";
+  }
+  function paintPair(g) { var el = $("m-pair"); if (el && g === ui.cur) el.innerHTML = pairLine(g); }
   UI.passEndGame = passEndGame;
+  UI.loadFriends = loadFriends;
   UI.passQuit = passQuit;
   window.WLUI = UI;
   window.WLShare = function () { return shareText(ui.cur || {}); };

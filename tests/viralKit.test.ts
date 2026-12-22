@@ -407,13 +407,16 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     }
   });
 
-  it("reconciles RW-1215m Pass the Ladder with viral kit and validates all 28 India puzzles in live WLEngine", () => {
+  it("reconciles RW-1216a Friends + Pass the Ladder with viral kit and validates all 28 India puzzles in live WLEngine", () => {
     const html = fs.readFileSync(path.resolve(import.meta.dirname, "..", "index.html"), "utf8");
     assert.ok(html.includes('<link rel="canonical" href="https://www.rungaroo.com/">'));
     assert.ok(html.includes('<link rel="manifest" href="/manifest.json">'));
     assert.ok(html.includes('<script src="viral.js"></script>'));
     assert.ok(html.includes('PASS_API = "https://play.rungaroo.com"'));
     assert.ok(html.includes('id="rotate-lock"'));
+    assert.ok(html.includes('id="view-friends"'));
+    assert.ok(html.includes('id="tab-friends"'));
+    assert.ok(html.includes('id="m-pair"'));
     assert.ok(html.includes('body[data-mscreen="game"] .ga-consent{display:none}'));
 
     const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "");
@@ -440,7 +443,7 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
       isValid: (w: string, len: number) => boolean;
       rungoPath: (s: string, t: string, len: number) => string[] | null;
     };
-    assert.equal(engine.build, "RW-1215m");
+    assert.equal(engine.build, "RW-1216a");
     for (const p of INDIA_PUZZLES_28) {
       const s = p.startWord.toLowerCase();
       const t = p.targetWord.toLowerCase();
