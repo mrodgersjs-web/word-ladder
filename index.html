@@ -1681,6 +1681,8 @@ body[data-mode="kids"][data-kskin="chalk"] .rg-streak-meta{background:rgba(247,2
 
 .rg-ch-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;margin-top:8px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--ink,#103C3A);background:var(--gold-soft,#FDF1D6);color:var(--ink,#103C3A);font-family:var(--display);font-size:13px;font-weight:800;cursor:pointer}
 .rg-ch-btn:hover{background:#F8E6BD}
+.rg-pwa-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:8px;padding:8px 14px;border-radius:999px;border:1.5px dashed var(--ink,#103C3A);background:#FFFFFF;color:var(--ink,#103C3A);font-family:var(--display);font-size:13px;font-weight:800;cursor:pointer}
+.rg-pwa-btn:hover{background:var(--field,#F5ECD9)}
 .rg-ch-copied{margin-top:6px;padding:7px 10px;border-radius:10px;background:var(--field,#F6E9D3);border:1px dashed var(--line-2,#D6C3A0);font-size:11px;font-weight:700;color:var(--ink-2,#2A5651);word-break:break-all;line-height:1.35}
 .rg-ch-copied[hidden]{display:none}
 
@@ -4946,7 +4948,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       '<a class="rg-wa-btn" id="m-wa-share" href="' + wa.href + '" target="_blank" rel="noopener noreferrer">' +
         SHARE_ICONS.whatsapp + "<span>Share Ladder on WhatsApp</span></a>" +
       '<button type="button" class="rg-ch-btn" id="m-challenge-link">Challenge a Friend · Beat ' + g.moves.length + " Rungs</button>" +
-      '<div class="rg-ch-copied" id="rg-ch-copied" hidden></div>';
+      '<div class="rg-ch-copied" id="rg-ch-copied" hidden></div>' +
+      (pwaCanInstall() ? '<button type="button" class="rg-pwa-btn" id="m-pwa-install">Install Rungaroo App · Play Offline</button>' : "");
 
       html += '<details class="rg-win-details"><summary>Your climb, score &amp; RUNGO</summary><div class="rg-win-details-body">' +
         ladderRecap(words) +
@@ -5005,6 +5008,12 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
           box.hidden = false;
         }
         H.toast(ok ? "Challenge link copied! Friend sees your " + g.moves.length + "-rung target." : "Challenge link ready below.", 2400);
+      });
+    }
+
+    if ($("m-pwa-install")) {
+      $("m-pwa-install").addEventListener("click", function () {
+        pwaTriggerInstall(outcome.puzzleNo, $("m-pwa-install"));
       });
     }
 
@@ -5620,6 +5629,57 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     setTimeout(gaSync, 600);
   })();
   UI.gaSync = gaSync;
+  // ---------- PWA Service Worker (offline shell) + Classic-only A2HS install prompt ----------
+  var pwaPromptEvent = null, pwaDismissed = false, pwaInstalled = false;
+  function pwaIsStandalone() {
+    try {
+      return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || !!window.navigator.standalone;
+    } catch (x) { return false; }
+  }
+  function pwaCanInstall() {
+    return !kid() && !!pwaPromptEvent && !pwaDismissed && !pwaInstalled && !pwaIsStandalone();
+  }
+  function pwaTriggerInstall(puzzleNo, btnEl) {
+    if (!pwaCanInstall()) return;
+    var ev = pwaPromptEvent;
+    pwaPromptEvent = null;
+    if (window.RungarooViral && !kid()) {
+      window.RungarooViral.recordEvent("classic", "pwa_install_prompted", puzzleNo || E.puzzleNo(E.dayIndex(new Date())), "pwa", { campaignTag: "android_a2hs" });
+    }
+    try {
+      var res = ev.prompt();
+      Promise.resolve(res && ev.userChoice ? ev.userChoice : ev.userChoice).then(function (choice) {
+        if (choice && choice.outcome === "accepted") {
+          pwaInstalled = true;
+          if (btnEl) { btnEl.textContent = "Rungaroo Added to Home Screen!"; btnEl.disabled = true; }
+        } else {
+          pwaDismissed = true;
+          if (btnEl) btnEl.hidden = true;
+        }
+      }).catch(function () { if (btnEl) btnEl.hidden = true; });
+    } catch (x) {
+      if (btnEl) btnEl.hidden = true;
+    }
+  }
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    pwaPromptEvent = e;
+  });
+  window.addEventListener("appinstalled", function () {
+    pwaInstalled = true;
+    pwaPromptEvent = null;
+    if (window.RungarooViral && !kid()) {
+      window.RungarooViral.recordEvent("classic", "pwa_installed", E.puzzleNo(E.dayIndex(new Date())), "pwa", { campaignTag: "android_a2hs" });
+    }
+  });
+  if (window.RungarooViral && !kid() && window.RungarooViral.isPwaLaunch(location.href, pwaIsStandalone())) {
+    window.RungarooViral.recordEvent("classic", "pwa_launch", E.puzzleNo(E.dayIndex(new Date())), "pwa", { campaignTag: "pwa_homescreen" });
+  }
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+    });
+  }
   UI.reopenResult = reopenResult;
   UI.showWord = showWord;
   UI.updatePassTurn = updatePassTurn;

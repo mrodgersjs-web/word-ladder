@@ -55,7 +55,20 @@ const TELEMETRY_EVENT_NAMES: Record<ReferralEventType, string> = {
   challenge_link_opened: "viral_challenge_opened",
   referred_puzzle_started: "viral_referred_started",
   referred_puzzle_solved: "viral_referred_solved",
+  pwa_launch: "viral_pwa_launch",
+  pwa_install_prompted: "viral_pwa_install_prompted",
+  pwa_installed: "viral_pwa_installed",
 };
+
+export function isPwaLaunch(urlString: string, isStandalone = false): boolean {
+  if (isStandalone) return true;
+  try {
+    const parsed = new URL(urlString, "https://www.rungaroo.com/");
+    return parsed.searchParams.get("source") === "pwa";
+  } catch {
+    return false;
+  }
+}
 
 function toTelemetryEvent(event: ReferralEvent): ViralTelemetryEvent {
   const params: Record<string, string | number> = {
@@ -94,6 +107,7 @@ export interface RungarooViralRuntime {
   clearTelemetry(): void;
   getPendingTelemetryCount(): number;
   inferChannelFromRef: typeof inferChannelFromRef;
+  isPwaLaunch: typeof isPwaLaunch;
   getKFactorSnapshot(): KFactorSnapshot;
   getInboundAttribution(): ReturnType<ReferralTracker["readInboundAttribution"]>;
   syncStreak(
@@ -144,7 +158,7 @@ export function createRungarooViralRuntime(
   }
 
   return {
-    version: "I22-india-viral-1.1",
+    version: "I22-india-viral-1.2",
 
     getOrCreateRefCode(mode) {
       return tracker.getOrCreateRefCode({ mode, analyticsConsent: true });
@@ -252,6 +266,7 @@ export function createRungarooViralRuntime(
     },
 
     inferChannelFromRef,
+    isPwaLaunch,
 
     getKFactorSnapshot() {
       return ReferralTracker.computeKFactor(tracker.readEvents());

@@ -23,6 +23,7 @@ import {
   formatDuration,
   generateShareCard,
   inferChannelFromRef,
+  isPwaLaunch,
   parseChallengeFromUrl,
   parseLandingChallengeInfo,
   rectsOverlap,
@@ -531,5 +532,54 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
       assert.equal(buf.readUInt32BE(16), sz);
       assert.equal(buf.readUInt32BE(20), sz);
     }
+  });
+
+  it("supports offline PWA service worker contract and Classic-only consent-gated PWA install/launch telemetry without skewing K-factor", () => {
+    assert.equal(isPwaLaunch("https://www.rungaroo.com/?source=pwa", false), true);
+    assert.equal(isPwaLaunch("https://www.rungaroo.com/", true), true);
+    assert.equal(isPwaLaunch("https://www.rungaroo.com/?c=in_d01_cold_warm&ref=ig_reel_s1", false), false);
+
+    const rt = createRungarooViralRuntime(createMemoryStorage());
+    const emitted: Array<{ name: string; params: Record<string, string | number> }> = [];
+    const sink = (name: string, params: Record<string, string | number>) => {
+      emitted.push({ name, params });
+    };
+
+    // Classic PWA events buffer pre-consent and dedupe pwa_launch per puzzle
+    assert.equal(rt.recordEvent("classic", "pwa_launch", 42, "pwa", { campaignTag: "pwa_homescreen" }), true);
+    assert.equal(rt.recordEvent("classic", "pwa_launch", 42, "pwa", { campaignTag: "pwa_homescreen" }), false);
+    assert.equal(rt.recordEvent("classic", "pwa_install_prompted", 42, "pwa", { campaignTag: "android_a2hs" }), true);
+    assert.equal(rt.recordEvent("classic", "pwa_installed", 42, "pwa", { campaignTag: "android_a2hs" }), true);
+    assert.equal(rt.getPendingTelemetryCount(), 3);
+
+    // Must not pollute K-factor invite/referral math
+    const snap = rt.getKFactorSnapshot();
+    assert.equal(snap.totalInvitesSent, 0);
+    assert.equal(snap.uniqueLinksOpened, 0);
+    assert.equal(snap.kFactor, 0);
+
+    // Flushes cleanly once Classic consent granted
+    assert.equal(rt.flushTelemetry(sink, "classic", true), 3);
+    assert.deepEqual(
+      emitted.map((e) => e.name),
+      ["viral_pwa_launch", "viral_pwa_install_prompted", "viral_pwa_installed"],
+    );
+    assert.equal(emitted[0]?.params.channel, "pwa");
+    assert.equal(emitted[0]?.params.campaign_tag, "pwa_homescreen");
+
+    // Kids mode hard-blocks all PWA telemetry (COPPA)
+    const kidsRt = createRungarooViralRuntime(createMemoryStorage());
+    assert.equal(kidsRt.recordEvent("kids", "pwa_launch", 42, "pwa"), false);
+    assert.equal(kidsRt.recordEvent("kids", "pwa_install_prompted", 42, "pwa"), false);
+    assert.equal(kidsRt.recordEvent("kids", "pwa_installed", 42, "pwa"), false);
+    assert.equal(kidsRt.getPendingTelemetryCount(), 0);
+
+    // Offline Service Worker file exists and enforces same-origin GET-only offline caching
+    const root = path.resolve(import.meta.dirname, "..");
+    const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+    assert.ok(sw.includes('"/index.html"') && sw.includes('"/viral.js"') && sw.includes('"/manifest.json"'));
+    assert.ok(sw.includes('req.method !== "GET"'));
+    assert.ok(sw.includes("url.origin !== self.location.origin"));
+    assert.ok(!sw.includes("googletagmanager") && !sw.includes("clarity.ms"));
   });
 });

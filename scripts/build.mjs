@@ -16,6 +16,7 @@ const SRC_DIR = path.join(ROOT, "src", "viral");
 const OUT_FILE = path.join(ROOT, "viral.js");
 const INDEX_FILE = path.join(ROOT, "index.html");
 const MANIFEST_FILE = path.join(ROOT, "manifest.json");
+const SW_FILE = path.join(ROOT, "sw.js");
 
 const MODULE_ORDER = [
   "types.ts",
@@ -130,6 +131,20 @@ function validateManifest() {
   return parsed.short_name;
 }
 
+function validateServiceWorker() {
+  if (!fs.existsSync(SW_FILE)) {
+    throw new Error("sw.js is missing — required for offline PWA resilience.");
+  }
+  const code = fs.readFileSync(SW_FILE, "utf8");
+  new vm.Script(code, { filename: "sw.js" });
+  for (const required of ["/index.html", "/viral.js", "/manifest.json", "url.origin !== self.location.origin", 'req.method !== "GET"']) {
+    if (!code.includes(required)) {
+      throw new Error(`sw.js missing required offline/safety guard: ${required}`);
+    }
+  }
+  return Buffer.byteLength(code, "utf8");
+}
+
 function complianceScan(files) {
   const excludedRe = /\b(oracle|cerner|netsuite|matt colmia|ideawake)\b/i;
   for (const fp of files) {
@@ -144,9 +159,11 @@ function complianceScan(files) {
 const bundle = buildViralBundle();
 const htmlInfo = validateIndexHtml();
 const manifestName = validateManifest();
+const swBytes = validateServiceWorker();
 complianceScan([
   OUT_FILE,
   MANIFEST_FILE,
+  SW_FILE,
   ...MODULE_ORDER.map((f) => path.join(SRC_DIR, f)),
 ]);
 
@@ -159,6 +176,7 @@ console.log(
       index_html_bytes: htmlInfo.htmlBytes,
       inline_scripts_checked: htmlInfo.inlineScriptsChecked,
       manifest_short_name: manifestName,
+      sw_bytes: swBytes,
     },
     null,
     2,

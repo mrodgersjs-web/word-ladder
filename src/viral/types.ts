@@ -17,7 +17,8 @@ export type ShareChannel =
   | "tiktok"
   | "x"
   | "copy_link"
-  | "download_png";
+  | "download_png"
+  | "pwa";
 
 export interface PuzzleOutcome {
   puzzleNo: number;
@@ -142,7 +143,10 @@ export type ReferralEventType =
   | "challenge_link_copied"
   | "challenge_link_opened"
   | "referred_puzzle_started"
-  | "referred_puzzle_solved";
+  | "referred_puzzle_solved"
+  | "pwa_launch"
+  | "pwa_install_prompted"
+  | "pwa_installed";
 
 export interface ReferralEvent {
   type: ReferralEventType;

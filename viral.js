@@ -733,6 +733,7 @@ const ALLOWED_CHANNELS                          = [
   "x",
   "copy_link",
   "download_png",
+  "pwa",
 ];
 
 /**
@@ -893,6 +894,7 @@ class ReferralTracker {
       "challenge_link_opened",
       "referred_puzzle_started",
       "referred_puzzle_solved",
+      "pwa_launch",
     ];
     if (dedupeTypes.includes(params.type)) {
       const exists = events.some(
@@ -1871,7 +1873,20 @@ const TELEMETRY_EVENT_NAMES                                    = {
   challenge_link_opened: "viral_challenge_opened",
   referred_puzzle_started: "viral_referred_started",
   referred_puzzle_solved: "viral_referred_solved",
+  pwa_launch: "viral_pwa_launch",
+  pwa_install_prompted: "viral_pwa_install_prompted",
+  pwa_installed: "viral_pwa_installed",
 };
+
+function isPwaLaunch(urlString        , isStandalone = false)          {
+  if (isStandalone) return true;
+  try {
+    const parsed = new URL(urlString, "https://www.rungaroo.com/");
+    return parsed.searchParams.get("source") === "pwa";
+  } catch {
+    return false;
+  }
+}
 
 function toTelemetryEvent(event               )                      {
   const params                                  = {
@@ -1911,7 +1926,7 @@ function createRungarooViralRuntime(
   }
 
   return {
-    version: "I22-india-viral-1.1",
+    version: "I22-india-viral-1.2",
 
     getOrCreateRefCode(mode) {
       return tracker.getOrCreateRefCode({ mode, analyticsConsent: true });
@@ -2019,6 +2034,7 @@ function createRungarooViralRuntime(
     },
 
     inferChannelFromRef,
+    isPwaLaunch,
 
     getKFactorSnapshot() {
       return ReferralTracker.computeKFactor(tracker.readEvents());

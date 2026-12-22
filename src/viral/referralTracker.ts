@@ -34,6 +34,7 @@ const ALLOWED_CHANNELS: readonly ShareChannel[] = [
   "x",
   "copy_link",
   "download_png",
+  "pwa",
 ];
 
 /**
@@ -219,6 +220,7 @@ export class ReferralTracker {
       "challenge_link_opened",
       "referred_puzzle_started",
       "referred_puzzle_solved",
+      "pwa_launch",
     ];
     if (dedupeTypes.includes(params.type)) {
       const exists = events.some(
