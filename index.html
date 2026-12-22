@@ -2389,7 +2389,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215j",
+    build: "RW-1215k",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3683,7 +3683,35 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   function passFetch(path, body) {
     return fetch(PASS_API + path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined).then(function (r) { return r.json(); });
   }
-  function stopPassPoll() { if (passPollT) { clearInterval(passPollT); passPollT = null; } }
+  var passWS = null, passWSid = null, passWSfn = null, passWSretry = null, passWSping = null;
+  function passSocket(id, onGame) {
+    if (passWS && passWSid === id) { passWSfn = onGame; return; }
+    passSocketClose();
+    passWSid = id; passWSfn = onGame;
+    var open = function () {
+      if (passWSid !== id) return;
+      var ws;
+      try { ws = new WebSocket(PASS_API.replace(/^http/, "ws") + "/ws?id=" + id); } catch (x) { return; }
+      passWS = ws;
+      ws.onmessage = function (ev) { if (ev.data === "pong") return; try { var m = JSON.parse(ev.data); if (m && m.game && passWSfn) passWSfn(m.game); } catch (x) {} };
+      ws.onclose = function () { if (passWS === ws) passWS = null; if (passWSid === id) { clearTimeout(passWSretry); passWSretry = setTimeout(open, 1500); } };
+      ws.onerror = function () { try { ws.close(); } catch (x) {} };
+    };
+    open();
+    clearInterval(passWSping);
+    passWSping = setInterval(function () { if (passWS && passWS.readyState === 1) { try { passWS.send("ping"); } catch (x) {} } }, 25000);
+  }
+  function passSocketClose() {
+    passWSid = null; passWSfn = null; clearTimeout(passWSretry); clearInterval(passWSping);
+    if (passWS) { try { passWS.onclose = null; passWS.close(); } catch (x) {} passWS = null; }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible" || !passWSid) return;
+    var id = passWSid, fn = passWSfn;
+    if (!passWS || passWS.readyState > 1) { passSocketClose(); passSocket(id, fn); }
+    passFetch("/state?id=" + id).then(function (r) { if (r && r.game && fn) fn(r.game); }).catch(function () {});
+  });
+  function stopPassPoll() { if (passPollT) { clearInterval(passPollT); passPollT = null; } passSocketClose(); }
   function stopPassWait() { if (passWaitT) { clearInterval(passWaitT); passWaitT = null; } }
   function seatSave(id, token, idx) { try { var m = JSON.parse(localStorage.getItem("wl_pass_seats") || "{}"); m[id] = { t: token, i: idx, ts: Date.now() }; Object.keys(m).forEach(function (k) { if (Date.now() - m[k].ts > 172800000) delete m[k]; }); localStorage.setItem("wl_pass_seats", JSON.stringify(m)); } catch (x) {} }
   function seatGet(id) { try { return (JSON.parse(localStorage.getItem("wl_pass_seats") || "{}"))[id] || null; } catch (x) { return null; } }
@@ -3748,10 +3776,12 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   function failRemoteGame(g) { if (!g.failed) g.lose(); }
   function startPassPoll(g) {
     stopPassPoll();
+    passSocket(g.o.remote.id, function (sg) { if (passRemoteG === g) applyRemoteGame(g, sg); });
     passPollT = setInterval(function () {
       if (passRemoteG !== g || !g.o.remote) { stopPassPoll(); return; }
+      if (passWS && passWS.readyState === 1) return;   // live socket is carrying updates
       passFetch("/state?id=" + g.o.remote.id).then(function (r) { if (r && r.game) applyRemoteGame(g, r.game); }).catch(function () {});
-    }, 2500);
+    }, 2000);
   }
   function applyRemoteGame(g, sg) {
     if (!g || !g.o.remote || !sg || sg.id !== g.o.remote.id) return;
@@ -3830,7 +3860,17 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   function waitRemoteJoin(id, token) {
     stopPassWait();
+    var onWait = function (game) {
+      if (!game) return;
+      if (game.status === "declined") { passRejected(game.declinedBy || "Player 2"); return; }
+      if (game.status === "ended") { stopPassWait(); passExit("Game was ended"); return; }
+      if (game.status !== "live") return;
+      stopPassWait(); $("pass-wait").hidden = true; $("pass-wait-m").hidden = true;
+      if (passMyIndex === null || passMyIndex === 0) sgToGame(game, token, 0);
+    };
+    passSocket(id, onWait);
     passWaitT = setInterval(function () {
+      if (passWS && passWS.readyState === 1) return;
       passFetch("/state?id=" + id).then(function (r) {
         if (!r || !r.game) return;
         if (r.game.status === "declined") { passRejected(r.game.declinedBy || "Player 2"); return; }
