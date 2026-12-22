@@ -75,11 +75,8 @@ function validateIndexHtml() {
   if (!html.includes('<script src="viral.js"></script>')) {
     throw new Error('index.html must include <script src="viral.js"></script>');
   }
-  if (/<script[^>]+cloudflareinsights\.com\/beacon\.min\.js/i.test(html)) {
-    throw new Error("COPPA violation: static Cloudflare Insights <script> tag must not appear in index.html; gate inside gaSync() via cfLoad().");
-  }
-  if (!html.includes("function cfLoad()")) {
-    throw new Error("index.html must define consent-gated cfLoad() for Classic-only Cloudflare Web Analytics.");
+  if ((html.match(/<script[^>]+cloudflareinsights\.com\/beacon\.min\.js/gi) || []).length !== 1) {
+    throw new Error("index.html must load the Cloudflare Web Analytics beacon exactly once.");
   }
 
   // Syntax check all inline <script> blocks (skip ld+json and external src scripts)

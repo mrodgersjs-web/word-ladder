@@ -2515,7 +2515,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1216e",
+    build: "RW-1216f",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -5370,16 +5370,16 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var k = kid();
     if (k) {
       helpPage("Privacy & Kids Safety",
-        '<p class="lede">Kids mode never loads ads, Google Analytics, Microsoft Clarity, Cloudflare Web Analytics, or referral trackers.</p>' +
+        '<p class="lede">Kids mode never loads ads, Google Analytics, Microsoft Clarity, or referral trackers. We count visits with Cloudflare Web Analytics, which does not use cookies.</p>' +
         '<p class="lede">Your progress stays only on this device in local storage. Questions: <a href="' + helpMail("contact") + '">' + FEEDBACK + "</a>.</p>");
       return;
     }
     var cur = gaConsent();
-    var statusLabel = cur === "yes" ? "Accepted (Classic analytics on)" : (cur === "no" ? "Declined (analytics off)" : "Not chosen yet (analytics off)");
+    var statusLabel = cur === "yes" ? "Accepted (Google and Clarity on)" : (cur === "no" ? "Declined (Google and Clarity off)" : "Not chosen yet (Google and Clarity off)");
     openModal('<h2>Privacy &amp; Cookies</h2><div class="help-body">' +
-      '<p class="lede">Progress saves locally on your device with zero login. Classic mode loads Google Analytics, Microsoft Clarity, and Cloudflare Web Analytics only if you accept below. Kids mode never loads analytics or referral tags.</p>' +
+      '<p class="lede">Progress saves locally on your device with zero login. Classic mode loads Google Analytics and Microsoft Clarity only if you accept below. Kids mode never loads them or referral tags. In both modes we count visits with Cloudflare Web Analytics, which does not use cookies.</p>' +
       '<p class="lede"><strong>Current setting:</strong> <span id="priv-status">' + statusLabel + '</span></p>' +
-      '<div class="rowline" style="margin:10px 0"><button type="button" class="btn ghost sm" id="priv-decline">Decline Analytics</button><button type="button" class="btn sm" id="priv-accept">Accept Analytics</button></div>' +
+      '<div class="rowline" style="margin:10px 0"><button type="button" class="btn ghost sm" id="priv-decline">Decline</button><button type="button" class="btn sm" id="priv-accept">Accept</button></div>' +
       '<p class="lede">Contact: <a href="' + helpMail("contact") + '">' + FEEDBACK + "</a></p>" +
       '</div><div class="modal-actions"><button class="btn ghost" id="hp-back">Back</button><button class="btn" id="hp-close">Close</button></div>');
     $("hp-back").addEventListener("click", showHelpMenu);
@@ -5387,14 +5387,14 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     $("priv-accept").addEventListener("click", function () {
       try { localStorage.setItem("wl_ga_consent", "yes"); } catch (x) {}
       gaSync();
-      if ($("priv-status")) $("priv-status").textContent = "Accepted (Classic analytics on)";
-      H.toast("Analytics accepted for Classic mode.", 1800);
+      if ($("priv-status")) $("priv-status").textContent = "Accepted (Google and Clarity on)";
+      H.toast("Google Analytics and Clarity are on.", 1800);
     });
     $("priv-decline").addEventListener("click", function () {
       try { localStorage.setItem("wl_ga_consent", "no"); } catch (x) {}
       gaSync();
-      if ($("priv-status")) $("priv-status").textContent = "Declined (analytics off)";
-      H.toast("Analytics disabled and cleared.", 1800);
+      if ($("priv-status")) $("priv-status").textContent = "Declined (Google and Clarity off)";
+      H.toast("Google Analytics and Clarity are off.", 1800);
     });
   }
   function showHelpMenu() {
@@ -5899,20 +5899,9 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     })(window, document, "clarity", "script", CLARITY_ID);
     window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
   }
-  // ---------- Cloudflare Web Analytics: Classic mode only, after consent. Kids never loads it. ----------
-  var CF_BEACON_TOKEN = "37d9d6e6937046a7a944d0084d018f09", cfLoaded = false;
-  function cfLoad() {
-    if (cfLoaded || kid()) return;
-    cfLoaded = true;
-    var s = document.createElement("script");
-    s.defer = true;
-    s.src = "https://static.cloudflareinsights.com/beacon.min.js";
-    s.setAttribute("data-cf-beacon", JSON.stringify({ token: CF_BEACON_TOKEN }));
-    document.body.appendChild(s);
-  }
   function gaSync() {
     var want = !kid() && gaConsent() === "yes";
-    if (want) { gaLoad(); clarityLoad(); cfLoad(); if (window.clarity) window.clarity("start"); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; if (window.RungarooViral) window.RungarooViral.flushTelemetry(gaEvent, "classic", true); }
+    if (want) { gaLoad(); clarityLoad(); if (window.clarity) window.clarity("start"); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; if (window.RungarooViral) window.RungarooViral.flushTelemetry(gaEvent, "classic", true); }
     else { window["ga-disable-" + GA_ID] = true; gaOn = false; if (clLoaded && window.clarity) window.clarity("stop"); if (window.RungarooViral && (kid() || gaConsent() === "no")) window.RungarooViral.clearTelemetry(); }
     var bar = $("ga-consent");
     if (bar) bar.hidden = kid() || !!gaConsent();
@@ -5923,7 +5912,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var bar = document.createElement("div");
     bar.id = "ga-consent"; bar.className = "ga-consent"; bar.hidden = true;
     bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Cookie consent");
-    bar.innerHTML = '<p>We use Google Analytics, Microsoft Clarity, and Cloudflare Web Analytics in Classic mode to improve the game. Kids mode never uses them.</p>' +
+    bar.innerHTML = '<p>OK to use Google Analytics and Microsoft Clarity in Classic mode to improve the game? Kids mode never uses them. We always count visits with Cloudflare, without cookies.</p>' +
       '<div class="ga-btns"><button class="btn ghost sm" id="ga-no">Decline</button><button class="btn sm" id="ga-yes">Accept</button></div>';
     document.body.appendChild(bar);
     $("ga-yes").addEventListener("click", function () { try { localStorage.setItem("wl_ga_consent", "yes"); } catch (x) {} gaSync(); });
@@ -6085,7 +6074,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   else { boot(); watchBuild(); }
 })();
 </script>
-<!-- Cloudflare Web Analytics loads dynamically in gaSync() ONLY for consented Classic visits (COPPA Kids isolation) -->
+<!-- Cloudflare Web Analytics: cookieless visit counts, all modes --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "37d9d6e6937046a7a944d0084d018f09"}'></script>
 <div id="launch-cd" hidden role="dialog" aria-label="Rungaroo launches soon"><div class="lcd-in">
 <div class="lcd-logo">RUNGAROO<sup>™</sup></div>
 <p class="lcd-kick">A new daily word ladder</p>

@@ -437,7 +437,7 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
       isValid: (w: string, len: number) => boolean;
       rungoPath: (s: string, t: string, len: number) => string[] | null;
     };
-    assert.equal(engine.build, "RW-1216e");
+    assert.equal(engine.build, "RW-1216f");
   });
 
   it("infers Reel/Creator/WhatsApp channels, buffers & flushes Classic-only GA4 telemetry, enforces Kids COPPA block, and ships valid Android PWA icons", () => {
@@ -684,19 +684,14 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(html.includes('campaignTag: "friends_wa_invite"'), "missing friends_wa_invite telemetry tag");
   });
 
-  it("gates Cloudflare Web Analytics behind Classic consent (Kids COPPA compliance), adds Privacy & Cookies revocation, and lose-screen Daily streak conversion", () => {
+  it("counts every visit with cookieless Cloudflare, keeps Google and Clarity behind Classic consent, adds Privacy & Cookies revocation, and lose-screen Daily streak conversion", () => {
     const root = path.resolve(import.meta.dirname, "..");
     const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-    // 1. Zero static Cloudflare beacon script tags in HTML; only dynamic cfLoad() inside Classic-only gaSync()
-    assert.equal(
-      /<script[^>]+cloudflareinsights\.com\/beacon\.min\.js/i.test(html),
-      false,
-      "static Cloudflare Insights <script> must be removed for Kids COPPA isolation",
-    );
-    assert.ok(html.includes("function cfLoad()"), "missing consent-gated cfLoad()");
-    assert.ok(html.includes("if (cfLoaded || kid()) return;"), "cfLoad() must hard-block Kids mode");
-    assert.ok(html.includes("gaLoad(); clarityLoad(); cfLoad();"), "gaSync() must invoke cfLoad() only when Classic consented");
+    // 1. One Cloudflare beacon for all modes; Google and Clarity only after Classic consent
+    assert.equal((html.match(/<script[^>]+cloudflareinsights\.com\/beacon\.min\.js/gi) || []).length, 1);
+    assert.ok(html.includes('var want = !kid() && gaConsent() === "yes";'));
+    assert.ok(html.includes("if (want) { gaLoad(); clarityLoad();"));
 
     // 2. In-app Privacy & Cookies revocation modal in Help menu
     assert.ok(html.includes("function showPrivacy()"), "missing showPrivacy() modal");
