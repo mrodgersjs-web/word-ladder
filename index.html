@@ -1639,12 +1639,8 @@ body[data-mode="kids"][data-kskin="chalk"] .arch button.a-out{background:rgba(24
 
 /* ---- I22 Viral Loop: WhatsApp Share Card, Friend Challenge & Streak Badge ---- */
 #modal{max-height:calc(100svh - 24px);overflow-y:auto}
-.cro-pitch{text-align:center;font-size:12px;font-weight:700;color:var(--ink-2);margin:4px 0 8px;line-height:1.35}
-.cro-pitch strong{color:var(--ink)}
 .cro-pair{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font-family:var(--sign);font-size:11.5px;letter-spacing:.04em;background:rgba(16,60,58,.24);color:#FFF9EC;padding:2px 8px;border-radius:999px;width:fit-content}
 .mrow:not(.primary) .cro-pair{background:var(--gold-soft);color:var(--ink)}
-body[data-mode="kids"][data-kskin="chalk"] .cro-pitch{color:#E9E4D4}
-body[data-mode="kids"][data-kskin="chalk"] .cro-pitch strong{color:#FFFFFF}
 body[data-mode="kids"][data-kskin="chalk"] .mrow .cro-pair{background:rgba(247,215,116,.2);color:#F7D774}
 
 .rg-ch-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#103C3A;color:#FBF3E2;border:2px solid #E9B44C;border-radius:14px;padding:10px 12px;margin:0 0 10px;cursor:pointer;text-align:left;width:100%;box-shadow:0 3px 0 rgba(16,60,58,.18)}
@@ -1750,6 +1746,13 @@ body[data-mode="kids"][data-kskin="chalk"] .pj-decline{color:rgba(244,241,230,.7
 .pass-turn .pw-ar{font-weight:800;opacity:.75}
 .pass-turn .pw-par{margin-left:auto;opacity:.7;font-size:12px}
 #view-menu .mgroup .mcell.pass-wide{grid-column:1/-1}
+/* phone menu fits one screen: word pair sits beside the title, tighter rows */
+@media(max-width:640px){
+  #view-menu .mrow{grid-template-columns:1fr auto auto;grid-template-areas:"t p c" "s p c";padding:12px 13px}
+  #view-menu .cro-pair{grid-area:p;margin-top:0;white-space:nowrap}
+  #view-menu .mcell{padding:10px 13px}
+  #view-menu .mmeta{align-items:center}
+}
 body[data-mode="kids"] .pass-turn{border-radius:16px;border-width:3px}
 body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,255,.06)}
 
@@ -1854,7 +1857,6 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       </div>
     </div>
     <div class="pchip-row"><button class="pchip" aria-label="Switch or add player"><span class="pchip-dot"></span><span class="pchip-lab">Playing as</span><span class="pchip-n">You</span><span class="pchip-c">▾</span></button></div><div class="home-hero"><h1>Rungaroo<sup class="tm">™</sup></h1><span class="kids-logo big" aria-label="Rungaroo Kids"><svg viewBox="0 0 172 58" role="img" aria-hidden="true"><text x="163" y="13" font-family="Arial" font-weight="700" font-size="9" fill="var(--kl-ink,#103C3A)">™</text><g transform="translate(2 4) scale(.82)"><ellipse cx="22" cy="10" rx="6.5" ry="15" fill="#F08A2C" transform="rotate(-14 22 10)"/><ellipse cx="42" cy="8" rx="6.5" ry="15" fill="#F08A2C" transform="rotate(12 42 8)"/><ellipse cx="22" cy="12" rx="3" ry="10" fill="#FFD7A8" transform="rotate(-14 22 12)"/><ellipse cx="42" cy="10" rx="3" ry="10" fill="#FFD7A8" transform="rotate(12 42 10)"/><ellipse cx="32" cy="38" rx="22" ry="20" fill="#F08A2C"/><ellipse cx="32" cy="47" rx="13" ry="9" fill="#FFD7A8"/><ellipse cx="32" cy="42" rx="3.8" ry="2.8" fill="#3A2414"/><path d="M27 50 Q32 54 37 50" fill="none" stroke="#3A2414" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="33" r="3.4" fill="#3A2414"/><circle cx="41" cy="33" r="3.4" fill="#3A2414"/><circle cx="24" cy="32" r="1.1" fill="#fff"/><circle cx="42" cy="32" r="1.1" fill="#fff"/><circle cx="23" cy="33" r="6.3" fill="none" stroke="#2A1F14" stroke-width="2"/><circle cx="41" cy="33" r="6.3" fill="none" stroke="#2A1F14" stroke-width="2"/><path d="M29.3 33h5.4" stroke="#2A1F14" stroke-width="2"/></g><rect x="58" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="69" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">R</text><rect x="84" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="95" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">U</text><rect x="110" y="4" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="121" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">N</text><rect x="136" y="4" width="22" height="22" rx="5" fill="#E9B44C" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="147" y="20.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">G</text><rect x="58" y="31" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="69" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">A</text><rect x="84" y="31" width="22" height="22" rx="5" fill="var(--kl-tile,#fff)" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="95" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="var(--kl-ink,#103C3A)">R</text><rect x="110" y="31" width="22" height="22" rx="5" fill="#29A3E8" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="121" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#fff">O</text><rect x="136" y="31" width="22" height="22" rx="5" fill="#29A3E8" stroke="var(--kl-ink,#103C3A)" stroke-width="2"/><text x="147" y="47.5" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="14" fill="#fff">O</text></svg></span><p id="home-date"></p></div>
-    <p class="cro-pitch" id="cro-pitch"><strong>Change 1 letter per rung.</strong> Free daily puzzle · No login · No ads.</p>
     <button type="button" class="rg-ch-banner" id="rg-ch-banner" hidden>
       <span class="rg-ch-body"><span class="rg-ch-k" id="rg-ch-kicker">Friend Challenge</span><span class="rg-ch-t" id="rg-ch-text"></span></span>
       <span class="rg-ch-cta">Play Now ›</span>
@@ -2513,7 +2515,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1216d",
+    build: "RW-1216e",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -4815,11 +4817,6 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       (kid() ? "" : '<button class="mcell pass-wide" data-act="friends"><span class="mc-t">Friends<b class="badge fr-mbadge" id="fr-mbadge" hidden>0</b></span><span class="mc-s" id="m-friends-s">' + friendsSub() + '</span></button>') +
       '</div>';
     $("m-list").innerHTML = html;
-    if ($("cro-pitch")) {
-      $("cro-pitch").innerHTML = kid()
-        ? "<strong>Change 1 letter at a time!</strong> Free kids puzzle · Zero ads · Zero tracking."
-        : "<strong>Change 1 letter per rung.</strong> Free daily puzzle · No login · No ads.";
-    }
     if ($("rg-ch-banner")) {
       var ch = ui.inboundChallenge;
       if (ch && ch.hasChallenge && ch.bannerText && (!kid() || ch.isSigned)) {
