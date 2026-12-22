@@ -1925,6 +1925,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       <div class="card-h"><h3>Waiting for Player 2</h3><span class="note" id="pass-code"></span></div>
       <p class="lede">Send this link by text or chat. The game starts as soon as they open it and join.</p>
       <div class="pass-link"><input id="pass-link" readonly><button class="btn sm" id="pass-copy">Copy invite</button></div>
+      <a class="rg-wa-btn" id="pass-wa-share" href="#" target="_blank" rel="noopener noreferrer" hidden style="margin-top:8px"></a>
       <p class="note-line" id="pass-wait-note">Waiting…</p>
     </div>
     <div class="card pass-desk-only" id="pass-join" hidden>
@@ -1959,6 +1960,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       <div class="card-h"><h3>Waiting for Player 2</h3><span class="note" id="pass-code-m"></span></div>
       <p class="lede">Send this link by text or chat. The game starts as soon as they open it and join.</p>
       <div class="pass-link"><input id="pass-link-m" readonly><button class="btn sm" id="pass-copy-m">Send invite</button></div>
+      <a class="rg-wa-btn" id="pass-wa-share-m" href="#" target="_blank" rel="noopener noreferrer" hidden style="margin-top:8px"></a>
       <p class="note-line" id="pass-wait-note-m">Waiting…</p>
     </div>
     <div class="card" id="pass-join-m" hidden>
@@ -3894,16 +3896,37 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     function passCopy(inp) {
       var host = (($("pass-n1") && $("pass-n1").value) || "").trim() || "A friend";
       var msg = host + " has invited you to a Pass the Ladder game on Rungaroo. Tap to join: " + inp.value;
+      var fallbackCopy = function () {
+        var done = function () { H.toast("Invite copied. Paste it in a text or chat.", 1800); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(done).catch(function () { inp.select(); try { document.execCommand("copy"); done(); } catch (x) {} });
+        } else {
+          inp.select(); try { document.execCommand("copy"); done(); } catch (x) {}
+        }
+      };
       if (navigator.share && isPhone()) {
-        navigator.share({ title: "Pass the Ladder - Rungaroo", text: msg }).catch(function () {});
+        navigator.share({ title: "Pass the Ladder - Rungaroo", text: msg }).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          fallbackCopy();
+        });
         return;
       }
-      var done = function () { H.toast("Invite copied. Paste it in a text or chat.", 1800); };
-      if (navigator.clipboard) navigator.clipboard.writeText(msg).then(done).catch(function () { inp.select(); try { document.execCommand("copy"); done(); } catch (x) {} });
-      else { inp.select(); try { document.execCommand("copy"); done(); } catch (x) {} }
+      fallbackCopy();
     }
     if ($("pass-copy")) $("pass-copy").addEventListener("click", function () { passCopy($("pass-link")); });
     if ($("pass-copy-m")) $("pass-copy-m").addEventListener("click", function () { passCopy($("pass-link-m")); });
+    ["pass-wa-share", "pass-wa-share-m"].forEach(function (id) {
+      var btn = $(id);
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        if (window.RungarooViral && !kid()) {
+          window.RungarooViral.recordEvent("classic", "whatsapp_share_clicked", 0, "whatsapp", {
+            campaignTag: "pass_the_ladder"
+          });
+        }
+        H.toast("WhatsApp invite ready!", 1800);
+      });
+    });
     $("pass-4").addEventListener("click", function () { passLen = 4; $("pass-len-sub").textContent = "4 letters"; });
     $("pass-5").addEventListener("click", function () { passLen = 5; $("pass-len-sub").textContent = "5 letters"; });
     $("pass-new").addEventListener("click", function () {
@@ -4109,10 +4132,26 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       var we = passWaitEls(), je = passJoinEls();
       $("pass-setup").hidden = true; je.card.hidden = true; we.card.hidden = false;
       seatSave(r.id, r.token, 0);
-      we.link.value = "https://play.rungaroo.com/" + r.id;
+      var inviteUrl = "https://play.rungaroo.com/" + r.id;
+      we.link.value = inviteUrl;
       we.code.textContent = "game " + r.id;
       we.note.textContent = opt ? "Waiting for " + opt.name + "… They will also see this invite in their Friends list." : "Waiting for Player 2 to open the link…";
+      var waPair = (puz[0] || "").toUpperCase() + " → " + (puz[1] || "").toUpperCase();
+      var waInviteMsg = "🪜 Pass the Ladder (" + waPair + " · " + len + "L)\n" + n1 + " invited you to a live 2-player climb on Rungaroo. Tap to join: " + inviteUrl;
+      ["pass-wa-share", "pass-wa-share-m"].forEach(function (wid) {
+        var wb = $(wid);
+        if (!wb) return;
+        if (kid()) {
+          wb.hidden = true;
+          wb.setAttribute("href", "#");
+        } else {
+          wb.setAttribute("href", "https://wa.me/?text=" + encodeURIComponent(waInviteMsg));
+          wb.innerHTML = SHARE_ICONS.whatsapp + "<span>Share Invite on WhatsApp</span>";
+          wb.hidden = false;
+        }
+      });
       if (isPhone()) {
+        setPassJoinViewMode("wait");
         passJoinOn(true);
         setScreen("page");
         ["menu", "daily", "pass", "passjoin", "practice", "archive", "stats", "mile", "friends"].forEach(function (t) {
@@ -4171,6 +4210,21 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       note: m ? $("pass-wait-note-m") : $("pass-wait-note"), card: m ? $("pass-wait-m") : $("pass-wait") };
   }
   function passJoinOn(on) { document.body.setAttribute("data-pass-join", on ? "1" : "0"); }
+  function setPassJoinViewMode(mode) {
+    var hd = document.querySelector("#view-passjoin .pj-head");
+    var ac = document.querySelector("#view-passjoin > .pj-actions");
+    var dv = $("pass-declined");
+    var jm = $("pass-join-m");
+    var wm = $("pass-wait-m");
+    var isJoin = mode === "join";
+    var isWait = mode === "wait";
+    var isDeclined = mode === "declined";
+    if (hd) hd.hidden = !isJoin;
+    if (ac) ac.hidden = !isJoin;
+    if (jm) jm.hidden = !isJoin;
+    if (wm) wm.hidden = !isWait;
+    if (dv) dv.hidden = !isDeclined;
+  }
   function openPassJoin(id) {
     var mySeat = seatGet(id);
     if (mySeat) {
@@ -4187,6 +4241,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     passJoinOn(true);
     var je = passJoinEls(), we = passWaitEls();
     je.card.hidden = false; je.err.hidden = true; we.card.hidden = true;
+    if (isPhone()) setPassJoinViewMode("join");
     je.id.value = id;
     je.title.textContent = "You have been invited to Pass the Ladder";
     je.note.textContent = "Game " + id;
@@ -4245,10 +4300,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         (Promise.resolve()).then(function () {
           stopPassPoll(); stopPassWait();
           je.card.hidden = true;
-          var dv = $("pass-declined"); if (dv) dv.hidden = false;
-          var hd = $("pj-head"); if (hd) hd.hidden = true;
+          setPassJoinViewMode("declined");
           passJoinOn(true);
-          var ac = document.querySelector("#view-passjoin .pj-actions"); if (ac) ac.hidden = true;
           setScreen("page");
         });
       }).catch(function () { je.err.textContent = "Could not reach the game server."; je.err.hidden = false; });

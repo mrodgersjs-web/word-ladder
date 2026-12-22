@@ -636,4 +636,42 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(html.includes('id="s-story-png"'), "missing 9:16 Story PNG export button in share sheet");
     assert.ok(html.includes("Play Today's Daily · Start Streak"), "missing post-challenge Daily streak hook");
   });
+
+  it("wires 1-tap WhatsApp invite on Pass the Ladder two-device host wait, mobile view-mode fix, WebView fallback, and Kids COPPA isolation", () => {
+    const rt = createRungarooViralRuntime(createMemoryStorage());
+    const emitted: Array<{ name: string; params: Record<string, string | number> }> = [];
+    const sink = (name: string, params: Record<string, string | number>) => {
+      emitted.push({ name, params });
+    };
+
+    const recorded = rt.recordEvent("classic", "whatsapp_share_clicked", 0, "whatsapp", {
+      campaignTag: "pass_the_ladder",
+      analyticsConsent: true,
+    });
+    assert.equal(recorded, true);
+    assert.equal(rt.flushTelemetry(sink, "classic", true), 1);
+    assert.equal(emitted[0]?.name, "viral_whatsapp_share");
+    assert.equal(emitted[0]?.params.campaign_tag, "pass_the_ladder");
+
+    // Kids mode must strictly reject Pass the Ladder WhatsApp telemetry
+    const kidsRt = createRungarooViralRuntime(createMemoryStorage());
+    assert.equal(
+      kidsRt.recordEvent("kids", "whatsapp_share_clicked", 0, "whatsapp", {
+        campaignTag: "pass_the_ladder",
+        analyticsConsent: true,
+      }),
+      false,
+    );
+    assert.equal(kidsRt.getPendingTelemetryCount(), 0);
+
+    const root = path.resolve(import.meta.dirname, "..");
+    const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    assert.ok(html.includes('id="pass-wa-share"'), "missing desktop Pass the Ladder WhatsApp CTA");
+    assert.ok(html.includes('id="pass-wa-share-m"'), "missing mobile Pass the Ladder WhatsApp CTA");
+    assert.ok(html.includes('campaignTag: "pass_the_ladder"'), "missing pass_the_ladder telemetry campaignTag");
+    assert.ok(html.includes('setPassJoinViewMode("wait")'), "missing mobile host-wait view-mode toggle");
+    assert.ok(html.includes('setPassJoinViewMode("join")'), "missing mobile guest-join view-mode toggle");
+    assert.ok(html.includes('setPassJoinViewMode("declined")'), "missing mobile declined view-mode toggle");
+    assert.ok(html.includes('err.name === "AbortError"'), "missing passCopy mobile WebView navigator.share fallback");
+  });
 });
