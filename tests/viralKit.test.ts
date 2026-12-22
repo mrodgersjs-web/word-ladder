@@ -13,6 +13,8 @@ import {
   computeSafeToastRect,
   createChallengePayload,
   createMemoryStorage,
+  INDIA_PUZZLES_28,
+  findIndiaPuzzle,
   createRungarooViralRuntime,
   decodeChallengeToken,
   deriveSaltedRefCode,
@@ -379,6 +381,29 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
       assert.ok(api && typeof api.buildWhatsAppShare === "function");
       const smokeWa = api.buildWhatsAppShare(CLASSIC_WIN);
       assert.ok(smokeWa.href.startsWith("https://wa.me/?text="));
+    }
+  });
+
+  it("resolves all 28 dictionary-verified India puzzles via ?c=&ref= in Classic mode and hard-blocks Kids mode", () => {
+    assert.equal(INDIA_PUZZLES_28.length, 28);
+    const fourL = INDIA_PUZZLES_28.filter((p) => p.wordLength === 4).length;
+    const fiveL = INDIA_PUZZLES_28.filter((p) => p.wordLength === 5).length;
+    assert.equal(fourL, 17);
+    assert.equal(fiveL, 11);
+
+    for (const p of INDIA_PUZZLES_28) {
+      assert.equal(findIndiaPuzzle(p.slug)?.id, p.id);
+      const url = `https://www.rungaroo.com/?c=${p.slug}&ref=wa_india_d${p.day}`;
+      const classic = parseLandingChallengeInfo(url, "classic");
+      assert.equal(classic.hasChallenge, true);
+      assert.equal(classic.startWord, p.startWord);
+      assert.equal(classic.targetWord, p.targetWord);
+      assert.equal(classic.challengerPar, p.par);
+      assert.equal(classic.wordLength, p.wordLength);
+
+      const kids = parseLandingChallengeInfo(url, "kids");
+      assert.equal(kids.hasChallenge, false);
+      assert.equal(kids.refCode, null);
     }
   });
 });

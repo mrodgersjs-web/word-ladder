@@ -19,6 +19,7 @@ const MANIFEST_FILE = path.join(ROOT, "manifest.json");
 
 const MODULE_ORDER = [
   "types.ts",
+  "indiaPuzzles.ts",
   "pathFingerprint.ts",
   "challengeInvite.ts",
   "referralTracker.ts",

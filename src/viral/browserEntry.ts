@@ -8,6 +8,12 @@ import {
   compareChallengeAttempt,
   parseLandingChallengeInfo,
 } from "./challengeInvite.ts";
+import {
+  INDIA_PUZZLES_28,
+  findIndiaPuzzle,
+  getTodayIndiaPuzzle,
+  type IndiaPuzzleEntry,
+} from "./indiaPuzzles.ts";
 import { computeSafeToastRect, formatBadgeProgress } from "./mobileLayoutGuard.ts";
 import { assertSpoilerFree, buildPathFingerprint } from "./pathFingerprint.ts";
 import { createSafeBrowserStorage, ReferralTracker } from "./referralTracker.ts";
@@ -67,6 +73,9 @@ export interface RungarooViralRuntime {
   formatBadgeProgress: typeof formatBadgeProgress;
   computeSafeToastRect: typeof computeSafeToastRect;
   formatDuration: typeof formatDuration;
+  indiaPuzzles: readonly IndiaPuzzleEntry[];
+  getIndiaPuzzle: typeof findIndiaPuzzle;
+  getTodayIndiaPuzzle: typeof getTodayIndiaPuzzle;
 }
 
 export function createRungarooViralRuntime(
@@ -203,6 +212,9 @@ export function createRungarooViralRuntime(
     formatBadgeProgress,
     computeSafeToastRect,
     formatDuration,
+    indiaPuzzles: INDIA_PUZZLES_28,
+    getIndiaPuzzle: findIndiaPuzzle,
+    getTodayIndiaPuzzle,
   };
 }
 

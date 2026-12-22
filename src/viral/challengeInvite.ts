@@ -4,6 +4,7 @@
  * Strict Kids-mode COPPA isolation: zero referral codes or UTM tags in Kids mode.
  */
 
+import { findIndiaPuzzle } from "./indiaPuzzles.ts";
 import { buildPathFingerprint, fnv1aHex } from "./pathFingerprint.ts";
 import type {
   ChallengeComparison,
@@ -353,34 +354,43 @@ export function parseLandingChallengeInfo(
     const rungs = Number.isInteger(rawRungs) && rawRungs >= 1 && rawRungs <= 20 ? rawRungs : null;
     const par = Number.isInteger(rawPar) && rawPar >= 1 && rawPar <= 20 ? rawPar : null;
 
+    const indiaPuz = findIndiaPuzzle(parsed.campaignTag);
     const tagMatch = parsed.campaignTag
       ? parsed.campaignTag.match(/_([a-z]{4,5})_([a-z]{4,5})$/i)
       : null;
-    const sWord = tagMatch?.[1]?.toUpperCase() ?? null;
-    const tWord = tagMatch?.[2]?.toUpperCase() ?? null;
+    const sWord = indiaPuz?.startWord ?? tagMatch?.[1]?.toUpperCase() ?? null;
+    const tWord = indiaPuz?.targetWord ?? tagMatch?.[2]?.toUpperCase() ?? null;
+    const resolvedPar = par ?? indiaPuz?.par ?? null;
     const wLen =
-      sWord && tWord && sWord.length === tWord.length && (sWord.length === 4 || sWord.length === 5)
+      indiaPuz?.wordLength ??
+      (sWord && tWord && sWord.length === tWord.length && (sWord.length === 4 || sWord.length === 5)
         ? (sWord.length as LadderLength)
-        : null;
+        : null);
 
     const targetLabel = rungs
-      ? `Beat friend's ${rungs} rungs${par ? ` (par ${par})` : ""}`
-      : sWord && tWord
-        ? `Solve ${sWord} → ${tWord} on today's ladder`
-        : "A friend invited you to beat today's ladder!";
+      ? `Beat friend's ${rungs} rungs${resolvedPar ? ` (par ${resolvedPar})` : ""}`
+      : indiaPuz
+        ? `${indiaPuz.cityBattle}: ${indiaPuz.startWord} → ${indiaPuz.targetWord} (Par ${indiaPuz.par})`
+        : sWord && tWord
+          ? `Solve ${sWord} → ${tWord} on today's ladder`
+          : "A friend invited you to beat today's ladder!";
 
     return {
       ...empty,
       hasChallenge: true,
       isSigned: false,
-      bannerKicker: "Friend Challenge",
+      bannerKicker: indiaPuz ? `India Challenge · Day ${indiaPuz.day}` : "Friend Challenge",
       bannerText: targetLabel,
-      hudTargetText: rungs ? `Beat friend: ${rungs} rungs` : "Friend invite active",
+      hudTargetText: rungs
+        ? `Beat friend: ${rungs} rungs`
+        : indiaPuz
+          ? `${indiaPuz.startWord} → ${indiaPuz.targetWord} · Par ${indiaPuz.par}`
+          : "Friend invite active",
       startWord: sWord,
       targetWord: tWord,
       wordLength: wLen,
       challengerMoves: rungs,
-      challengerPar: par,
+      challengerPar: resolvedPar,
       refCode: safeRef,
       utmSource: safeUtm,
     };
