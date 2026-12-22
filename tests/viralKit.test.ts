@@ -406,4 +406,48 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
       assert.equal(kids.refCode, null);
     }
   });
+
+  it("reconciles RW-1215m Pass the Ladder with viral kit and validates all 28 India puzzles in live WLEngine", () => {
+    const html = fs.readFileSync(path.resolve(import.meta.dirname, "..", "index.html"), "utf8");
+    assert.ok(html.includes('<link rel="canonical" href="https://www.rungaroo.com/">'));
+    assert.ok(html.includes('<link rel="manifest" href="/manifest.json">'));
+    assert.ok(html.includes('<script src="viral.js"></script>'));
+    assert.ok(html.includes('PASS_API = "https://play.rungaroo.com"'));
+    assert.ok(html.includes('id="rotate-lock"'));
+    assert.ok(html.includes('body[data-mscreen="game"] .ga-consent{display:none}'));
+
+    const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "");
+    const dictScript = scripts.find((s) => s.includes("WL_KDEF") || s.includes("v4Extra"));
+    const engScript = scripts.find((s) => s.includes("window.WLEngine"));
+    assert.ok(dictScript && engScript);
+
+    const fakeWindow: Record<string, unknown> = {
+      location: { href: "https://www.rungaroo.com/", hash: "", search: "" },
+      localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    };
+    const sandbox = {
+      window: fakeWindow,
+      globalThis: fakeWindow,
+      localStorage: fakeWindow.localStorage,
+      location: fakeWindow.location,
+      Date, Math, Set, Map, Array, Object, String, Number, Boolean, RegExp, JSON, parseInt, parseFloat, isNaN, isFinite,
+    };
+    vm.runInNewContext(dictScript, sandbox);
+    vm.runInNewContext(engScript, sandbox);
+
+    const engine = fakeWindow.WLEngine as {
+      build: string;
+      isValid: (w: string, len: number) => boolean;
+      rungoPath: (s: string, t: string, len: number) => string[] | null;
+    };
+    assert.equal(engine.build, "RW-1215m");
+    for (const p of INDIA_PUZZLES_28) {
+      const s = p.startWord.toLowerCase();
+      const t = p.targetWord.toLowerCase();
+      assert.equal(engine.isValid(s, p.wordLength), true, `${p.id} start ${s}`);
+      assert.equal(engine.isValid(t, p.wordLength), true, `${p.id} target ${t}`);
+      const rungo = engine.rungoPath(s, t, p.wordLength);
+      assert.ok(rungo && rungo.length - 1 <= p.par, `${p.id} rungo path missing or > par`);
+    }
+  });
 });
