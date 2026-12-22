@@ -3682,19 +3682,23 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
 
     var st = E.st(), today = E.ds(now), hist = (st.history || {})[today] || {};
     var wOk = hist.w && hist.w.ok, mOk = hist.m && hist.m.ok;
+    var indiaPuz = window.RungarooViral ? window.RungarooViral.getTodayIndiaPuzzle(now) : null;
+    var inOk = !!(indiaPuz && window.RungarooViral.isIndiaDailySolved("classic", indiaPuz.slug, now));
 
     stage.innerHTML =
       '<div class="rowline slots">' +
         '<div class="seg" role="group" aria-label="Daily ladders">' +
           '<button id="slot-w" aria-pressed="' + (ui.slot === "w") + '">Daily 4</button>' +
           '<button id="slot-m" aria-pressed="' + (ui.slot === "m") + '">Daily 5</button>' +
+          (indiaPuz ? '<button id="slot-in" aria-pressed="false">India Bonus</button>' : "") +
         "</div>" +
-        '<span class="slots-note">' + (wOk ? "4 solved" : "4 open") + " · " + (mOk ? "5 solved" : "5 open") + "</span>" +
+        '<span class="slots-note">' + (wOk ? "4 solved" : "4 open") + " · " + (mOk ? "5 solved" : "5 open") + (indiaPuz ? (" · " + (inOk ? "India solved" : "India open")) : "") + "</span>" +
       "</div>" +
       '<div id="daily-board"></div>';
 
     $("slot-w").addEventListener("click", function () { ui.slot = "w"; renderDaily(); });
     $("slot-m").addEventListener("click", function () { ui.slot = "m"; renderDaily(); });
+    if ($("slot-in")) $("slot-in").addEventListener("click", function () { openIndiaDaily(); });
 
     var g = new G({ len: activeLen, idx: idx, mode: "daily", slot: ui.slot === "w" ? "w" : "m", key: E.dailyKey(activeLen, idx), challengeTarget: matchingChallengeTarget(puz[0], puz[1], activeLen) });
     g.mount($("daily-board"));
@@ -5178,9 +5182,16 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       '<div class="rg-ch-copied" id="rg-l-ch-copied" hidden></div>';
     }
     html += '<div class="rungo-reveal"><button class="btn ghost" id="l-rungo">See the RUNGO</button><div id="l-rungo-path" hidden></div></div>';
+    var sLose = E.st();
+    var loseHist = (sLose && sLose.history && sLose.history[E.ds(new Date())]) || {};
+    var activeLoseCh = ui.activeChallenge || ui.inboundChallenge;
+    var loseToDaily4 = !kidMode && g.o.mode === "practice" && !!(activeLoseCh && activeLoseCh.hasChallenge) && !(loseHist.w && loseHist.w.ok);
+    var loseToDaily5 = !kidMode && g.o.mode === "practice" && !!(activeLoseCh && activeLoseCh.hasChallenge) && !loseToDaily4 && !(loseHist.m && loseHist.m.ok);
+    var loseDailyLabel = loseToDaily4 ? "Play Today's Daily · Start Streak" : (loseToDaily5 ? "Play Daily 5 · Keep Climbing" : "");
     html += '<div class="modal-actions">' +
       '<button class="btn ghost" id="l-back">Close</button>' +
-      '<button class="btn" id="l-share">' + (!kidMode && wa ? "More share" : "Share") + "</button></div>";
+      '<button class="btn' + (loseDailyLabel ? " ghost" : "") + '" id="l-share">' + (!kidMode && wa ? "More share" : "Share") + "</button>" +
+      (loseDailyLabel ? '<button class="btn" id="l-daily-next">' + loseDailyLabel + "</button>" : "") + "</div>";
     openModal(html);
     if ($("l-wa-share")) {
       $("l-wa-share").addEventListener("click", function () {
@@ -5212,6 +5223,13 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     }
     $("l-back").addEventListener("click", closeModal);
     $("l-share").addEventListener("click", function () { openShare(g); });
+    if ($("l-daily-next")) {
+      $("l-daily-next").addEventListener("click", function () {
+        closeModal();
+        if (loseToDaily4) { if (isPhone()) { openDaily("w"); } else { ui.slot = "w"; switchTab("daily"); } return; }
+        if (loseToDaily5) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; switchTab("daily"); } return; }
+      });
+    }
     if ($("l-rungo")) $("l-rungo").addEventListener("click", function () { revealRungo(g, $("l-rungo"), $("l-rungo-path")); });
 
   };
@@ -5281,10 +5299,42 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     ];
     helpPage("Help Center", '<dl class="how short">' + f.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>");
   }
+  function showPrivacy() {
+    var k = kid();
+    if (k) {
+      helpPage("Privacy & Kids Safety",
+        '<p class="lede">Kids mode never loads ads, Google Analytics, Microsoft Clarity, Cloudflare Web Analytics, or referral trackers.</p>' +
+        '<p class="lede">Your progress stays only on this device in local storage. Questions: <a href="' + helpMail("contact") + '">' + FEEDBACK + "</a>.</p>");
+      return;
+    }
+    var cur = gaConsent();
+    var statusLabel = cur === "yes" ? "Accepted (Classic analytics on)" : (cur === "no" ? "Declined (analytics off)" : "Not chosen yet (analytics off)");
+    openModal('<h2>Privacy &amp; Cookies</h2><div class="help-body">' +
+      '<p class="lede">Progress saves locally on your device with zero login. Classic mode loads Google Analytics, Microsoft Clarity, and Cloudflare Web Analytics only if you accept below. Kids mode never loads analytics or referral tags.</p>' +
+      '<p class="lede"><strong>Current setting:</strong> <span id="priv-status">' + statusLabel + '</span></p>' +
+      '<div class="rowline" style="margin:10px 0"><button type="button" class="btn ghost sm" id="priv-decline">Decline Analytics</button><button type="button" class="btn sm" id="priv-accept">Accept Analytics</button></div>' +
+      '<p class="lede">Contact: <a href="' + helpMail("contact") + '">' + FEEDBACK + "</a></p>" +
+      '</div><div class="modal-actions"><button class="btn ghost" id="hp-back">Back</button><button class="btn" id="hp-close">Close</button></div>');
+    $("hp-back").addEventListener("click", showHelpMenu);
+    $("hp-close").addEventListener("click", closeModal);
+    $("priv-accept").addEventListener("click", function () {
+      try { localStorage.setItem("wl_ga_consent", "yes"); } catch (x) {}
+      gaSync();
+      if ($("priv-status")) $("priv-status").textContent = "Accepted (Classic analytics on)";
+      H.toast("Analytics accepted for Classic mode.", 1800);
+    });
+    $("priv-decline").addEventListener("click", function () {
+      try { localStorage.setItem("wl_ga_consent", "no"); } catch (x) {}
+      gaSync();
+      if ($("priv-status")) $("priv-status").textContent = "Declined (analytics off)";
+      H.toast("Analytics disabled and cleared.", 1800);
+    });
+  }
   function showHelpMenu() {
     var items = [
       ["how", "How to Play", ""], ["tips", "Tips and Tricks", "›"], ["gloss", "Glossary", "›"],
-      ["faq", "Help Center", "›"], ["feedback", "Send Feedback", "↗"], ["contact", "Contact Us", "↗"]
+      ["faq", "Help Center", "›"], ["privacy", kid() ? "Privacy & Kids Safety" : "Privacy & Cookies", "›"],
+      ["feedback", "Send Feedback", "↗"], ["contact", "Contact Us", "↗"]
     ];
     openModal('<h2>Help</h2><div class="help-menu">' + items.map(function (it) {
       var tag = (it[0] === "feedback" || it[0] === "contact") ? 'a href="' + helpMail(it[0]) + '"' : 'button';
@@ -5294,7 +5344,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     Array.prototype.forEach.call(document.querySelectorAll("#modal .hm-item"), function (el) {
       var h = el.getAttribute("data-h");
       if (h === "feedback" || h === "contact") { el.addEventListener("click", function () { setTimeout(closeModal, 300); }); return; }
-      el.addEventListener("click", function () { ({ how: showHelp, tips: showTips, gloss: showGlossary, faq: showFaq })[h](); });
+      el.addEventListener("click", function () { ({ how: showHelp, tips: showTips, gloss: showGlossary, faq: showFaq, privacy: showPrivacy })[h](); });
     });
   }
   UI.showHelpMenu = showHelpMenu;
@@ -5777,9 +5827,20 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     })(window, document, "clarity", "script", CLARITY_ID);
     window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
   }
+  // ---------- Cloudflare Web Analytics: Classic mode only, after consent. Kids never loads it. ----------
+  var CF_BEACON_TOKEN = "37d9d6e6937046a7a944d0084d018f09", cfLoaded = false;
+  function cfLoad() {
+    if (cfLoaded || kid()) return;
+    cfLoaded = true;
+    var s = document.createElement("script");
+    s.defer = true;
+    s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    s.setAttribute("data-cf-beacon", JSON.stringify({ token: CF_BEACON_TOKEN }));
+    document.body.appendChild(s);
+  }
   function gaSync() {
     var want = !kid() && gaConsent() === "yes";
-    if (want) { gaLoad(); clarityLoad(); if (window.clarity) window.clarity("start"); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; if (window.RungarooViral) window.RungarooViral.flushTelemetry(gaEvent, "classic", true); }
+    if (want) { gaLoad(); clarityLoad(); cfLoad(); if (window.clarity) window.clarity("start"); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; if (window.RungarooViral) window.RungarooViral.flushTelemetry(gaEvent, "classic", true); }
     else { window["ga-disable-" + GA_ID] = true; gaOn = false; if (clLoaded && window.clarity) window.clarity("stop"); if (window.RungarooViral && (kid() || gaConsent() === "no")) window.RungarooViral.clearTelemetry(); }
     var bar = $("ga-consent");
     if (bar) bar.hidden = kid() || !!gaConsent();
@@ -5790,7 +5851,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var bar = document.createElement("div");
     bar.id = "ga-consent"; bar.className = "ga-consent"; bar.hidden = true;
     bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Cookie consent");
-    bar.innerHTML = '<p>We use Google Analytics and Microsoft Clarity cookies in Classic mode to see how the game is used. Kids mode never uses them.</p>' +
+    bar.innerHTML = '<p>We use Google Analytics, Microsoft Clarity, and Cloudflare Web Analytics in Classic mode to improve the game. Kids mode never uses them.</p>' +
       '<div class="ga-btns"><button class="btn ghost sm" id="ga-no">Decline</button><button class="btn sm" id="ga-yes">Accept</button></div>';
     document.body.appendChild(bar);
     $("ga-yes").addEventListener("click", function () { try { localStorage.setItem("wl_ga_consent", "yes"); } catch (x) {} gaSync(); });
@@ -5988,7 +6049,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   else { boot(); watchBuild(); }
 })();
 </script>
-<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "37d9d6e6937046a7a944d0084d018f09"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics loads dynamically in gaSync() ONLY for consented Classic visits (COPPA Kids isolation) -->
 <div id="launch-cd" hidden role="dialog" aria-label="Rungaroo launches soon"><div class="lcd-in">
 <div class="lcd-logo">RUNGAROO<sup>™</sup></div>
 <p class="lcd-kick">A new daily word ladder</p>

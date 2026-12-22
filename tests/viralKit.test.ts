@@ -729,4 +729,32 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(html.includes('id="fr-wa-challenge"'), "missing Friends 1-tap WhatsApp Challenge CTA");
     assert.ok(html.includes('campaignTag: "friends_wa_invite"'), "missing friends_wa_invite telemetry tag");
   });
+
+  it("gates Cloudflare Web Analytics behind Classic consent (Kids COPPA compliance), adds Privacy & Cookies revocation, desktop India Bonus switcher, and lose-screen Daily streak conversion", () => {
+    const root = path.resolve(import.meta.dirname, "..");
+    const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+    // 1. Zero static Cloudflare beacon script tags in HTML; only dynamic cfLoad() inside Classic-only gaSync()
+    assert.equal(
+      /<script[^>]+cloudflareinsights\.com\/beacon\.min\.js/i.test(html),
+      false,
+      "static Cloudflare Insights <script> must be removed for Kids COPPA isolation",
+    );
+    assert.ok(html.includes("function cfLoad()"), "missing consent-gated cfLoad()");
+    assert.ok(html.includes("if (cfLoaded || kid()) return;"), "cfLoad() must hard-block Kids mode");
+    assert.ok(html.includes("gaLoad(); clarityLoad(); cfLoad();"), "gaSync() must invoke cfLoad() only when Classic consented");
+
+    // 2. In-app Privacy & Cookies revocation modal in Help menu
+    assert.ok(html.includes("function showPrivacy()"), "missing showPrivacy() modal");
+    assert.ok(html.includes('id="priv-accept"') && html.includes('id="priv-decline"'), "missing consent accept/decline revocation controls");
+    assert.ok(html.includes('["privacy", kid() ? "Privacy & Kids Safety" : "Privacy & Cookies"'), "missing Privacy entry in Help menu");
+
+    // 3. Desktop Daily tab India Bonus switcher (#slot-in)
+    assert.ok(html.includes('id="slot-in"'), "missing desktop Daily tab India Bonus switcher");
+    assert.ok(html.includes('if ($("slot-in")) $("slot-in").addEventListener("click"'), "missing #slot-in click wiring");
+
+    // 4. Stumped Reel/Challenge Lose-screen Daily streak conversion CTA (#l-daily-next)
+    assert.ok(html.includes('id="l-daily-next"'), "missing Lose-screen Daily streak conversion CTA");
+    assert.ok(html.includes("loseToDaily4") && html.includes("loseToDaily5"), "missing loseToDaily4/loseToDaily5 state guards");
+  });
 });
