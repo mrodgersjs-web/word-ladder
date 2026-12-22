@@ -1,5 +1,4 @@
 export * from "./types.ts";
-export * from "./indiaPuzzles.ts";
 export * from "./pathFingerprint.ts";
 export * from "./challengeInvite.ts";
 export * from "./referralTracker.ts";

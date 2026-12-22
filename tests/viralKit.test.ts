@@ -13,8 +13,6 @@ import {
   computeSafeToastRect,
   createChallengePayload,
   createMemoryStorage,
-  INDIA_PUZZLES_28,
-  findIndiaPuzzle,
   createRungarooViralRuntime,
   decodeChallengeToken,
   deriveSaltedRefCode,
@@ -183,7 +181,7 @@ describe("?ref= Salted Attribution & Friend Challenge Deep Links", () => {
     const tampered = encodeChallengeToken({ ...payload, mv: 1 });
     assert.equal(decodeChallengeToken(tampered).ok, false);
 
-    // Campaign / India Reel ?c=in_d01_cold_warm&ref=wa_bengaluru_d01 fallback
+    // Campaign links already shared, such as ?c=in_d01_cold_warm, still open their ladder
     const indiaUrl = "https://www.rungaroo.com/?c=in_d01_cold_warm&ref=wa_bengaluru_d01&rungs=4&par=4";
     const indiaLanding = parseLandingChallengeInfo(indiaUrl, "classic");
     assert.equal(indiaLanding.hasChallenge, true);
@@ -386,30 +384,7 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     }
   });
 
-  it("resolves all 28 dictionary-verified India puzzles via ?c=&ref= in Classic mode and hard-blocks Kids mode", () => {
-    assert.equal(INDIA_PUZZLES_28.length, 28);
-    const fourL = INDIA_PUZZLES_28.filter((p) => p.wordLength === 4).length;
-    const fiveL = INDIA_PUZZLES_28.filter((p) => p.wordLength === 5).length;
-    assert.equal(fourL, 17);
-    assert.equal(fiveL, 11);
-
-    for (const p of INDIA_PUZZLES_28) {
-      assert.equal(findIndiaPuzzle(p.slug)?.id, p.id);
-      const url = `https://www.rungaroo.com/?c=${p.slug}&ref=wa_india_d${p.day}`;
-      const classic = parseLandingChallengeInfo(url, "classic");
-      assert.equal(classic.hasChallenge, true);
-      assert.equal(classic.startWord, p.startWord);
-      assert.equal(classic.targetWord, p.targetWord);
-      assert.equal(classic.challengerPar, p.par);
-      assert.equal(classic.wordLength, p.wordLength);
-
-      const kids = parseLandingChallengeInfo(url, "kids");
-      assert.equal(kids.hasChallenge, false);
-      assert.equal(kids.refCode, null);
-    }
-  });
-
-  it("reconciles RW-1216c Friends + Pass the Ladder (pinned START->GOAL banner, backtracking, mode sync) with viral kit and validates all 28 India puzzles in live WLEngine", () => {
+  it("reconciles RW-1216c Friends + Pass the Ladder (pinned START->GOAL banner, backtracking, mode sync) with viral kit", () => {
     const html = fs.readFileSync(path.resolve(import.meta.dirname, "..", "index.html"), "utf8");
     assert.ok(html.includes('<link rel="canonical" href="https://www.rungaroo.com/">'));
     assert.ok(html.includes('<link rel="manifest" href="/manifest.json">'));
@@ -462,15 +437,7 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
       isValid: (w: string, len: number) => boolean;
       rungoPath: (s: string, t: string, len: number) => string[] | null;
     };
-    assert.equal(engine.build, "RW-1216c");
-    for (const p of INDIA_PUZZLES_28) {
-      const s = p.startWord.toLowerCase();
-      const t = p.targetWord.toLowerCase();
-      assert.equal(engine.isValid(s, p.wordLength), true, `${p.id} start ${s}`);
-      assert.equal(engine.isValid(t, p.wordLength), true, `${p.id} target ${t}`);
-      const rungo = engine.rungoPath(s, t, p.wordLength);
-      assert.ok(rungo && rungo.length - 1 <= p.par, `${p.id} rungo path missing or > par`);
-    }
+    assert.equal(engine.build, "RW-1216d");
   });
 
   it("infers Reel/Creator/WhatsApp channels, buffers & flushes Classic-only GA4 telemetry, enforces Kids COPPA block, and ships valid Android PWA icons", () => {
@@ -692,37 +659,8 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(html.includes('err.name === "AbortError"'), "missing passCopy mobile WebView navigator.share fallback");
   });
 
-  it("wires in-app India Bonus daily challenge, IST completion persistence, post-Daily-5 hook, Friends WhatsApp invite CTA, and Kids COPPA isolation", () => {
-    const store = createMemoryStorage();
-    const rt = createRungarooViralRuntime(store);
-    const fixedNow = new Date("2026-12-22T14:00:00Z"); // 19:30 IST
-    const nextDayIst = new Date("2026-12-23T14:00:00Z");
-    const todayPuz = rt.getTodayIndiaPuzzle(fixedNow);
-
-    // Classic IST completion persistence resets cleanly on next IST day
-    assert.equal(rt.isIndiaDailySolved("classic", todayPuz.slug, fixedNow), false);
-    assert.equal(rt.markIndiaDailySolved("classic", todayPuz.slug, fixedNow), true);
-    assert.equal(rt.isIndiaDailySolved("classic", todayPuz.slug, fixedNow), true);
-    assert.equal(rt.isIndiaDailySolved("classic", todayPuz.slug, nextDayIst), false);
-
-    // Classic WhatsApp invite carries ?c=<slug>&ref=...&utm_source=whatsapp&utm_medium=friends_invite
-    const inv = rt.buildIndiaDailyInvite("classic", fixedNow, "https://www.rungaroo.com/");
-    assert.ok(inv !== null);
-    assert.equal(inv!.puzzle.slug, todayPuz.slug);
-    assert.ok(inv!.url.includes(`c=${todayPuz.slug}`));
-    assert.ok(inv!.url.includes("ref="));
-    assert.ok(inv!.url.includes("utm_source=whatsapp"));
-    assert.ok(inv!.url.includes("utm_medium=friends_invite"));
-    assert.ok(inv!.href.startsWith("https://wa.me/?text="));
-    assert.ok(inv!.text.includes(`${todayPuz.startWord} → ${todayPuz.targetWord}`));
-
-    // Kids mode strictly blocks India daily persistence and WhatsApp invites
-    const kidsStore = createMemoryStorage();
-    const kidsRt = createRungarooViralRuntime(kidsStore);
-    assert.equal(kidsRt.markIndiaDailySolved("kids", todayPuz.slug, fixedNow), false);
-    assert.equal(kidsRt.isIndiaDailySolved("kids", todayPuz.slug, fixedNow), false);
-    assert.equal(kidsRt.buildIndiaDailyInvite("kids", fixedNow, "https://www.rungaroo.com/"), null);
-    assert.equal(kidsStore.getItem("rungaroo_india_daily_v1"), null);
+  it("keeps the Friends WhatsApp invite and leaves out India Bonus, free play and the install button", () => {
+    const rt = createRungarooViralRuntime(createMemoryStorage());
 
     // Friends WhatsApp invite telemetry flushes in Classic and blocks in Kids
     const emitted: Array<{ name: string; params: Record<string, string | number> }> = [];
@@ -739,15 +677,14 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
 
     const root = path.resolve(import.meta.dirname, "..");
     const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-    assert.ok(html.includes('act: "india-daily"'), "missing India Bonus menu row");
-    assert.ok(html.includes("function openIndiaDaily()"), "missing openIndiaDaily launcher");
-    assert.ok(html.includes("markIndiaDailySolved"), "missing India Bonus solve persistence");
-    assert.ok(html.includes("Play India Bonus · "), "missing post-Daily-5 India Bonus Win CTA");
+    assert.ok(!/India Bonus|india-daily|IndiaPuzzle|IndiaDaily/.test(html), "India Bonus must stay removed");
+    assert.ok(!html.includes("m-pwa-install"), "install button must stay removed");
+    assert.ok(html.includes("oneOff: true"), "friend challenges must not lead into free play");
     assert.ok(html.includes('id="fr-wa-challenge"'), "missing Friends 1-tap WhatsApp Challenge CTA");
     assert.ok(html.includes('campaignTag: "friends_wa_invite"'), "missing friends_wa_invite telemetry tag");
   });
 
-  it("gates Cloudflare Web Analytics behind Classic consent (Kids COPPA compliance), adds Privacy & Cookies revocation, desktop India Bonus switcher, and lose-screen Daily streak conversion", () => {
+  it("gates Cloudflare Web Analytics behind Classic consent (Kids COPPA compliance), adds Privacy & Cookies revocation, and lose-screen Daily streak conversion", () => {
     const root = path.resolve(import.meta.dirname, "..");
     const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
@@ -766,16 +703,12 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(html.includes('id="priv-accept"') && html.includes('id="priv-decline"'), "missing consent accept/decline revocation controls");
     assert.ok(html.includes('["privacy", kid() ? "Privacy & Kids Safety" : "Privacy & Cookies"'), "missing Privacy entry in Help menu");
 
-    // 3. Desktop Daily tab India Bonus switcher (#slot-in)
-    assert.ok(html.includes('id="slot-in"'), "missing desktop Daily tab India Bonus switcher");
-    assert.ok(html.includes('if ($("slot-in")) $("slot-in").addEventListener("click"'), "missing #slot-in click wiring");
-
     // 4. Stumped Reel/Challenge Lose-screen Daily streak conversion CTA (#l-daily-next)
     assert.ok(html.includes('id="l-daily-next"'), "missing Lose-screen Daily streak conversion CTA");
     assert.ok(html.includes("loseToDaily4") && html.includes("loseToDaily5"), "missing loseToDaily4/loseToDaily5 state guards");
   });
 
-  it("prevents duplicate rungaroo.com URLs in native/X shares, wires share-sheet telemetry, completes 3-puzzle Daily funnel symmetry, and adds Classic-only Stats WhatsApp streak dare card", () => {
+  it("prevents duplicate rungaroo.com URLs in native/X shares, wires share-sheet telemetry, links Daily 4 and Daily 5 both ways, and adds Classic-only Stats WhatsApp streak dare card", () => {
     const root = path.resolve(import.meta.dirname, "..");
     const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
@@ -788,11 +721,11 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(html.includes('campaignTag: "share_sheet_copy"'), "missing share_sheet_copy telemetry tag");
     assert.ok(html.includes('recordShareSheetEvent(g, "native")') && html.includes('campaignTag: "share_sheet_" + shareId'), "missing share_sheet_native telemetry wiring");
 
-    // 2. Classic 3-puzzle Daily funnel symmetry (Daily 4 <-> Daily 5 -> India Bonus -> Done)
-    assert.ok(html.includes("daily4ToDaily5") && html.includes("daily5ToDaily4") && html.includes("dailyToIndia"), "missing symmetric 3-puzzle Daily funnel guards");
+    // 2. Classic Daily funnel (Daily 4 <-> Daily 5 -> Done)
+    assert.ok(html.includes("daily4ToDaily5") && html.includes("daily5ToDaily4"), "missing Daily funnel guards");
     assert.ok(html.includes('"Play the daily 4"'), "missing Daily 5 -> Daily 4 transition CTA");
 
-    // 3. Classic-only Stats WhatsApp streak & India dare card with Kids COPPA removal
+    // 3. Classic-only Stats WhatsApp streak dare card with Kids COPPA removal
     assert.ok(html.includes("function renderStatsViral()"), "missing renderStatsViral()");
     assert.ok(html.includes('id="st-wa-share"') && html.includes('id="st-copy-dare"'), "missing Stats WhatsApp streak dare CTAs");
     assert.ok(html.includes('campaignTag: "stats_wa_streak"'), "missing stats_wa_streak telemetry tag");

@@ -20,7 +20,6 @@ const SW_FILE = path.join(ROOT, "sw.js");
 
 const MODULE_ORDER = [
   "types.ts",
-  "indiaPuzzles.ts",
   "pathFingerprint.ts",
   "challengeInvite.ts",
   "referralTracker.ts",
