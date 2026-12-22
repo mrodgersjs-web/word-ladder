@@ -674,4 +674,59 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(html.includes('setPassJoinViewMode("declined")'), "missing mobile declined view-mode toggle");
     assert.ok(html.includes('err.name === "AbortError"'), "missing passCopy mobile WebView navigator.share fallback");
   });
+
+  it("wires in-app India Bonus daily challenge, IST completion persistence, post-Daily-5 hook, Friends WhatsApp invite CTA, and Kids COPPA isolation", () => {
+    const store = createMemoryStorage();
+    const rt = createRungarooViralRuntime(store);
+    const fixedNow = new Date("2026-12-22T14:00:00Z"); // 19:30 IST
+    const nextDayIst = new Date("2026-12-23T14:00:00Z");
+    const todayPuz = rt.getTodayIndiaPuzzle(fixedNow);
+
+    // Classic IST completion persistence resets cleanly on next IST day
+    assert.equal(rt.isIndiaDailySolved("classic", todayPuz.slug, fixedNow), false);
+    assert.equal(rt.markIndiaDailySolved("classic", todayPuz.slug, fixedNow), true);
+    assert.equal(rt.isIndiaDailySolved("classic", todayPuz.slug, fixedNow), true);
+    assert.equal(rt.isIndiaDailySolved("classic", todayPuz.slug, nextDayIst), false);
+
+    // Classic WhatsApp invite carries ?c=<slug>&ref=...&utm_source=whatsapp&utm_medium=friends_invite
+    const inv = rt.buildIndiaDailyInvite("classic", fixedNow, "https://www.rungaroo.com/");
+    assert.ok(inv !== null);
+    assert.equal(inv!.puzzle.slug, todayPuz.slug);
+    assert.ok(inv!.url.includes(`c=${todayPuz.slug}`));
+    assert.ok(inv!.url.includes("ref="));
+    assert.ok(inv!.url.includes("utm_source=whatsapp"));
+    assert.ok(inv!.url.includes("utm_medium=friends_invite"));
+    assert.ok(inv!.href.startsWith("https://wa.me/?text="));
+    assert.ok(inv!.text.includes(`${todayPuz.startWord} → ${todayPuz.targetWord}`));
+
+    // Kids mode strictly blocks India daily persistence and WhatsApp invites
+    const kidsStore = createMemoryStorage();
+    const kidsRt = createRungarooViralRuntime(kidsStore);
+    assert.equal(kidsRt.markIndiaDailySolved("kids", todayPuz.slug, fixedNow), false);
+    assert.equal(kidsRt.isIndiaDailySolved("kids", todayPuz.slug, fixedNow), false);
+    assert.equal(kidsRt.buildIndiaDailyInvite("kids", fixedNow, "https://www.rungaroo.com/"), null);
+    assert.equal(kidsStore.getItem("rungaroo_india_daily_v1"), null);
+
+    // Friends WhatsApp invite telemetry flushes in Classic and blocks in Kids
+    const emitted: Array<{ name: string; params: Record<string, string | number> }> = [];
+    assert.equal(
+      rt.recordEvent("classic", "whatsapp_share_clicked", 12, "whatsapp", {
+        campaignTag: "friends_wa_invite",
+        analyticsConsent: true,
+      }),
+      true,
+    );
+    assert.equal(rt.flushTelemetry((name, params) => emitted.push({ name, params }), "classic", true), 1);
+    assert.equal(emitted[0]?.name, "viral_whatsapp_share");
+    assert.equal(emitted[0]?.params.campaign_tag, "friends_wa_invite");
+
+    const root = path.resolve(import.meta.dirname, "..");
+    const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    assert.ok(html.includes('act: "india-daily"'), "missing India Bonus menu row");
+    assert.ok(html.includes("function openIndiaDaily()"), "missing openIndiaDaily launcher");
+    assert.ok(html.includes("markIndiaDailySolved"), "missing India Bonus solve persistence");
+    assert.ok(html.includes("Play India Bonus · "), "missing post-Daily-5 India Bonus Win CTA");
+    assert.ok(html.includes('id="fr-wa-challenge"'), "missing Friends 1-tap WhatsApp Challenge CTA");
+    assert.ok(html.includes('campaignTag: "friends_wa_invite"'), "missing friends_wa_invite telemetry tag");
+  });
 });

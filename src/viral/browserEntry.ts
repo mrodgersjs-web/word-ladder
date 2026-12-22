@@ -10,8 +10,11 @@ import {
 } from "./challengeInvite.ts";
 import {
   INDIA_PUZZLES_28,
+  buildIndiaChallengeWhatsAppInvite,
   findIndiaPuzzle,
+  getIstDateIso,
   getTodayIndiaPuzzle,
+  type IndiaDailyInvite,
   type IndiaPuzzleEntry,
 } from "./indiaPuzzles.ts";
 import { computeSafeToastRect, formatBadgeProgress } from "./mobileLayoutGuard.ts";
@@ -46,6 +49,7 @@ import type {
 } from "./types.ts";
 
 const MAX_TELEMETRY_BUFFER = 25;
+const INDIA_DAILY_STORAGE_KEY = "rungaroo_india_daily_v1";
 
 const TELEMETRY_EVENT_NAMES: Record<ReferralEventType, string> = {
   invite_created: "viral_invite_created",
@@ -132,6 +136,9 @@ export interface RungarooViralRuntime {
   indiaPuzzles: readonly IndiaPuzzleEntry[];
   getIndiaPuzzle: typeof findIndiaPuzzle;
   getTodayIndiaPuzzle: typeof getTodayIndiaPuzzle;
+  isIndiaDailySolved(mode: GameMode, slug: string, now?: Date): boolean;
+  markIndiaDailySolved(mode: GameMode, slug: string, now?: Date): boolean;
+  buildIndiaDailyInvite(mode: GameMode, now?: Date, baseUrl?: string): IndiaDailyInvite | null;
 }
 
 export function createRungarooViralRuntime(
@@ -342,6 +349,45 @@ export function createRungarooViralRuntime(
     indiaPuzzles: INDIA_PUZZLES_28,
     getIndiaPuzzle: findIndiaPuzzle,
     getTodayIndiaPuzzle,
+
+    isIndiaDailySolved(mode, slug, now = new Date()) {
+      if (mode === "kids" || !slug) return false;
+      try {
+        const raw = storage.getItem(INDIA_DAILY_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw) as Record<string, string>;
+        return parsed[slug] === getIstDateIso(now);
+      } catch {
+        return false;
+      }
+    },
+
+    markIndiaDailySolved(mode, slug, now = new Date()) {
+      if (mode === "kids" || !slug) return false;
+      try {
+        const raw = storage.getItem(INDIA_DAILY_STORAGE_KEY);
+        const parsed: Record<string, string> = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+        parsed[slug] = getIstDateIso(now);
+        const keys = Object.keys(parsed);
+        if (keys.length > 60) {
+          for (const k of keys.slice(0, keys.length - 60)) delete parsed[k];
+        }
+        storage.setItem(INDIA_DAILY_STORAGE_KEY, JSON.stringify(parsed));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    buildIndiaDailyInvite(mode, now = new Date(), baseUrl) {
+      if (mode === "kids") return null;
+      const puzzle = getTodayIndiaPuzzle(now);
+      const refCode = tracker.getOrCreateRefCode({
+        mode: "classic",
+        analyticsConsent: true,
+      });
+      return buildIndiaChallengeWhatsAppInvite(puzzle, refCode, baseUrl || defaultBaseUrl);
+    },
   };
 }
 

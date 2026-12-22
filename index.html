@@ -3552,7 +3552,10 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         if (E.isValid(sLow, len) && E.isValid(tLow, len)) {
           var shortest = E.rungoPath(sLow, tLow, len);
           var best = shortest ? shortest.length - 1 : Math.max(2, (ch.challengerPar || 5) - 1);
-          var customPuz = [sLow, tLow, "Friend Challenge", best];
+          var indiaMatch = (window.RungarooViral && (ch.indiaSlug || ch.campaignTag))
+            ? window.RungarooViral.getIndiaPuzzle(ch.indiaSlug || ch.campaignTag)
+            : null;
+          var customPuz = [sLow, tLow, ch.theme || (indiaMatch ? indiaMatch.theme : "Friend Challenge"), best];
           ui.pracLen = len;
           if (isPhone()) setScreen("game");
           var stage = $("practice-stage");
@@ -3562,6 +3565,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
             len: len, idx: idx, mode: "practice", puzzle: customPuz,
             key: "ch-" + sLow + "-" + tLow + "-" + (ch.challengerMoves || 0),
             challengeTarget: ch.hudTargetText,
+            indiaSlug: indiaMatch ? indiaMatch.slug : "",
             onNext: function () { startPractice(len, Math.floor(Math.random() * 100)); }
           });
           document.body.setAttribute("data-pass-join", "0");
@@ -3583,6 +3587,26 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       return;
     }
     if (isPhone()) openDaily("k"); else switchTab("daily");
+  }
+
+  function openIndiaDaily() {
+    if (kid() || !window.RungarooViral) return;
+    var p = window.RungarooViral.getTodayIndiaPuzzle();
+    if (!p) return;
+    openChallengeGame({
+      hasChallenge: true,
+      isSigned: false,
+      bannerKicker: "India Challenge · Day " + p.day,
+      bannerText: p.cityBattle + ": " + p.startWord + " → " + p.targetWord + " (Par " + p.par + ")",
+      hudTargetText: p.startWord + " → " + p.targetWord + " · Par " + p.par,
+      startWord: p.startWord,
+      targetWord: p.targetWord,
+      wordLength: p.wordLength,
+      challengerPar: p.par,
+      campaignTag: p.slug,
+      theme: p.theme,
+      indiaSlug: p.slug
+    });
   }
 
   var ICONS = {
@@ -4713,6 +4737,12 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       var p4 = E.pick(4, idx), p5 = E.pick(5, idx);
       daily.push({ act: "daily4", t: "Daily 4", pair: p4[0].toUpperCase() + " → " + p4[1].toUpperCase(), s: "No. " + E.puzzleNo(idx) + " · " + p4[2] + " · par " + E.parFor(p4, idx), ok: hist.w && hist.w.ok });
       daily.push({ act: "daily5", t: "Daily 5", pair: p5[0].toUpperCase() + " → " + p5[1].toUpperCase(), s: "No. " + E.puzzleNo(idx) + " · " + p5[2] + " · par " + E.parFor(p5, idx), ok: hist.m && hist.m.ok });
+      if (window.RungarooViral) {
+        var ip = window.RungarooViral.getTodayIndiaPuzzle(now);
+        if (ip) {
+          daily.push({ act: "india-daily", t: "India Bonus", pair: ip.startWord + " → " + ip.targetWord, s: "Day " + ip.day + " · " + ip.cityBattle + " · par " + ip.par, ok: window.RungarooViral.isIndiaDailySolved("classic", ip.slug, now) });
+        }
+      }
     }
     var firstOpen = -1;
     daily.forEach(function (r, i) { if (firstOpen < 0 && !r.ok) firstOpen = i; });
@@ -4972,6 +5002,9 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   UI.showWin = function (g, revisit) {
     refreshHeader();
     var kidMode = kid();
+    if (!kidMode && window.RungarooViral && g.o && g.o.indiaSlug) {
+      window.RungarooViral.markIndiaDailySolved("classic", g.o.indiaSlug);
+    }
     var s = E.st();
     var sk = livePersistedStreak();
     var words = [g.start].concat(g.moves);
@@ -5043,13 +5076,16 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     });
 
     var todayHist = (s && s.history && s.history[E.ds(new Date())]) || {};
+    var todayIndia = (!kidMode && window.RungarooViral) ? window.RungarooViral.getTodayIndiaPuzzle() : null;
     var challengeToDaily4 = !kidMode && g.o.mode === "practice" && !!(activeCh && activeCh.hasChallenge) && !(todayHist.w && todayHist.w.ok);
     var challengeToDaily5 = !kidMode && g.o.mode === "practice" && !!(activeCh && activeCh.hasChallenge) && !challengeToDaily4 && !(todayHist.m && todayHist.m.ok);
+    var daily5ToIndia = !kidMode && g.o.mode === "daily" && g.len === 5 && !!(todayIndia && !window.RungarooViral.isIndiaDailySolved("classic", todayIndia.slug));
     var nextLabel = g.o.pass ? (g.o.remote ? (g.o.remote.myIndex === 0 ? "Another ladder" : "Close") : "Another ladder")
       : (challengeToDaily4 ? "Play Today's Daily · Start Streak"
       : (challengeToDaily5 ? "Play Daily 5 · Keep Climbing"
       : (g.o.mode === "practice" ? (kidMode ? "Another ladder" : "Next ladder")
-      : (g.len === 4 && !kidMode ? "Play the daily 5" : "Done for today"))));
+      : (g.len === 4 && !kidMode ? "Play the daily 5"
+      : (daily5ToIndia ? "Play India Bonus · " + todayIndia.startWord + " → " + todayIndia.targetWord : "Done for today")))));
     html += '<div class="modal-actions rg-win-modal-actions">' +
       '<button class="btn ghost" id="m-close">Close</button>' +
       '<button class="btn ghost" id="m-share">' + (!kidMode && wa ? "More share" : "Share") + "</button>" +
@@ -5103,6 +5139,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         startPass(g.len); return; }
       if (challengeToDaily4) { if (isPhone()) { openDaily("w"); } else { ui.slot = "w"; switchTab("daily"); } return; }
       if (challengeToDaily5) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; switchTab("daily"); } return; }
+      if (daily5ToIndia) { openIndiaDaily(); return; }
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
       if (!kidMode && g.len === 4) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; renderDaily(); } return; }
       if (isPhone()) { openMenu(); return; }
@@ -5651,6 +5688,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       var b = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
       if (!b) return;
       var act = b.getAttribute("data-act");
+      if (act === "india-daily") { openIndiaDaily(); return; }
       if (act === "friends") { if (isPhone()) setScreen("page"); switchTab("friends"); return; }
       if (!isPhone()) {
         if (act === "daily" || act === "daily4") { ui.slot = "w"; switchTab("daily"); return; }
@@ -5871,11 +5909,18 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       '<div class="fr-acts"><button class="btn sm" data-finv="' + escName(f.fid) + '" data-fname="' + escName(f.name || "Friend") + '">Invite to play</button>' +
       '<button class="btn ghost sm" data-frem="' + escName(f.fid) + '" data-fname="' + escName(f.name || "Friend") + '">Remove</button></div></div>';
   }
+  function friendsWaInviteHtml() {
+    if (kid() || !window.RungarooViral) return "";
+    var inv = window.RungarooViral.buildIndiaDailyInvite("classic", new Date(), SHARE_URL);
+    if (!inv) return "";
+    return '<a class="rg-wa-btn" id="fr-wa-challenge" href="' + inv.href + '" target="_blank" rel="noopener noreferrer" style="margin-top:10px">' +
+      SHARE_ICONS.whatsapp + "<span>Challenge a Friend on WhatsApp</span></a>";
+  }
   function paintFriends() {
     var el = $("fr-body"); if (!el) return;
     if (kid()) { el.innerHTML = '<div class="card"><p class="lede" style="margin:0">Friends is part of Classic mode. Switch to Classic to see who you play Pass the Ladder with.</p></div>'; return; }
     if (!friendsData) {
-      el.innerHTML = friendsErr ? '<div class="card"><p class="lede" style="margin:0 0 10px">Could not reach the game server.</p><button class="btn sm" id="fr-retry">Try again</button></div>' : '<div class="card"><p class="lede" style="margin:0">Loading your friends…</p></div>';
+      el.innerHTML = friendsErr ? '<div class="card"><p class="lede" style="margin:0 0 10px">Could not reach the game server.</p><button class="btn sm" id="fr-retry">Try again</button>' + friendsWaInviteHtml() + '</div>' : '<div class="card"><p class="lede" style="margin:0">Loading your friends…</p></div>';
       return;
     }
     var F = friendsData.friends, IV = friendsData.invites, html = "";
@@ -5891,7 +5936,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         IV.map(function (iv) { return '<div class="fr-inv-row"><span><b>' + escName(iv.from) + "</b> invited you · " + (iv.len || 4) + ' letters</span><button class="btn sm" data-fjoin="' + escName(iv.id) + '">Join</button></div>'; }).join("") + "</div>";
     }
     if (!F.length) {
-      html += '<div class="card fr-empty"><h3 style="margin:0 0 6px">No friends yet</h3><p class="lede" style="margin:0 0 12px">Play Pass the Ladder on two devices. When you finish a game, your partner shows up here with your streak and scores.</p><button class="btn sm" id="fr-start">Start a two-device game</button></div>';
+      html += '<div class="card fr-empty"><h3 style="margin:0 0 6px">No friends yet</h3><p class="lede" style="margin:0 0 12px">Play Pass the Ladder on two devices. When you finish a game, your partner shows up here with your streak and scores.</p><button class="btn sm" id="fr-start">Start a two-device game</button>' + friendsWaInviteHtml() + '</div>';
     } else html += F.map(friendCard).join("");
     html += '<p class="note-line fr-foot">Your friends list belongs to <b>' + escName(E.profile().name || "You") + "</b> on this device. Moving to a new phone? The backup code in Settings carries it over.</p>";
     el.innerHTML = html;
@@ -5905,8 +5950,17 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     createRemoteGame({ fid: fid, name: name, myName: me });
   }
   document.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest ? e.target.closest("[data-finv],[data-frem],[data-fjoin],#fr-retry,#fr-start") : null;
+    var t = e.target && e.target.closest ? e.target.closest("[data-finv],[data-frem],[data-fjoin],#fr-retry,#fr-start,#fr-wa-challenge") : null;
     if (!t || !t.closest("#view-friends")) return;
+    if (t.id === "fr-wa-challenge") {
+      if (window.RungarooViral && !kid()) {
+        window.RungarooViral.recordEvent("classic", "whatsapp_share_clicked", E.puzzleNo(E.dayIndex(new Date())), "whatsapp", {
+          campaignTag: "friends_wa_invite"
+        });
+      }
+      H.toast("WhatsApp invite ready!", 1800);
+      return;
+    }
     if (t.id === "fr-retry") { friendsErr = false; renderFriends(true); return; }
     if (t.id === "fr-start") { if (isPhone()) openPass(); else switchTab("pass"); try { $("pass-dev-2").click(); } catch (x) {} return; }
     if (t.hasAttribute("data-fjoin")) { openPassJoin(t.getAttribute("data-fjoin")); return; }

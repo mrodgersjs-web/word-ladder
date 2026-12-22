@@ -63,3 +63,50 @@ export function getTodayIndiaPuzzle(now: Date = new Date()): IndiaPuzzleEntry {
   const idx = ((istDay % INDIA_PUZZLES_28.length) + INDIA_PUZZLES_28.length) % INDIA_PUZZLES_28.length;
   return INDIA_PUZZLES_28[idx]!;
 }
+
+export function getIstDateIso(now: Date = new Date()): string {
+  const ist = new Date(now.getTime() + 5.5 * 3600 * 1000);
+  const y = ist.getUTCFullYear();
+  const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(ist.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export interface IndiaDailyInvite {
+  puzzle: IndiaPuzzleEntry;
+  url: string;
+  text: string;
+  href: string;
+}
+
+export function buildIndiaChallengeWhatsAppInvite(
+  puzzle: IndiaPuzzleEntry,
+  refCode: string | null,
+  baseUrl = "https://www.rungaroo.com/",
+): IndiaDailyInvite {
+  let target: URL;
+  try {
+    target = new URL(baseUrl);
+  } catch {
+    target = new URL("https://www.rungaroo.com/");
+  }
+  target.searchParams.set("c", puzzle.slug);
+  if (refCode) {
+    target.searchParams.set("ref", refCode);
+    target.searchParams.set("utm_source", "whatsapp");
+    target.searchParams.set("utm_medium", "friends_invite");
+  }
+  const url = target.toString();
+  const text = [
+    `🪜 Rungaroo India Challenge · Day ${puzzle.day}`,
+    `${puzzle.startWord} → ${puzzle.targetWord} (Par ${puzzle.par} · ${puzzle.cityBattle})`,
+    `Can you climb it in ${puzzle.par} rungs?`,
+    url,
+  ].join("\n");
+  return {
+    puzzle,
+    url,
+    text,
+    href: `https://wa.me/?text=${encodeURIComponent(text)}`,
+  };
+}

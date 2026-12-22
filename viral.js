@@ -61,6 +61,46 @@ function getTodayIndiaPuzzle(now       = new Date())                   {
   return INDIA_PUZZLES_28[idx] ;
 }
 
+function getIstDateIso(now       = new Date())         {
+  const ist = new Date(now.getTime() + 5.5 * 3600 * 1000);
+  const y = ist.getUTCFullYear();
+  const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(ist.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function buildIndiaChallengeWhatsAppInvite(
+  puzzle                  ,
+  refCode               ,
+  baseUrl = "https://www.rungaroo.com/",
+)                   {
+  let target     ;
+  try {
+    target = new URL(baseUrl);
+  } catch {
+    target = new URL("https://www.rungaroo.com/");
+  }
+  target.searchParams.set("c", puzzle.slug);
+  if (refCode) {
+    target.searchParams.set("ref", refCode);
+    target.searchParams.set("utm_source", "whatsapp");
+    target.searchParams.set("utm_medium", "friends_invite");
+  }
+  const url = target.toString();
+  const text = [
+    `🪜 Rungaroo India Challenge · Day ${puzzle.day}`,
+    `${puzzle.startWord} → ${puzzle.targetWord} (Par ${puzzle.par} · ${puzzle.cityBattle})`,
+    `Can you climb it in ${puzzle.par} rungs?`,
+    url,
+  ].join("\n");
+  return {
+    puzzle,
+    url,
+    text,
+    href: `https://wa.me/?text=${encodeURIComponent(text)}`,
+  };
+}
+
   /* --- pathFingerprint.ts --- */
 /**
  * Spoiler-free Path-Fingerprint & Near-Miss generator (I22).
@@ -1864,6 +1904,7 @@ async function executeOneTapShare(
  */
 
 const MAX_TELEMETRY_BUFFER = 25;
+const INDIA_DAILY_STORAGE_KEY = "rungaroo_india_daily_v1";
 
 const TELEMETRY_EVENT_NAMES                                    = {
   invite_created: "viral_invite_created",
@@ -2110,6 +2151,45 @@ function createRungarooViralRuntime(
     indiaPuzzles: INDIA_PUZZLES_28,
     getIndiaPuzzle: findIndiaPuzzle,
     getTodayIndiaPuzzle,
+
+    isIndiaDailySolved(mode, slug, now = new Date()) {
+      if (mode === "kids" || !slug) return false;
+      try {
+        const raw = storage.getItem(INDIA_DAILY_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw)                          ;
+        return parsed[slug] === getIstDateIso(now);
+      } catch {
+        return false;
+      }
+    },
+
+    markIndiaDailySolved(mode, slug, now = new Date()) {
+      if (mode === "kids" || !slug) return false;
+      try {
+        const raw = storage.getItem(INDIA_DAILY_STORAGE_KEY);
+        const parsed                         = raw ? (JSON.parse(raw)                          ) : {};
+        parsed[slug] = getIstDateIso(now);
+        const keys = Object.keys(parsed);
+        if (keys.length > 60) {
+          for (const k of keys.slice(0, keys.length - 60)) delete parsed[k];
+        }
+        storage.setItem(INDIA_DAILY_STORAGE_KEY, JSON.stringify(parsed));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    buildIndiaDailyInvite(mode, now = new Date(), baseUrl) {
+      if (mode === "kids") return null;
+      const puzzle = getTodayIndiaPuzzle(now);
+      const refCode = tracker.getOrCreateRefCode({
+        mode: "classic",
+        analyticsConsent: true,
+      });
+      return buildIndiaChallengeWhatsAppInvite(puzzle, refCode, baseUrl || defaultBaseUrl);
+    },
   };
 }
 
