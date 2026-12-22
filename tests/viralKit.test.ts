@@ -774,4 +774,27 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(html.includes('id="l-daily-next"'), "missing Lose-screen Daily streak conversion CTA");
     assert.ok(html.includes("loseToDaily4") && html.includes("loseToDaily5"), "missing loseToDaily4/loseToDaily5 state guards");
   });
+
+  it("prevents duplicate rungaroo.com URLs in native/X shares, wires share-sheet telemetry, completes 3-puzzle Daily funnel symmetry, and adds Classic-only Stats WhatsApp streak dare card", () => {
+    const root = path.resolve(import.meta.dirname, "..");
+    const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+    // 1. Duplicate URL stripper + channel-specific shareUrlFor + share-sheet telemetry
+    assert.ok(html.includes("function stripShareUrl("), "missing stripShareUrl() helper");
+    assert.ok(html.includes("function recordShareSheetEvent("), "missing share-sheet telemetry helper");
+    assert.ok(html.includes('shareUrlFor(g, "native")'), "native share must use native channel URL");
+    assert.ok(html.includes('shareUrlFor(g, "x")'), "X share must use x channel URL");
+    assert.ok(html.includes('campaignTag: "share_sheet_whatsapp"'), "missing share_sheet_whatsapp telemetry tag");
+    assert.ok(html.includes('campaignTag: "share_sheet_copy"'), "missing share_sheet_copy telemetry tag");
+    assert.ok(html.includes('recordShareSheetEvent(g, "native")') && html.includes('campaignTag: "share_sheet_" + shareId'), "missing share_sheet_native telemetry wiring");
+
+    // 2. Classic 3-puzzle Daily funnel symmetry (Daily 4 <-> Daily 5 -> India Bonus -> Done)
+    assert.ok(html.includes("daily4ToDaily5") && html.includes("daily5ToDaily4") && html.includes("dailyToIndia"), "missing symmetric 3-puzzle Daily funnel guards");
+    assert.ok(html.includes('"Play the daily 4"'), "missing Daily 5 -> Daily 4 transition CTA");
+
+    // 3. Classic-only Stats WhatsApp streak & India dare card with Kids COPPA removal
+    assert.ok(html.includes("function renderStatsViral()"), "missing renderStatsViral()");
+    assert.ok(html.includes('id="st-wa-share"') && html.includes('id="st-copy-dare"'), "missing Stats WhatsApp streak dare CTAs");
+    assert.ok(html.includes('campaignTag: "stats_wa_streak"'), "missing stats_wa_streak telemetry tag");
+  });
 });

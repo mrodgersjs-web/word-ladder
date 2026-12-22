@@ -4593,7 +4593,64 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     }
     var lede = $("stats-lede");
     if (lede) lede.textContent = "Saved in this browser on this device, for " + (E.profile().name || "You") + ". Each player on this device keeps separate stats.";
+    renderStatsViral();
     renderBackup();
+  }
+
+  function renderStatsViral() {
+    var existing = $("stats-viral-card");
+    if (kid() || !window.RungarooViral) {
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      return;
+    }
+    var inv = window.RungarooViral.buildIndiaDailyInvite("classic", new Date(), SHARE_URL);
+    if (!inv) {
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      return;
+    }
+    var sk = livePersistedStreak();
+    var puz = inv.puzzle;
+    var streakLead = sk.streak > 0
+      ? "\uD83D\uDD25 " + sk.streak + "-day Rungaroo streak! "
+      : "\uD83E\uDE9C Today's Rungaroo India Challenge: ";
+    var waText = streakLead + puz.startWord + " \u2192 " + puz.targetWord + " (Par " + puz.par + "). Can you beat my climb?\n" + inv.url;
+    var waHref = "https://wa.me/?text=" + enc(waText);
+    var host = existing;
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "stats-viral-card";
+      host.className = "card";
+      var backupEl = $("stats-backup");
+      if (backupEl && backupEl.parentNode) backupEl.parentNode.insertBefore(host, backupEl);
+      else $("view-stats").appendChild(host);
+    }
+    var escSt = function (str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+    host.innerHTML =
+      '<div class="card-h"><h3>Dare a friend on WhatsApp</h3><span class="note">' + (sk.streak > 0 ? "\uD83D\uDD25 " + sk.streak + "-day streak" : escSt(puz.cityBattle)) + "</span></div>" +
+      '<p class="note-line">Send today\u2019s spoiler-free India ladder (' + escSt(puz.startWord + " \u2192 " + puz.targetWord) + ", Par " + puz.par + ") with your personal invite link.</p>" +
+      '<a class="rg-wa-btn" id="st-wa-share" href="' + waHref + '" target="_blank" rel="noopener noreferrer">' +
+        SHARE_ICONS.whatsapp + "<span>Share Streak &amp; Dare on WhatsApp</span></a>" +
+      '<button type="button" class="rg-ch-btn" id="st-copy-dare">Copy India Dare Link</button>';
+    var puzNo = E.puzzleNo(E.dayIndex(new Date()));
+    $("st-wa-share").addEventListener("click", function () {
+      if (window.RungarooViral && !kid()) {
+        window.RungarooViral.recordEvent("classic", "whatsapp_share_clicked", puzNo, "whatsapp", {
+          refCode: inv.refCode || undefined,
+          campaignTag: "stats_wa_streak"
+        });
+      }
+      H.toast("WhatsApp streak dare ready!", 1800);
+    });
+    $("st-copy-dare").addEventListener("click", function () {
+      var ok = copyText(inv.url);
+      if (window.RungarooViral && !kid()) {
+        window.RungarooViral.recordEvent("classic", "challenge_link_copied", puzNo, "copy_link", {
+          refCode: inv.refCode || undefined,
+          campaignTag: "stats_wa_streak"
+        });
+      }
+      H.toast(ok ? "India dare link copied!" : "Copy failed.");
+    });
   }
 
   function renderBackup() {
@@ -4939,34 +4996,59 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
 
   function enc(t) { return encodeURIComponent(t); }
 
-  function shareLinks(text, url) {
+  function stripShareUrl(body, u) {
+    var out = String(body || "");
+    if (u) out = out.split(u).join("");
+    return out.replace(/https?:\/\/(?:www\.)?rungaroo\.com\/[^\s]*/gi, "").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function shareLinks(text, url, g) {
     var u = url || SHARE_URL, body = text;
+    var xUrl = g ? shareUrlFor(g, "x") : u;
+    var xText = stripShareUrl(body, xUrl);
     return [
       { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/?text=" + enc(body) },
       { id: "sms", label: "Text message", href: "sms:?&body=" + enc(body) },
       { id: "email", label: "Email", href: "mailto:?subject=" + enc("Rungaroo result") + "&body=" + enc(body) },
       { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(u) },
       { id: "facebook", label: "Facebook", href: "https://www.facebook.com/sharer/sharer.php?u=" + enc(u) },
-      { id: "x", label: "X", href: "https://twitter.com/intent/tweet?text=" + enc(body.replace(u, "").trim()) + "&url=" + enc(u) },
+      { id: "x", label: "X", href: "https://twitter.com/intent/tweet?text=" + enc(xText) + "&url=" + enc(xUrl) },
       { id: "threads", label: "Threads", href: "https://www.threads.net/intent/post?text=" + enc(body) },
       { id: "reddit", label: "Reddit", href: "https://www.reddit.com/submit?url=" + enc(u) + "&title=" + enc("Rungaroo \u00b7 No. " + E.puzzleNo(E.dayIndex(new Date()))) }
     ];
   }
 
-  function shareUrlFor(g) {
+  function shareUrlFor(g, channel) {
     if (window.RungarooViral && g && g.start) {
-      return window.RungarooViral.buildChallengeLink(buildOutcomeFromGame(g), "copy_link", SHARE_URL);
+      return window.RungarooViral.buildChallengeLink(buildOutcomeFromGame(g), channel || "copy_link", SHARE_URL);
     }
     return SHARE_URL;
+  }
+
+  function recordShareSheetEvent(g, shareId) {
+    if (kid() || !window.RungarooViral) return;
+    var puzNo = E.puzzleNo(E.dayIndex(new Date()));
+    if (shareId === "whatsapp") {
+      window.RungarooViral.recordEvent("classic", "whatsapp_share_clicked", puzNo, "whatsapp", { campaignTag: "share_sheet_whatsapp" });
+      return;
+    }
+    if (shareId === "copy") {
+      window.RungarooViral.recordEvent("classic", "challenge_link_copied", puzNo, "copy_link", { campaignTag: "share_sheet_copy" });
+      return;
+    }
+    var ch = shareId === "native" ? "native" : (shareId === "sms" ? "sms" : (shareId === "x" ? "x" : "copy_link"));
+    window.RungarooViral.recordEvent("classic", "invite_created", puzNo, ch, { campaignTag: "share_sheet_" + shareId });
   }
 
   var shareFrom = null;
   function openShare(g) {
     shareFrom = g && (g.done || g.failed) ? g : null;
     var text = shareText(g);
-    var url = shareUrlFor(g);
+    var url = shareUrlFor(g, "copy_link");
     if (navigator.share && isPhone()) {
-      navigator.share({ title: "Rungaroo", text: text.replace(url, "").trim(), url: url })
+      var nativeUrl = shareUrlFor(g, "native");
+      recordShareSheetEvent(g, "native");
+      navigator.share({ title: "Rungaroo", text: stripShareUrl(text, nativeUrl), url: nativeUrl })
         .catch(function (err) {
           if (err && err.name === "AbortError") return;
           showShareSheet(g, text, url);
@@ -4977,8 +5059,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
 
   function showShareSheet(g, text, url) {
-    var shareUrl = url || shareUrlFor(g);
-    var links = shareLinks(text, shareUrl);
+    var shareUrl = url || shareUrlFor(g, "copy_link");
+    var links = shareLinks(text, shareUrl, g);
     var canStoryPng = !kid() && !!(g && g.start && window.RungarooViral && window.RungarooViral.shareCardPng);
     var html = "<h2>Share your ladder</h2>" +
       '<p class="sub">Post it, text it, or mail it. The result text goes with the link.</p>' +
@@ -4996,6 +5078,11 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       (navigator.share && !isPhone() ? '<button class="btn" id="s-native">Device share</button>' : '<button class="btn" id="s-close">Done</button>') +
       "</div>";
     openModal(html);
+    Array.prototype.forEach.call(document.querySelectorAll("#modal [data-share]"), function (a) {
+      a.addEventListener("click", function () {
+        recordShareSheetEvent(g, a.getAttribute("data-share") || "copy");
+      });
+    });
     if ($("s-story-png")) {
       $("s-story-png").addEventListener("click", function () {
         var btn = $("s-story-png");
@@ -5013,11 +5100,14 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     }
     $("s-copy").addEventListener("click", function () {
       var ok = copyText(text);
+      recordShareSheetEvent(g, "copy");
       H.toast(ok ? "Result copied." : "Copy failed — select the text manually.");
     });
     if ($("s-native")) {
       $("s-native").addEventListener("click", function () {
-        navigator.share({ title: "Rungaroo", text: text.replace(shareUrl, "").trim(), url: shareUrl }).catch(function () {});
+        var nativeUrl = shareUrlFor(g, "native");
+        recordShareSheetEvent(g, "native");
+        navigator.share({ title: "Rungaroo", text: stripShareUrl(text, nativeUrl), url: nativeUrl }).catch(function () {});
       });
     }
     if ($("s-close")) $("s-close").addEventListener("click", function () { if (shareFrom) { var g0 = shareFrom; shareFrom = null; g0.showResult(); } else closeModal(); });
@@ -5104,13 +5194,16 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var todayIndia = (!kidMode && window.RungarooViral) ? window.RungarooViral.getTodayIndiaPuzzle() : null;
     var challengeToDaily4 = !kidMode && g.o.mode === "practice" && !!(activeCh && activeCh.hasChallenge) && !(todayHist.w && todayHist.w.ok);
     var challengeToDaily5 = !kidMode && g.o.mode === "practice" && !!(activeCh && activeCh.hasChallenge) && !challengeToDaily4 && !(todayHist.m && todayHist.m.ok);
-    var daily5ToIndia = !kidMode && g.o.mode === "daily" && g.len === 5 && !!(todayIndia && !window.RungarooViral.isIndiaDailySolved("classic", todayIndia.slug));
+    var daily4ToDaily5 = !kidMode && g.o.mode === "daily" && g.len === 4 && !(todayHist.m && todayHist.m.ok);
+    var daily5ToDaily4 = !kidMode && g.o.mode === "daily" && g.len === 5 && !(todayHist.w && todayHist.w.ok);
+    var dailyToIndia = !kidMode && g.o.mode === "daily" && !daily4ToDaily5 && !daily5ToDaily4 && !!(todayIndia && !window.RungarooViral.isIndiaDailySolved("classic", todayIndia.slug));
     var nextLabel = g.o.pass ? (g.o.remote ? (g.o.remote.myIndex === 0 ? "Another ladder" : "Close") : "Another ladder")
       : (challengeToDaily4 ? "Play Today's Daily · Start Streak"
       : (challengeToDaily5 ? "Play Daily 5 · Keep Climbing"
       : (g.o.mode === "practice" ? (kidMode ? "Another ladder" : "Next ladder")
-      : (g.len === 4 && !kidMode ? "Play the daily 5"
-      : (daily5ToIndia ? "Play India Bonus · " + todayIndia.startWord + " → " + todayIndia.targetWord : "Done for today")))));
+      : (daily4ToDaily5 ? "Play the daily 5"
+      : (daily5ToDaily4 ? "Play the daily 4"
+      : (dailyToIndia ? "Play India Bonus · " + todayIndia.startWord + " → " + todayIndia.targetWord : "Done for today"))))));
     html += '<div class="modal-actions rg-win-modal-actions">' +
       '<button class="btn ghost" id="m-close">Close</button>' +
       '<button class="btn ghost" id="m-share">' + (!kidMode && wa ? "More share" : "Share") + "</button>" +
@@ -5162,11 +5255,10 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       if (g.o.pass) { closeModal();
         if (g.o.remote) { if (g.o.remote.myIndex === 0) { var np2 = passPuzzle(g.len); if (np2) passRemoteReset(g, np2, E.parFor(np2, 9999)); } return; }
         startPass(g.len); return; }
-      if (challengeToDaily4) { if (isPhone()) { openDaily("w"); } else { ui.slot = "w"; switchTab("daily"); } return; }
-      if (challengeToDaily5) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; switchTab("daily"); } return; }
-      if (daily5ToIndia) { openIndiaDaily(); return; }
+      if (challengeToDaily4 || daily5ToDaily4) { if (isPhone()) { openDaily("w"); } else { ui.slot = "w"; switchTab("daily"); } return; }
+      if (challengeToDaily5 || daily4ToDaily5) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; switchTab("daily"); } return; }
+      if (dailyToIndia) { openIndiaDaily(); return; }
       if (g.o.mode === "practice") { startPractice(g.len, Math.floor(Math.random() * 100)); return; }
-      if (!kidMode && g.len === 4) { if (isPhone()) { openDaily("m"); } else { ui.slot = "m"; renderDaily(); } return; }
       if (isPhone()) { openMenu(); return; }
       switchTab("menu");
     });
