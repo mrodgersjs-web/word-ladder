@@ -5432,7 +5432,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     setInterval(tick, 1000);
 
     var todayKey = E.ds(new Date());
-    if (document.body.getAttribute("data-pass-join") !== "1" && !(ui.inboundChallenge && ui.inboundChallenge.hasChallenge) && !E.lsGet("wl_tut_off") && E.lsGet("wl_tut_day") !== todayKey) {
+    var isPassInviteHash = /^#[A-HJKMNP-Z2-9]{5}\b/i.test(location.hash || "");
+    if (!isPassInviteHash && document.body.getAttribute("data-pass-join") !== "1" && !(ui.inboundChallenge && ui.inboundChallenge.hasChallenge) && !E.lsGet("wl_tut_off") && E.lsGet("wl_tut_day") !== todayKey) {
       E.lsSet("wl_tut_day", todayKey);
       setTimeout(function () { showTutorial(false); }, 500);
     }
