@@ -1694,7 +1694,7 @@ body[data-mode="kids"][data-kskin="chalk"] .rg-streak-meta{background:rgba(247,2
 .rg-win-details-body{margin-top:10px}
 .rg-win-modal-actions{margin-top:12px}
 
-body[data-mscreen="game"] .ga-consent{display:none}
+body[data-mscreen="game"] .ga-consent,body[data-pass-game="1"] .ga-consent{display:none}
 @media (max-width:480px){
   .ga-consent{padding:10px 12px;gap:8px}
   .ga-consent p{font-size:11.5px;line-height:1.35}
@@ -1742,6 +1742,14 @@ body[data-mode="kids"][data-kskin="chalk"] .pj-decline{color:rgba(244,241,230,.7
 .pass-turn{display:flex;align-items:center;gap:9px;border:2px solid #2C5CFF;border-radius:13px;padding:9px 13px;margin:0 0 12px;font-weight:800;background:var(--surface,#fff)}
 .pass-turn i{width:13px;height:13px;border-radius:50%;flex:none}
 .pass-turn .pw-t{font-size:14.5px}
+.pass-turn{flex-direction:column;align-items:stretch;gap:6px}
+.pass-turn .pw-row{display:flex;align-items:center;gap:9px}
+.pass-turn .pw-goal{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed currentColor;border-top-color:rgba(127,127,127,.35);font-size:13px;font-weight:700}
+.pass-turn .pw-gl{opacity:.7;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.pass-turn .pw-s,.pass-turn .pw-t2{font-family:var(--display);font-weight:800;letter-spacing:.08em;font-size:15px;padding:2px 8px;border-radius:7px;background:rgba(127,127,127,.14)}
+.pass-turn .pw-t2{background:#FFD34E;color:#1f2a2a}
+.pass-turn .pw-ar{font-weight:800;opacity:.75}
+.pass-turn .pw-par{margin-left:auto;opacity:.7;font-size:12px}
 #view-menu .mgroup .mcell.pass-wide{grid-column:1/-1}
 body[data-mode="kids"] .pass-turn{border-radius:16px;border-width:3px}
 body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,255,.06)}
@@ -2506,7 +2514,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1216a",
+    build: "RW-1216c",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3026,7 +3034,9 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       var keepRow = function () {
         var cur = brd.querySelector(".cell.cur");
         var row = cur ? cur.closest(".rung") : null;
-        if (!row || brd.scrollHeight <= brd.clientHeight + 1) return;
+        if (!row || brd.scrollHeight <= brd.clientHeight + 1) { brd.style.justifyContent = ""; return; }
+        // a centered column that overflows hides its top rows (the goal) where scrolling cannot reach: pin it to the top
+        brd.style.justifyContent = "flex-start";
         var top = row.offsetTop - brd.offsetTop, want = top - (brd.clientHeight - row.offsetHeight) / 2;
         brd.scrollTop = Math.max(0, Math.min(want, brd.scrollHeight - brd.clientHeight));
       };
@@ -3281,9 +3291,11 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       this.flash(this.kid() ? '"' + w.toUpperCase() + '" is not a word we know. Try another.' : '"' + w.toUpperCase() + '" is not in the dictionary.');
       return;
     }
-    if (w === this.start) { this.flash("That is the starting word."); return; }
     if (w === this.cur()) { this.flash("That is the word you are on."); return; }
-    if (this.moves.indexOf(w) !== -1) { this.flash("Already used on this ladder."); return; }
+    if (!this.o.pass) {
+      if (w === this.start) { this.flash("That is the starting word."); return; }
+      if (this.moves.indexOf(w) !== -1) { this.flash("Already used on this ladder."); return; }
+    }
     if (!E.oneLetter(this.cur(), w)) { this.flash("Change exactly one letter from " + this.cur().toUpperCase() + "."); return; }
 
     this.moves.push(w); if (!this.hintStack) this.hintStack = []; this.hintStack[this.moves.length - 1] = !!this.hintActive;
@@ -3881,7 +3893,10 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       html = '<i style="background:' + pl.c + '"></i><span class="pw-t"><b>' + who + "</b> &middot; change one letter</span>";
       el.style.borderColor = pl.c;
     }
-    el.innerHTML = html;
+    var gl = '<span class="pw-goal" aria-label="Climb from ' + escName(g.start.toUpperCase()) + " to " + escName(g.target.toUpperCase()) + '">' +
+      '<span class="pw-gl">Climb</span><b class="pw-s">' + escName(g.start.toUpperCase()) + '</b><span class="pw-ar">→</span><b class="pw-t2">' + escName(g.target.toUpperCase()) + "</b>" +
+      '<span class="pw-par">par ' + (g.par || "") + "</span></span>";
+    el.innerHTML = '<span class="pw-row">' + html + "</span>" + gl;
   }
   function startPass(len) {
     document.body.setAttribute("data-pass-join", "0");
@@ -3891,6 +3906,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var key = "pass" + E.mode() + len + "-" + puz[0] + puz[1];
     var s = E.st(); if (s.boards && s.boards[key]) { delete s.boards[key]; E.saveStore(); }
     $("pass-setup").hidden = true; $("pass-game").hidden = false;
+    document.body.setAttribute("data-pass-game", "1");
     var g = new G({ len: len, puzzle: puz, mode: "pass", key: key,
       pass: { p: [{ n: n1, c: "#2C5CFF" }, { n: n2, c: "#F08A2C" }], turn: 0 },
       onNext: function () { startPass(len); } });
@@ -3905,6 +3921,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if (passRemoteG && passRemoteG.el && passRemoteG.el.isConnected && !$("pass-game").hidden) { return; }
     $("pass-wait").hidden = true; $("pass-join").hidden = true;
     $("pass-game").hidden = true; $("pass-setup").hidden = false;
+    document.body.setAttribute("data-pass-game", "0");
     var k = kid();
     if ($("pass-5")) $("pass-5").style.display = k ? "none" : "";
     if (k && passLen === 5) { passLen = 4; if ($("pass-len-sub")) $("pass-len-sub").textContent = "4 letters"; }
@@ -4055,6 +4072,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   function passEnded(who) { passExit((who || "The other player") + " ended the game"); }
   function sgToGame(sg, token, myIndex) {
+    var gm = sg.mode === "kids" ? "kids" : "classic";
+    if (gm !== E.mode()) { applyMode(gm, true); H.toast(gm === "kids" ? "Switched to Kids mode for this game" : "Switched to Classic mode for this game", 2400); }
     seatSave(sg.id, token, myIndex);
     clearInviteHash();
     var puz = [sg.puzzle[0], sg.puzzle[1], sg.puzzle[2] || "Pass the Ladder", sg.puzzle[3]];
@@ -4062,6 +4081,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var s = E.st(); if (s.boards && s.boards[key]) { delete s.boards[key]; E.saveStore(); }
     $("pass-setup").hidden = true; $("pass-wait").hidden = true; $("pass-wait-m").hidden = true; $("pass-join").hidden = true; $("pass-join-m").hidden = true;
     $("pass-game").hidden = false;
+    document.body.setAttribute("data-pass-game", "1");
     passJoinOn(false);
     if (isPhone()) setScreen("page");
     switchTab("pass");
@@ -4286,7 +4306,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       if (!r || !r.game) { je.err.textContent = "Game " + id + " was not found. Ask for a fresh link."; je.err.hidden = false; return; }
       var host = (r.game.names && r.game.names[0]) || "the host";
       je.title.textContent = "You have been invited to Pass the Ladder";
-      je.note.innerHTML = '<b>' + escName(host) + "</b> invited you to play. " + (r.game.puzzle[0] || "").toUpperCase() + " → " + (r.game.puzzle[1] || "").toUpperCase() + " · " + r.game.len + " letters";
+      je.note.innerHTML = '<b>' + escName(host) + "</b> invited you to play. " + (r.game.puzzle[0] || "").toUpperCase() + " → " + (r.game.puzzle[1] || "").toUpperCase() + " · " + r.game.len + " letters · " + (r.game.mode === "kids" ? "Kids" : "Classic");
     }).catch(function () { je.err.textContent = "Could not reach the game server. Check your connection."; je.err.hidden = false; });
   }
   function declineRemoteGame() {
@@ -4689,6 +4709,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       if (el) el.classList.toggle("on", t === name);
       if (tab) tab.setAttribute("aria-selected", t === name ? "true" : "false");
     });
+    document.body.setAttribute("data-pass-game", name === "pass" && $("pass-game") && !$("pass-game").hidden ? "1" : "0");
     if (name === "daily") renderDaily();
     if (name === "practice") {
       if (ui.pracGame) { window.setActiveGame(ui.pracGame); ui.pracGame.draw(); }
@@ -5585,6 +5606,12 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if (window.RungarooViral) {
       ui.inboundChallenge = window.RungarooViral.captureLandingChallenge(location.href, m === "kids" ? "kids" : "classic", gaConsent() === "yes");
       ui.activeChallenge = ui.inboundChallenge && ui.inboundChallenge.hasChallenge ? ui.inboundChallenge : null;
+    }
+    if (m === "kids") {
+      ["pass-wa-share", "pass-wa-share-m"].forEach(function (wid) {
+        var wb = $(wid);
+        if (wb) { wb.hidden = true; wb.setAttribute("href", "#"); }
+      });
     }
     ui.slot = "w";
     ui.pracGame = null;

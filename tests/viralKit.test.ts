@@ -409,7 +409,7 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     }
   });
 
-  it("reconciles RW-1216a Friends + Pass the Ladder with viral kit and validates all 28 India puzzles in live WLEngine", () => {
+  it("reconciles RW-1216c Friends + Pass the Ladder (pinned START->GOAL banner, backtracking, mode sync) with viral kit and validates all 28 India puzzles in live WLEngine", () => {
     const html = fs.readFileSync(path.resolve(import.meta.dirname, "..", "index.html"), "utf8");
     assert.ok(html.includes('<link rel="canonical" href="https://www.rungaroo.com/">'));
     assert.ok(html.includes('<link rel="manifest" href="/manifest.json">'));
@@ -419,7 +419,24 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
     assert.ok(html.includes('id="view-friends"'));
     assert.ok(html.includes('id="tab-friends"'));
     assert.ok(html.includes('id="m-pair"'));
-    assert.ok(html.includes('body[data-mscreen="game"] .ga-consent{display:none}'));
+    assert.ok(html.includes('body[data-mscreen="game"] .ga-consent,body[data-pass-game="1"] .ga-consent{display:none}'));
+    // RW-1216b + RW-1216c Pass the Ladder features
+    assert.ok(html.includes('class="pw-goal"'), "missing RW-1216b pinned START->GOAL turn banner");
+    assert.ok(html.includes('brd.style.justifyContent = "flex-start"'), "missing RW-1216b overflow top-pin fix");
+    assert.ok(html.includes("if (!this.o.pass)"), "missing RW-1216c Pass the Ladder backtracking allowance");
+    assert.ok(html.includes('Switched to Kids mode for this game'), "missing RW-1216c sgToGame Kids mode sync");
+    assert.ok(html.includes('Switched to Classic mode for this game'), "missing RW-1216c sgToGame Classic mode sync");
+    assert.ok(html.includes('if (m === "kids") {\n      ["pass-wa-share", "pass-wa-share-m"]'), "missing Kids mode cleanup for Pass WhatsApp CTA in applyMode");
+
+    // Backtracked Pass the Ladder path must generate a valid spoiler-free WhatsApp share card
+    const backtrackedPassWin: PuzzleOutcome = {
+      ...CLASSIC_WIN,
+      moves: ["CORD", "COLD", "CORD", "CARD", "WARD", "WARM"],
+      rungo: false,
+    };
+    const btShare = buildWhatsAppShareBundle(backtrackedPassWin, { refCode: "r_PASSBACK" });
+    assert.ok(btShare.href.startsWith("https://wa.me/?text="));
+    assert.equal(assertSpoilerFree(btShare.text, backtrackedPassWin).safe, true);
 
     const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "");
     const dictScript = scripts.find((s) => s.includes("WL_KDEF") || s.includes("v4Extra"));
@@ -445,7 +462,7 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
       isValid: (w: string, len: number) => boolean;
       rungoPath: (s: string, t: string, len: number) => string[] | null;
     };
-    assert.equal(engine.build, "RW-1216a");
+    assert.equal(engine.build, "RW-1216c");
     for (const p of INDIA_PUZZLES_28) {
       const s = p.startWord.toLowerCase();
       const t = p.targetWord.toLowerCase();
