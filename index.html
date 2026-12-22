@@ -2398,7 +2398,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1215l",
+    build: "RW-1215m",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3705,7 +3705,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if (hm) { passJoinOn(true); setTimeout(function () { openPassJoin(hm[1].toUpperCase()); }, 500); }
   })();
   // ---------- pass the ladder: two devices (shared game server) ----------
-  var PASS_API = "https://rungaroo-pass.james-105.workers.dev";
+  var PASS_API = "https://play.rungaroo.com";
   var passRemoteMode = false, passRemoteG = null, passPollT = null, passWaitT = null, passMyIndex = null;
   function passFetch(path, body) {
     return fetch(PASS_API + path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined).then(function (r) { return r.json(); });
@@ -3878,7 +3878,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       var we = passWaitEls(), je = passJoinEls();
       $("pass-setup").hidden = true; je.card.hidden = true; we.card.hidden = false;
       seatSave(r.id, r.token, 0);
-      we.link.value = "https://www.rungaroo.com/#" + r.id;
+      we.link.value = "https://play.rungaroo.com/" + r.id;
       we.code.textContent = "game " + r.id;
       we.note.textContent = "Waiting for Player 2 to open the link…";
       if (isPhone()) {
