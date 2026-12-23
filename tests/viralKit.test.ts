@@ -437,7 +437,7 @@ describe("Daily Streak & Local Progress Persistence + Mobile Layout Guard", () =
       isValid: (w: string, len: number) => boolean;
       rungoPath: (s: string, t: string, len: number) => string[] | null;
     };
-    assert.equal(engine.build, "RW-1217a");
+    assert.equal(engine.build, "RW-1217b");
   });
 
   it("infers Reel/Creator/WhatsApp channels, buffers & flushes Classic-only GA4 telemetry, enforces Kids COPPA block, and ships valid Android PWA icons", () => {
