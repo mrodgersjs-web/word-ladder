@@ -2515,7 +2515,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   window.WLEngine = {
     parFor: parFor,
     isBanned: isBanned,
-    build: "RW-1216f",
+    build: "RW-1217a",
     mode: mode, setMode: setMode,
     C4: C4, C5: C5, V4: V4, V5: V5, K4: K4, PUZ: PUZ, KPUZ: KPUZ,
     dayIndex: dayIndex, puzzleNo: puzzleNo, LAUNCH_IDX: LAUNCH_IDX, launched: launched, isXmas: isXmas, ds: ds, prettyDate: prettyDate, mod: mod, pick: pick,
@@ -3619,7 +3619,6 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
 
   function refreshHeader() {
     var s = E.st(), p = E.profile(), sk = livePersistedStreak();
-    if ($("tab-friends")) $("tab-friends").style.display = kid() ? "none" : "";
     $("streak-n").textContent = sk.streak;
     $("pts-n").textContent = num(s.points);
     var av = $("btn-avatar");
@@ -4148,7 +4147,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var len = passLen, puz = passPuzzle(len); if (!puz) { H.toast("No puzzles available."); return; }
     var n1 = ($("pass-n1").value || "").trim() || "Player 1";
     if (opt && opt.myName) { n1 = opt.myName; $("pass-n1").value = n1; }
-    passFetch("/new", { len: len, mode: E.mode(), name: n1, puzzle: puz, par: E.parFor(puz, 9999), pid: myPid(), tz: new Date().getTimezoneOffset(), shortest: shortestOf(puz, len), inviteFid: opt && opt.fid ? opt.fid : undefined }).then(function (r) {
+    passFetch("/new", { len: len, mode: E.mode(), name: n1, puzzle: puz, par: E.parFor(puz, 9999), pid: myPid(true), tz: new Date().getTimezoneOffset(), shortest: shortestOf(puz, len), inviteFid: opt && opt.fid ? opt.fid : undefined }).then(function (r) {
       if (!r || !r.id) { H.toast("Could not create the game. Check your connection.", 2200); return; }
       var we = passWaitEls(), je = passJoinEls();
       $("pass-setup").hidden = true; je.card.hidden = true; we.card.hidden = false;
@@ -4337,7 +4336,11 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var name = (je.name.value || "").trim() || "Player 2";
     je.err.hidden = true;
     var seat = seatGet(id);
-    passFetch("/join", { id: id, name: name, token: seat ? seat.t : undefined, pid: myPid() }).then(function (r) {
+    // the game decides which player id is used: a Kids game never gets the Classic id, or the other way round
+    passFetch("/state?id=" + id).then(function (s) {
+      var gm = s && s.game ? s.game.mode : "", pid = gm === "kids" ? kidsPid(true) : kid() ? undefined : myPid();
+      return passFetch("/join", { id: id, name: name, token: seat ? seat.t : undefined, pid: pid });
+    }).then(function (r) {
       if (!r || r.error) {
         je.err.textContent = r && r.error === "full" ? "This game already has two players" + (r.guest ? " (" + r.guest + " joined)" : "") + ". If that was you, type the same name and tap Join again. Otherwise ask for a new link."
           : r && r.error === "ended" ? "This game has ended. Ask for a new link."
@@ -4814,7 +4817,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       '<button class="mcell" data-act="mile"><span class="mc-t">Badges</span><span class="mc-s">' + E.unlockedCount(st) + " unlocked</span></button>" +
       "</div>" +
       '<div class="mgroup"><button class="mcell pass-wide" data-act="pass"><span class="mc-t">Pass the Ladder</span><span class="mc-s">Two players &middot; one phone</span></button>' +
-      (kid() ? "" : '<button class="mcell pass-wide" data-act="friends"><span class="mc-t">Friends<b class="badge fr-mbadge" id="fr-mbadge" hidden>0</b></span><span class="mc-s" id="m-friends-s">' + friendsSub() + '</span></button>') +
+      '<button class="mcell pass-wide" data-act="friends"><span class="mc-t">Friends<b class="badge fr-mbadge" id="fr-mbadge" hidden>0</b></span><span class="mc-s" id="m-friends-s">' + friendsSub() + '</span></button>' +
       '</div>';
     $("m-list").innerHTML = html;
     if ($("rg-ch-banner")) {
@@ -4827,7 +4830,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         $("rg-ch-banner").hidden = true;
       }
     }
-    if (!kid()) loadFriends(false);
+    loadFriends(false);
     if ($("home-date")) $("home-date").textContent = E.prettyDate(now) + " · Puzzle No. " + E.puzzleNo(idx) + (kid() ? " · Kids" : "");
     paintTag();
     var sk = livePersistedStreak();
@@ -5115,7 +5118,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       html += '<div class="rg-h2h" id="rg-h2h-banner"><b>' + h2h.headline + "</b><span>" + h2h.subline + "</span></div>";
     }
 
-    if (g.o.pass && g.o.remote && !kidMode) html += '<p class="note-line center pair-line" id="m-pair">' + pairLine(g) + "</p>";
+    if (g.o.pass && g.o.remote) html += '<p class="note-line center pair-line" id="m-pair">' + pairLine(g) + "</p>";
 
     if (!kidMode && wa) {
       var escHtml = function (str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
@@ -5371,7 +5374,10 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if (k) {
       helpPage("Privacy & Kids Safety",
         '<p class="lede">Kids mode never loads ads, Google Analytics, Microsoft Clarity, or referral trackers. We count visits with Cloudflare Web Analytics, which does not use cookies.</p>' +
-        '<p class="lede">Your progress stays only on this device in local storage. Questions: <a href="' + helpMail("contact") + '">' + FEEDBACK + "</a>.</p>");
+        '<p class="lede">Daily ladders, stats and badges stay only on this device.</p>' +
+        '<p class="lede"><strong>For parents: two-device games and Friends.</strong> When a child plays Pass the Ladder on two devices, our game server saves the name they type, a random player ID, and the games and scores they share with that partner. The partner sees the name, and so does anyone who has the invite link. We suggest a nickname instead of a full name.</p>' +
+        '<p class="lede">Games start only from a link you or your child shares. There is no chat, no search and no public list, and Kids friends are never mixed with Classic friends. Games are deleted after 2 days. Tapping Remove in Friends deletes that friend from both lists, and a list with no games for a year is deleted.</p>' +
+        '<p class="lede">Questions: <a href="' + helpMail("contact") + '">' + FEEDBACK + "</a>.</p>");
       return;
     }
     var cur = gaConsent();
@@ -5943,31 +5949,44 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   UI.passRemoteUndo = passRemoteUndo;
   UI.passRemoteReset = passRemoteReset;
   UI.openPassJoin = openPassJoin;
-  // ---------- friends (Classic only; private player id per player profile) ----------
+  // ---------- friends (separate Classic and Kids lists; private player id per player profile) ----------
   function rndPid() { var c = "abcdefghijklmnopqrstuvwxyz0123456789", s = "", a = new Uint32Array(20); try { crypto.getRandomValues(a); } catch (x) { for (var q = 0; q < 20; q++) a[q] = Math.floor(Math.random() * 1e9); } for (var i = 0; i < 20; i++) s += c[a[i] % 36]; return s; }
-  function myPid() {
-    if (kid()) return undefined;
+  // Kids has its own id, made only when a two-device game starts or is joined
+  function kidsPid(create) {
+    try { var pr = E.profile(); if (!pr.kpid && create) { pr.kpid = rndPid(); E.saveStore(); } return pr.kpid; } catch (x) { return undefined; }
+  }
+  function myPid(create) {
+    if (kid()) return kidsPid(create);
     try { var pr = E.profile(); if (!pr.pid) { pr.pid = rndPid(); E.saveStore(); } return pr.pid; } catch (x) { return undefined; }
   }
   function shortestOf(puz, len) { try { var pth = E.rungoPath(puz[0], puz[1], len); return pth ? pth.length - 1 : 0; } catch (x) { return 0; } }
   function localDay(offDays) { var d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000 - (offDays || 0) * 86400000); return d.toISOString().slice(0, 10); }
   function liveFriendStreak(f) { return f && f.streak && (f.lastSolvedDay === localDay(0) || f.lastSolvedDay === localDay(1)) ? f.streak : 0; }
-  var friendsData = null, friendsAt = 0, friendsBusy = null, friendsErr = false;
+  var friendsData = null, friendsAt = 0, friendsBusy = null, friendsErr = false, friendsKey = null;
+  // never show one player's or one mode's friends to another
+  function syncFriends() {
+    var key = E.mode() + ":" + E.loadStore().active + ":" + (myPid() || "");
+    if (key !== friendsKey) { friendsKey = key; friendsData = null; friendsBusy = null; friendsErr = false; }
+    return key;
+  }
   function loadFriends(force) {
-    if (kid()) return Promise.resolve(null);
+    var key = syncFriends();
     if (!force && friendsData && Date.now() - friendsAt < 60000) { paintFriendBadges(); return Promise.resolve(friendsData); }
     if (friendsBusy) return friendsBusy;
-    var pid = myPid(); if (!pid) return Promise.resolve(null);
-    friendsBusy = passFetch("/friends", { pid: pid }).then(function (r) {
+    var pid = myPid();
+    if (!pid) { friendsData = { friends: [], invites: [] }; paintFriendBadges(); if (ui.tab === "friends") paintFriends(); return Promise.resolve(friendsData); }
+    friendsBusy = passFetch("/friends", { pid: pid, mode: E.mode() }).then(function (r) {
+      if (key !== friendsKey) return null;
       friendsBusy = null;
       if (!r || r.error) throw new Error("bad");
       friendsData = r; friendsAt = Date.now(); friendsErr = false; paintFriendBadges();
       if (ui.tab === "friends") paintFriends();
       return r;
-    }).catch(function () { friendsBusy = null; friendsErr = true; if (ui.tab === "friends") paintFriends(); return null; });
+    }).catch(function () { if (key !== friendsKey) return null; friendsBusy = null; friendsErr = true; if (ui.tab === "friends") paintFriends(); return null; });
     return friendsBusy;
   }
   function friendsSub() {
+    syncFriends();
     if (!friendsData) return "Your co-op partners";
     var n = friendsData.friends.length, iv = friendsData.invites.length;
     if (iv) return iv + " invite" + (iv > 1 ? "s" : "") + " waiting";
@@ -5985,6 +6004,11 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   function friendCard(f) {
     var ls = liveFriendStreak(f);
+    if (kid()) return '<div class="card fr-card">' +
+      '<div class="fr-top"><span class="fr-name">' + escName(f.name || "Friend") + '</span>' +
+      '<span class="fr-streak' + (ls ? " hot" : "") + '">' + (ls ? "\uD83D\uDD25 " + ls + "-day streak" : "No streak") + "</span></div>" +
+      '<p class="fr-line">' + num(f.games) + " game" + (f.games === 1 ? "" : "s") + " together</p>" +
+      '<div class="fr-acts"><button class="btn ghost sm" data-frem="' + escName(f.fid) + '" data-fname="' + escName(f.name || "Friend") + '">Remove</button></div></div>';
     var last = f.lastPuzzle ? f.lastPuzzle[0].toUpperCase() + " → " + f.lastPuzzle[1].toUpperCase() : "";
     var res = f.lastResult === "solved" ? "solved " + last + " in " + (f.lastPuzzle ? f.lastPuzzle[2] : "?") : f.lastResult === "quit" ? last + " was quit" : last + " not finished";
     return '<div class="card fr-card">' +
@@ -6004,7 +6028,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   function paintFriends() {
     var el = $("fr-body"); if (!el) return;
-    if (kid()) { el.innerHTML = '<div class="card"><p class="lede" style="margin:0">Friends is part of Classic mode. Switch to Classic to see who you play Pass the Ladder with.</p></div>'; return; }
+    syncFriends();
     if (!friendsData) {
       el.innerHTML = friendsErr ? '<div class="card"><p class="lede" style="margin:0 0 10px">Could not reach the game server.</p><button class="btn sm" id="fr-retry">Try again</button>' + friendsWaInviteHtml() + '</div>' : '<div class="card"><p class="lede" style="margin:0">Loading your friends…</p></div>';
       return;
@@ -6012,7 +6036,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var F = friendsData.friends, IV = friendsData.invites, html = "";
     var games = 0, pts = 0, top = 0;
     F.forEach(function (f) { games += f.games || 0; pts += f.points || 0; top = Math.max(top, liveFriendStreak(f)); });
-    html += '<div class="stat-grid fr-grid">' +
+    if (!kid()) html += '<div class="stat-grid fr-grid">' +
       '<div class="stat"><div class="v">' + num(F.length) + '</div><div class="k">friends</div></div>' +
       '<div class="stat"><div class="v">' + num(games) + '</div><div class="k">games together</div></div>' +
       '<div class="stat hot"><div class="v">' + num(top) + '</div><div class="k">best live streak</div></div>' +
@@ -6022,7 +6046,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         IV.map(function (iv) { return '<div class="fr-inv-row"><span><b>' + escName(iv.from) + "</b> invited you · " + (iv.len || 4) + ' letters</span><button class="btn sm" data-fjoin="' + escName(iv.id) + '">Join</button></div>'; }).join("") + "</div>";
     }
     if (!F.length) {
-      html += '<div class="card fr-empty"><h3 style="margin:0 0 6px">No friends yet</h3><p class="lede" style="margin:0 0 12px">Play Pass the Ladder on two devices. When you finish a game, your partner shows up here with your streak and scores.</p><button class="btn sm" id="fr-start">Start a two-device game</button>' + friendsWaInviteHtml() + '</div>';
+      html += '<div class="card fr-empty"><h3 style="margin:0 0 6px">No friends yet</h3><p class="lede" style="margin:0 0 12px">Play Pass the Ladder on two devices. When you finish a game, your partner shows up here with your streak' + (kid() ? "" : " and scores") + '.</p><button class="btn sm" id="fr-start">Start a two-device game</button>' + friendsWaInviteHtml() + '</div>';
     } else html += F.map(friendCard).join("");
     html += '<p class="note-line fr-foot">Your friends list belongs to <b>' + escName(E.profile().name || "You") + "</b> on this device. Moving to a new phone? The backup code in Settings carries it over.</p>";
     el.innerHTML = html;
@@ -6052,8 +6076,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     if (t.hasAttribute("data-fjoin")) { openPassJoin(t.getAttribute("data-fjoin")); return; }
     if (t.hasAttribute("data-finv")) { inviteFriend(t.getAttribute("data-finv"), t.getAttribute("data-fname")); return; }
     if (t.hasAttribute("data-frem")) {
-      if (!window.confirm("Remove " + t.getAttribute("data-fname") + " from your friends? Your streak and scores with them will be deleted.")) return;
-      passFetch("/friends/remove", { pid: myPid(), fid: t.getAttribute("data-frem") }).then(function () { renderFriends(true); }).catch(function () { H.toast("Could not reach the game server.", 2000); });
+      if (!window.confirm("Remove " + t.getAttribute("data-fname") + " from your friends? Your streak and scores with them will be deleted." + (kid() ? " You will be removed from their list too." : ""))) return;
+      passFetch("/friends/remove", { pid: myPid(), mode: E.mode(), fid: t.getAttribute("data-frem") }).then(function () { renderFriends(true); }).catch(function () { H.toast("Could not reach the game server.", 2000); });
     }
   });
   function pairLine(g) {
