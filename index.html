@@ -2,6 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+(function () {
+  try { window.localStorage.getItem("__rg_ls"); return; } catch (e) {}
+  var mem = {};
+  var shim = {
+    getItem: function (k) { k = String(k); return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+    setItem: function (k, v) { mem[String(k)] = String(v); },
+    removeItem: function (k) { delete mem[String(k)]; },
+    clear: function () { mem = {}; },
+    key: function (i) { return Object.keys(mem)[i] || null; }
+  };
+  try { Object.defineProperty(shim, "length", { get: function () { return Object.keys(mem).length; } }); } catch (e) {}
+  try { Object.defineProperty(window, "localStorage", { configurable: true, value: shim }); } catch (e) {}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rungaroo: Free Daily Word Ladder Puzzle, 4 and 5 Letters</title>
 <link rel="canonical" href="https://www.rungaroo.com/">
@@ -5878,7 +5893,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     try { var st0 = JSON.parse(localStorage.getItem("wl_profiles_v3") || "null"); has = !!(st0 && st0.profiles && st0.profiles.some(function (p) { return p.stats && ((p.stats.classic && p.stats.classic.played) || (p.stats.kids && p.stats.kids.played)); })); } catch (x) {}
     if (!has && E.importCode(code)) { try { localStorage.setItem("wl_moved", "1"); } catch (x) {} location.reload(); }
   })();
-  if (localStorage.getItem("wl_moved") === "1") { localStorage.removeItem("wl_moved"); setTimeout(function () { H.toast("Welcome to Rungaroo! Your stats came with you.", 3200); }, 900); }
+  try { if (localStorage.getItem("wl_moved") === "1") { localStorage.removeItem("wl_moved"); setTimeout(function () { H.toast("Welcome to Rungaroo! Your stats came with you.", 3200); }, 900); } } catch (x) {}
   // ---------- Google Analytics: Classic mode only, after consent. Kids never loads Google. ----------
   var GA_ID = "G-1YW2JEB88B", gaLoaded = false, gaOn = false;
   function gaConsent() { try { return localStorage.getItem("wl_ga_consent"); } catch (x) { return null; } }
