@@ -3,6 +3,8 @@ const CACHE_NAME = "rungaroo-static-v1";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
+  "/embed/",
+  "/embed/index.html",
   "/viral.js",
   "/manifest.json",
   "/icon-192.png",
@@ -42,7 +44,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isNavigation = req.mode === "navigate" || url.pathname === "/" || url.pathname === "/index.html";
+  const isHomePath = url.pathname === "/" || url.pathname === "/index.html";
+  const isEmbedPath = url.pathname === "/embed" || url.pathname === "/embed/" || url.pathname === "/embed/index.html";
+  const isNavigation = req.mode === "navigate" || isHomePath || isEmbedPath;
   const isCodeAsset = url.pathname === "/viral.js";
 
   if (isNavigation || isCodeAsset) {
@@ -51,16 +55,18 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res && res.ok && res.type === "basic") {
             const copy = res.clone();
-            const cacheKey = isNavigation ? "/" : url.pathname;
+            const cacheKey = isHomePath ? "/" : url.pathname;
             caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
           }
           return res;
         })
         .catch(() =>
           caches.open(CACHE_NAME).then((cache) =>
-            isNavigation
+            isHomePath
               ? cache.match("/").then((hit) => hit || cache.match("/index.html"))
-              : cache.match(url.pathname),
+              : cache.match(url.pathname).then((hit) =>
+                  hit || (isEmbedPath ? cache.match("/embed/").then((ehit) => ehit || cache.match("/embed/index.html")) : undefined),
+                ),
           ),
         ),
     );
