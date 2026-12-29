@@ -26,6 +26,7 @@ const MODULE_ORDER = [
   "streakPersistence.ts",
   "mobileLayoutGuard.ts",
   "shareCardGenerator.ts",
+  "dailyShare.ts",
   "browserEntry.ts",
 ];
 

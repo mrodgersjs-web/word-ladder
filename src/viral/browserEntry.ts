@@ -21,6 +21,17 @@ import {
   formatDuration,
   generateShareCard,
 } from "./shareCardGenerator.ts";
+import {
+  EMBED_SNIPPET,
+  SHARE_GRID_URL,
+  buildFriendChallengeUrl,
+  buildShareGridText,
+  friendChallengeBanner,
+  parseFriendChallenge,
+  resultVsPar,
+  shareGridEmojis,
+  persistDailyStreak,
+} from "./dailyShare.ts";
 import { StreakStore } from "./streakPersistence.ts";
 import type {
   ChallengeComparison,
@@ -123,6 +134,15 @@ export interface RungarooViralRuntime {
   formatBadgeProgress: typeof formatBadgeProgress;
   computeSafeToastRect: typeof computeSafeToastRect;
   formatDuration: typeof formatDuration;
+  SHARE_GRID_URL: string;
+  EMBED_SNIPPET: string;
+  buildShareGridText: typeof buildShareGridText;
+  shareGridEmojis: typeof shareGridEmojis;
+  resultVsPar: typeof resultVsPar;
+  buildFriendChallengeUrl: typeof buildFriendChallengeUrl;
+  parseFriendChallenge: typeof parseFriendChallenge;
+  friendChallengeBanner: typeof friendChallengeBanner;
+  syncDailyStreak: (profile: { streak?: number; bestStreak?: number; lastDaily?: string }) => ReturnType<typeof persistDailyStreak>;
 }
 
 export function createRungarooViralRuntime(
@@ -330,6 +350,17 @@ export function createRungarooViralRuntime(
     formatBadgeProgress,
     computeSafeToastRect,
     formatDuration,
+    SHARE_GRID_URL,
+    EMBED_SNIPPET,
+    buildShareGridText,
+    shareGridEmojis,
+    resultVsPar,
+    buildFriendChallengeUrl,
+    parseFriendChallenge,
+    friendChallengeBanner,
+    syncDailyStreak(profile) {
+      return persistDailyStreak(storage, profile);
+    },
   };
 }
 

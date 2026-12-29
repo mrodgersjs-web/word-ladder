@@ -1809,6 +1809,34 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   #rotate-lock svg{width:56px;height:56px}
   body{overflow:hidden}
 }
+
+/* Share grid, par/streak strip, friend challenge, embed snippet */
+.rg-share-grid{margin:8px 0 10px;padding:12px 12px 10px;border-radius:14px;border:1.5px solid var(--line-2,#D6C3A0);background:var(--surface,#FFFBF0);text-align:center}
+.rg-share-grid .rg-sg-k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3,#7C8272)}
+.rg-share-grid .rg-sg-title{margin:4px 0 2px;font-family:var(--display);font-size:16px;font-weight:800;color:var(--ink)}
+.rg-share-grid .rg-sg-meta{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.rg-share-grid .rg-sg-emojis{font-size:22px;letter-spacing:2px;line-height:1.35;word-break:break-all}
+.rg-share-grid .rg-sg-actions{display:flex;gap:8px;margin-top:10px}
+.rg-share-grid .rg-sg-actions .btn{flex:1 1 auto}
+.rg-par-strip{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.rg-par-strip .pill{font-size:12px}
+.rg-friend-banner{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1.5px solid #E9B44C;background:#103C3A;color:#FBF3E2;text-align:left;font:inherit;cursor:pointer}
+.rg-friend-banner[hidden]{display:none}
+.rg-friend-banner b{display:block;font-size:14px;line-height:1.35}
+.rg-embed-box{margin:16px 0 8px;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#E6D8BE);background:var(--surface,#FFFBF0)}
+.rg-embed-box h2{margin:0 0 6px;font-size:15px}
+.rg-embed-box p{margin:0 0 8px;font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.rg-embed-box textarea{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line-2);border-radius:10px;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink)}
+.rg-embed-box .btn{margin-top:8px}
+body[data-mode="kids"] .rg-embed-box,body[data-mode="kids"] .rg-friend-banner,body[data-mode="kids"] .rg-share-grid,body[data-mode="kids"] #d-streak,body[data-mode="kids"] #d-best-streak,body[data-mode="kids"] #m-embed{display:none!important}
+body[data-embed="1"] .tabs,body[data-embed="1"] .modesw,body[data-embed="1"] .chip,body[data-embed="1"] .avatar,body[data-embed="1"] #btn-help,body[data-embed="1"] #btn-sound,body[data-embed="1"] #btn-settings,body[data-embed="1"] .tm-note,body[data-embed="1"] .rg-embed-box,body[data-embed="1"] #view-menu,body[data-embed="1"] #view-practice,body[data-embed="1"] #view-pass,body[data-embed="1"] #view-passjoin,body[data-embed="1"] #view-archive,body[data-embed="1"] #view-stats,body[data-embed="1"] #view-friends,body[data-embed="1"] #view-mile{display:none!important}
+body[data-embed="1"] header.top{padding-bottom:4px}
+body[data-embed="1"] #view-daily{display:block!important}
+body[data-mscreen="game"] .rg-embed-box{display:none!important}
+@media(max-width:640px){
+  .rg-share-grid .rg-sg-emojis{font-size:20px}
+  .rg-embed-box{margin:12px 0 20px}
+}
 </style>
 </head>
 <div id="rotate-lock" role="alert"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div>Turn your phone upright to play Rungaroo</div></div>
@@ -1884,6 +1912,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       <button class="mfoot-btn" id="m-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9.5c1.1.9 1.1 3.1 0 4"/></svg>Sound</button>
       <button class="mfoot-btn kids-only" id="m-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 6.6l1.8 1.3M18 16.1l1.8 1.3M2.8 12h2.4M18.8 12h2.4M4.2 17.4l1.8-1.3M18 7.9l1.8-1.3"/></svg>Settings</button>
       <button class="mfoot-btn" id="m-player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1-3.6 3.8-5.6 7.2-5.6s6.2 2 7.2 5.6"/></svg>Player</button>
+      <button class="mfoot-btn" id="m-embed">Embed this</button>
     </div><p class="tm-note phone">Rungaroo™ is a trademark of Loehr Impact Ventures LLC.</p>
   </section>
   <section class="view on" id="view-daily" role="tabpanel" aria-labelledby="tab-daily">
@@ -1895,6 +1924,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
           <span class="pill" id="d-len">4 letters</span>
           <span class="pill" id="d-theme">Theme</span>
           <span class="pill par" id="d-par">Par 4</span>
+          <span class="pill" id="d-streak">Streak 0</span>
+          <span class="pill" id="d-best-streak">Best 0</span>
         </div>
       </div>
       <div class="countdown solve">
@@ -1902,6 +1933,9 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         <div class="sm">solve time</div>
       </div>
     </div>
+    <button type="button" class="rg-friend-banner" id="rg-friend-banner" hidden>
+      <b id="rg-friend-banner-text">Your friend solved this in 0 steps. Can you beat it?</b>
+    </button>
     <div id="daily-stage"></div>
   </section>
 
@@ -2053,7 +2087,14 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     </div>
     <div id="mile-list"></div>
   </section>
-<p class="tm-note desk">Rungaroo™ is a trademark of Loehr Impact Ventures LLC.</p></main>
+<p class="tm-note desk">Rungaroo™ is a trademark of Loehr Impact Ventures LLC.</p>
+  <aside class="rg-embed-box" id="rg-embed-box">
+    <h2>Embed this</h2>
+    <p>Put today's daily ladder on your site. Players get the same puzzle, with a credit link back to Rungaroo.</p>
+    <textarea id="rg-embed-code" readonly aria-label="Embed code"></textarea>
+    <button type="button" class="btn" id="rg-embed-copy">Copy embed code</button>
+  </aside>
+</main>
 
 <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal" id="modal"></div>
@@ -3510,7 +3551,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   function $(id) { return document.getElementById(id); }
   function num(n) { return (n || 0).toLocaleString("en-US"); }
 
-  var ui = { tab: "daily", slot: "w", pracLen: 4, pracIdx: 0, cur: null, pracGame: null, inboundChallenge: null, activeChallenge: null };
+  var ui = { tab: "daily", slot: "w", pracLen: 4, pracIdx: 0, cur: null, pracGame: null, inboundChallenge: null, activeChallenge: null, friendChallenge: null };
 
   function livePersistedStreak() {
     var s = E.st(), base = E.liveStreak(s);
@@ -3635,6 +3676,11 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   function refreshHeader() {
     var s = E.st(), p = E.profile(), sk = livePersistedStreak();
     $("streak-n").textContent = sk.streak;
+    if ($("d-streak")) $("d-streak").textContent = "Streak " + (sk.streak || 0);
+    if ($("d-best-streak")) $("d-best-streak").textContent = "Best " + (sk.bestStreak || 0);
+    if (window.RungarooViral && window.RungarooViral.syncDailyStreak && !kid()) {
+      window.RungarooViral.syncDailyStreak({ streak: sk.streak || 0, bestStreak: sk.bestStreak || 0, lastDaily: sk.lastSolvedDate || s.lastDaily || "" });
+    }
     $("pts-n").textContent = num(s.points);
     var av = $("btn-avatar");
     av.textContent = (p.name || "Y").trim().charAt(0).toUpperCase();
@@ -3682,6 +3728,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     $("d-theme").textContent = puz[2];
     $("d-par").textContent = "Par " + E.parFor(puz, idx);
     if ($("m-par")) $("m-par").textContent = "Par " + E.parFor(puz, idx);
+    paintFriendChallengeBanner();
 
     var st = E.st(), today = E.ds(now), hist = (st.history || {})[today] || {};
     var wOk = hist.w && hist.w.ok, mOk = hist.m && hist.m.ok;
@@ -4841,6 +4888,8 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
         if ($("rg-ch-kicker")) $("rg-ch-kicker").textContent = ch.bannerKicker || "Friend Challenge";
         if ($("rg-ch-text")) $("rg-ch-text").textContent = ch.bannerText;
         $("rg-ch-banner").hidden = false;
+      } else if (ui.friendChallenge && !kid()) {
+        paintFriendChallengeBanner();
       } else {
         $("rg-ch-banner").hidden = true;
       }
@@ -4902,6 +4951,96 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
 
   var SHARE_URL = "https://www.rungaroo.com/";
+  var SHARE_GRID_URL = "https://www.rungaroo.com/?utm_source=share&utm_medium=social&utm_campaign=rg_share&utm_content=grid";
+  var EMBED_SNIPPET = '<iframe src="https://www.rungaroo.com/embed/" title="Rungaroo daily word ladder" width="360" height="640" style="border:0;max-width:100%;" loading="lazy"></iframe>';
+  var challengeOpenSent = false;
+
+  function viralApi() { return window.RungarooViral || null; }
+  function shareGridTextFor(g) {
+    var now = new Date(), idx = E.dayIndex(now);
+    var input = { puzzleNo: E.puzzleNo(idx), dateLabel: E.prettyDate(now), wordLength: g.len === 5 ? 5 : 4, steps: g.moves.length, par: g.par };
+    var V = viralApi();
+    if (V && V.buildShareGridText) return V.buildShareGridText(input);
+    var em = "", i;
+    for (i = 1; i <= g.moves.length; i++) em += i <= g.par ? "\uD83D\uDFE9" : "\uD83D\uDFE8";
+    var vs = g.moves.length === g.par ? "On par" : (g.moves.length < g.par ? (g.par - g.moves.length) + " under par" : (g.moves.length - g.par) + " over par");
+    return "Rungaroo #" + input.puzzleNo + " · " + input.dateLabel + "\nDaily " + input.wordLength + " · " + g.moves.length + "/" + g.par + " · " + vs + "\n" + em + "\n" + SHARE_GRID_URL;
+  }
+  function friendChallengeUrlFor(g) {
+    var V = viralApi();
+    if (V && V.buildFriendChallengeUrl) return V.buildFriendChallengeUrl(g.moves.length, g.len === 5 ? 5 : 4, SHARE_URL);
+    return SHARE_URL + "?challenge=" + g.moves.length + "&utm_source=challenge&utm_medium=link&utm_campaign=rg_challenge&len=" + (g.len === 5 ? 5 : 4);
+  }
+  function parseFriendChallengeFromLocation() {
+    var V = viralApi();
+    if (V && V.parseFriendChallenge) return V.parseFriendChallenge(location.href);
+    try {
+      var u = new URL(location.href), raw = u.searchParams.get("challenge");
+      if (!raw || !/^\d{1,2}$/.test(raw)) return null;
+      var steps = parseInt(raw, 10); if (steps < 1 || steps > 50) return null;
+      var lenRaw = u.searchParams.get("len");
+      return { steps: steps, wordLength: lenRaw === "5" ? 5 : lenRaw === "4" ? 4 : null };
+    } catch (x) { return null; }
+  }
+  function friendBannerCopy(steps) {
+    var V = viralApi();
+    if (V && V.friendChallengeBanner) return V.friendChallengeBanner(steps);
+    return "Your friend solved this in " + steps + " steps. Can you beat it?";
+  }
+  function paintFriendChallengeBanner() {
+    var ch = ui.friendChallenge;
+    var text = ch ? friendBannerCopy(ch.steps) : "";
+    if ($("rg-friend-banner")) {
+      $("rg-friend-banner").hidden = !ch || kid();
+      if ($("rg-friend-banner-text") && ch) $("rg-friend-banner-text").textContent = text;
+    }
+    if ($("rg-ch-banner") && ch && !kid()) {
+      if ($("rg-ch-kicker")) $("rg-ch-kicker").textContent = "Friend Challenge";
+      if ($("rg-ch-text")) $("rg-ch-text").textContent = text;
+      $("rg-ch-banner").hidden = false;
+    }
+  }
+  function maybeSendChallengeOpen() {
+    if (challengeOpenSent || kid() || !ui.friendChallenge) return;
+    if (window.WLga) window.WLga("challenge_open", { steps: ui.friendChallenge.steps, len: ui.friendChallenge.wordLength || 0 });
+    challengeOpenSent = true;
+  }
+  function shareGridNow(g, methodHint) {
+    var text = shareGridTextFor(g);
+    function done(method) {
+      if (window.WLga) window.WLga("share_click", { method: method });
+    }
+    if (methodHint !== "clipboard" && navigator.share) {
+      navigator.share({ title: "Rungaroo", text: text, url: SHARE_GRID_URL }).then(function () { done("web_share"); }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyText(text); done("clipboard"); H.toast("Result copied.");
+      });
+      return;
+    }
+    var ok = copyText(text);
+    done("clipboard");
+    H.toast(ok ? "Result copied." : "Copy failed — select the text manually.");
+  }
+  function embedSnippet() {
+    var V = viralApi();
+    return (V && V.EMBED_SNIPPET) || EMBED_SNIPPET;
+  }
+  function fillEmbedSnippet() {
+    if ($("rg-embed-code")) $("rg-embed-code").value = embedSnippet();
+  }
+  function copyEmbedSnippet() {
+    var ok = copyText(embedSnippet());
+    if (window.WLga) window.WLga("embed_copy", { method: "clipboard" });
+    H.toast(ok ? "Embed code copied." : "Copy failed — select the snippet manually.");
+  }
+  function showEmbedBox() {
+    fillEmbedSnippet();
+    openModal("<h2>Embed this</h2><p class=\"sub\">Paste this iframe on your site. It shows today's daily ladder.</p>" +
+      '<textarea id="rg-embed-modal-code" readonly style="width:100%;min-height:84px;border:1px solid var(--line-2);border-radius:10px;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace">' + embedSnippet().replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</textarea>" +
+      '<div class="modal-actions"><button class="btn ghost" id="rg-embed-modal-close">Close</button><button class="btn" id="rg-embed-modal-copy">Copy embed code</button></div>');
+    $("rg-embed-modal-close").addEventListener("click", closeModal);
+    $("rg-embed-modal-copy").addEventListener("click", copyEmbedSnippet);
+  }
 
   function fmtTime(sec) { sec = Math.max(0, Math.round(sec || 0)); var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
   // headline ladder (rungs vs par): RUNGO, Great Climb, Par, then the ladder-pun set
@@ -5127,7 +5266,20 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       "<h2>" + (wa ? wa.fingerprint.headline : shareHeadline(g.moves.length, g.par, true, kidMode, g.rungo, g.hints)) + "</h2>" +
       '<p class="sub">' + (g.o.pass ? escName(g.o.pass.p[0].n) + " &amp; " + escName(g.o.pass.p[1].n) + " &middot; " : "") + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " rungs · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + (g.breakdown ? " · +" + g.breakdown.total + " pts" : "") + "</p>";
 
-    html += '<div class="rg-streak-badge" id="rg-win-streak"><span class="rg-fire" aria-hidden="true">\uD83D\uDD25</span><span>' + streakLabel + "</span></div>";
+    html += '<div class="rg-streak-badge" id="rg-win-streak"><span class="rg-fire" aria-hidden="true">\uD83D\uDD25</span><span>' + streakLabel + " · best " + (sk.bestStreak || 0) + "</span></div>";
+    if (!kidMode && g.done) {
+      var vsPar = (viralApi() && viralApi().resultVsPar) ? viralApi().resultVsPar(g.moves.length, g.par) : (g.moves.length === g.par ? "On par" : (g.moves.length < g.par ? (g.par - g.moves.length) + " under par" : (g.moves.length - g.par) + " over par"));
+      var gridEmojis = (viralApi() && viralApi().shareGridEmojis) ? viralApi().shareGridEmojis(g.moves.length, g.par) : shareGridTextFor(g).split("\n")[2];
+      html += '<div class="rg-par-strip" id="rg-par-strip"><span class="pill par">Par ' + g.par + '</span><span class="pill">' + g.moves.length + " steps</span><span class=\"pill\">" + vsPar + "</span><span class=\"pill\">Streak " + (sk.streak || 0) + "</span><span class=\"pill\">Best " + (sk.bestStreak || 0) + "</span></div>";
+      html += '<div class="rg-share-grid" id="rg-share-grid">' +
+        '<div class="rg-sg-k">Share grid</div>' +
+        '<div class="rg-sg-title">Rungaroo #' + outcome.puzzleNo + " · " + E.prettyDate(new Date()) + "</div>" +
+        '<p class="rg-sg-meta">Daily ' + g.len + " · " + g.moves.length + "/" + g.par + " · " + vsPar + "</p>" +
+        '<div class="rg-sg-emojis" aria-label="Spoiler-free share grid">' + gridEmojis + "</div>" +
+        '<div class="rg-sg-actions"><button type="button" class="btn" id="rg-share-grid-btn">Share</button><button type="button" class="btn ghost" id="rg-share-grid-copy">Copy</button></div>' +
+      "</div>" +
+      '<button type="button" class="rg-ch-btn" id="rg-challenge-friend">Challenge a friend</button>';
+    }
 
     if (h2h) {
       html += '<div class="rg-h2h" id="rg-h2h-banner"><b>' + h2h.headline + "</b><span>" + h2h.subline + "</span></div>";
@@ -5220,6 +5372,17 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       });
     }
 
+    if ($("rg-share-grid-btn")) $("rg-share-grid-btn").addEventListener("click", function () { shareGridNow(g, "share"); });
+    if ($("rg-share-grid-copy")) $("rg-share-grid-copy").addEventListener("click", function () { shareGridNow(g, "clipboard"); });
+    if ($("rg-challenge-friend")) {
+      $("rg-challenge-friend").addEventListener("click", function () {
+        var url = friendChallengeUrlFor(g);
+        var ok = copyText(url);
+        if (window.WLga) window.WLga("challenge_create", { steps: g.moves.length, len: g.len });
+        $("rg-challenge-friend").textContent = ok ? "Challenge link copied" : "Challenge a friend";
+        H.toast(ok ? "Challenge link copied." : url, 2400);
+      });
+    }
     $("m-share").addEventListener("click", function () { openShare(g); });
     if ($("m-close")) $("m-close").addEventListener("click", closeModal);
     if ($("m-rungo")) $("m-rungo").addEventListener("click", function () { revealRungo(g, $("m-rungo"), $("m-rungo-path")); });
@@ -5422,8 +5585,10 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     var items = [
       ["how", "How to Play", ""], ["tips", "Tips and Tricks", "›"], ["gloss", "Glossary", "›"],
       ["faq", "Help Center", "›"], ["privacy", kid() ? "Privacy & Kids Safety" : "Privacy & Cookies", "›"],
+      kid() ? null : ["embed", "Embed this", "›"],
       ["feedback", "Send Feedback", "↗"], ["contact", "Contact Us", "↗"]
     ];
+    items = items.filter(Boolean);
     openModal('<h2>Help</h2><div class="help-menu">' + items.map(function (it) {
       var tag = (it[0] === "feedback" || it[0] === "contact") ? 'a href="' + helpMail(it[0]) + '"' : 'button';
       return "<" + tag + ' class="hm-item" data-h="' + it[0] + '"><span>' + it[1] + "</span><i>" + it[2] + "</i></" + tag.split(" ")[0] + ">";
@@ -5432,7 +5597,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     Array.prototype.forEach.call(document.querySelectorAll("#modal .hm-item"), function (el) {
       var h = el.getAttribute("data-h");
       if (h === "feedback" || h === "contact") { el.addEventListener("click", function () { setTimeout(closeModal, 300); }); return; }
-      el.addEventListener("click", function () { ({ how: showHelp, tips: showTips, gloss: showGlossary, faq: showFaq, privacy: showPrivacy })[h](); });
+      el.addEventListener("click", function () { ({ how: showHelp, tips: showTips, gloss: showGlossary, faq: showFaq, privacy: showPrivacy, embed: showEmbedBox })[h](); });
     });
   }
   UI.showHelpMenu = showHelpMenu;
@@ -5766,6 +5931,13 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
       livePersistedStreak();
     }
     $("opt-len").style.display = kid() ? "none" : "";
+    ui.friendChallenge = kid() ? null : parseFriendChallengeFromLocation();
+    if (/[?&]embed=1(?:&|$)/.test(location.search || "")) {
+      document.body.setAttribute("data-embed", "1");
+      try { E.lsSet("wl_tut_off", "1"); } catch (x) {}
+    }
+    if (ui.friendChallenge && ui.friendChallenge.wordLength === 5) ui.slot = "m";
+    paintFriendChallengeBanner();
     refreshHeader();
 
     ["daily", "pass", "practice", "archive", "stats", "mile", "friends"].forEach(function (t) {
@@ -5825,9 +5997,23 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     });
     if ($("rg-ch-banner")) {
       $("rg-ch-banner").addEventListener("click", function () {
-        if (ui.inboundChallenge && ui.inboundChallenge.hasChallenge) openChallengeGame(ui.inboundChallenge);
+        if (ui.inboundChallenge && ui.inboundChallenge.hasChallenge) { openChallengeGame(ui.inboundChallenge); return; }
+        if (ui.friendChallenge) {
+          var slot = ui.friendChallenge.wordLength === 5 ? "m" : "w";
+          if (isPhone()) openDaily(slot); else { ui.slot = slot; switchTab("daily"); }
+        }
       });
     }
+    if ($("rg-friend-banner")) {
+      $("rg-friend-banner").addEventListener("click", function () {
+        if (!ui.friendChallenge) return;
+        var slot = ui.friendChallenge.wordLength === 5 ? "m" : "w";
+        if (isPhone()) openDaily(slot); else { ui.slot = slot; switchTab("daily"); }
+      });
+    }
+    fillEmbedSnippet();
+    if ($("rg-embed-copy")) $("rg-embed-copy").addEventListener("click", copyEmbedSnippet);
+    if ($("m-embed")) $("m-embed").addEventListener("click", showEmbedBox);
     $("m-list").addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
       if (!b) return;
@@ -5850,7 +6036,15 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
     });
 
     var lastPhone = isPhone();
-    if (lastPhone) openMenu();
+    var embedMode = document.body.getAttribute("data-embed") === "1";
+    if (embedMode) {
+      if (lastPhone) openDaily(ui.slot === "m" ? "m" : "w");
+      else { switchTab("daily"); }
+    } else if (ui.friendChallenge && !kid()) {
+      try { E.lsSet("wl_tut_off", "1"); } catch (x) {}
+      if (lastPhone) openMenu();
+      else switchTab("daily");
+    } else if (lastPhone) openMenu();
     else switchTab("menu");
     var isPassInviteHash = /^#[A-HJKMNP-Z2-9]{5}\b/i.test(location.hash || "");
     // Zero-tap deep-link launch for Classic Reel / Creator / WhatsApp challenges (never Kids)
@@ -5922,7 +6116,7 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   }
   function gaSync() {
     var want = !kid() && gaConsent() === "yes";
-    if (want) { gaLoad(); clarityLoad(); if (window.clarity) window.clarity("start"); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; if (window.RungarooViral) window.RungarooViral.flushTelemetry(gaEvent, "classic", true); }
+    if (want) { gaLoad(); clarityLoad(); if (window.clarity) window.clarity("start"); window["ga-disable-" + GA_ID] = false; if (!gaOn && window.gtag) gtag("event", "page_view", { page_title: "Rungaroo Classic" }); gaOn = true; if (window.RungarooViral) window.RungarooViral.flushTelemetry(gaEvent, "classic", true); maybeSendChallengeOpen(); }
     else { window["ga-disable-" + GA_ID] = true; gaOn = false; if (clLoaded && window.clarity) window.clarity("stop"); if (window.RungarooViral && (kid() || gaConsent() === "no")) window.RungarooViral.clearTelemetry(); }
     var bar = $("ga-consent");
     if (bar) bar.hidden = kid() || !!gaConsent();
