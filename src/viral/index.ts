@@ -5,4 +5,5 @@ export * from "./referralTracker.ts";
 export * from "./streakPersistence.ts";
 export * from "./mobileLayoutGuard.ts";
 export * from "./shareCardGenerator.ts";
+export * from "./dailyShare.ts";
 export * from "./browserEntry.ts";
