@@ -1810,16 +1810,9 @@ body[data-mode="kids"][data-kskin="chalk"] .pass-turn{background:rgba(255,255,25
   body{overflow:hidden}
 }
 
-/* Share grid, par/streak strip, friend challenge, embed snippet */
-.rg-share-grid{margin:8px 0 10px;padding:12px 12px 10px;border-radius:14px;border:1.5px solid var(--line-2,#D6C3A0);background:var(--surface,#FFFBF0);text-align:center}
-.rg-share-grid .rg-sg-k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3,#7C8272)}
-.rg-share-grid .rg-sg-title{margin:4px 0 2px;font-family:var(--display);font-size:16px;font-weight:800;color:var(--ink)}
-.rg-share-grid .rg-sg-meta{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink-2)}
-.rg-share-grid .rg-sg-emojis{font-size:22px;letter-spacing:2px;line-height:1.35;word-break:break-all}
-.rg-share-grid .rg-sg-actions{display:flex;gap:8px;margin-top:10px}
-.rg-share-grid .rg-sg-actions .btn{flex:1 1 auto}
-.rg-par-strip{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
-.rg-par-strip .pill{font-size:12px}
+/* Win screen share actions */
+.rg-win-actions{display:flex;gap:8px;margin-top:8px}
+.rg-win-actions .btn{flex:1 1 0;min-height:42px}
 .rg-friend-banner{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1.5px solid #E9B44C;background:#103C3A;color:#FBF3E2;text-align:left;font:inherit;cursor:pointer}
 .rg-friend-banner[hidden]{display:none}
 .rg-friend-banner b{display:block;font-size:14px;line-height:1.35}
@@ -5251,9 +5244,6 @@ body[data-mscreen="game"] .rg-embed-box{display:none!important}
     var words = [g.start].concat(g.moves);
     var outcome = buildOutcomeFromGame(g);
     var wa = (!kidMode && window.RungarooViral) ? window.RungarooViral.buildWhatsAppShare(outcome, SHARE_URL) : null;
-    var challengeUrl = (window.RungarooViral)
-      ? window.RungarooViral.buildChallengeLink(outcome, "copy_link", SHARE_URL)
-      : SHARE_URL;
     var activeCh = ui.activeChallenge || ui.inboundChallenge;
     var h2hMatch = activeCh && activeCh.payload &&
       activeCh.startWord === outcome.startWord && activeCh.targetWord === outcome.targetWord;
@@ -5271,21 +5261,7 @@ body[data-mscreen="game"] .rg-embed-box{display:none!important}
       "<h2>" + (wa ? wa.fingerprint.headline : shareHeadline(g.moves.length, g.par, true, kidMode, g.rungo, g.hints)) + "</h2>" +
       '<p class="sub">' + (g.o.pass ? escName(g.o.pass.p[0].n) + " &amp; " + escName(g.o.pass.p[1].n) + " &middot; " : "") + g.start.toUpperCase() + " → " + g.target.toUpperCase() + " · " + g.moves.length + " rungs · par " + g.par + " · " + fmtTime((g.timeMs ? g.timeMs() : 0) / 1000) + (g.breakdown ? " · +" + g.breakdown.total + " pts" : "") + "</p>";
 
-    html += '<div class="rg-streak-badge" id="rg-win-streak"><span class="rg-fire" aria-hidden="true">\uD83D\uDD25</span><span>' + streakLabel + " · best " + (sk.bestStreak || 0) + "</span></div>";
-    if (!kidMode && g.done) {
-      var vsPar = (viralApi() && viralApi().resultVsPar) ? viralApi().resultVsPar(g.moves.length, g.par) : (g.moves.length === g.par ? "On par" : (g.moves.length < g.par ? (g.par - g.moves.length) + " under par" : (g.moves.length - g.par) + " over par"));
-      var gridEmojis = (viralApi() && viralApi().shareGridEmojis) ? viralApi().shareGridEmojis(g.moves.length, g.par) : shareGridTextFor(g).split("\n")[2];
-      html += '<div class="rg-par-strip" id="rg-par-strip"><span class="pill par">Par ' + g.par + '</span><span class="pill">' + g.moves.length + " steps</span><span class=\"pill\">" + vsPar + "</span><span class=\"pill\">Streak " + (sk.streak || 0) + "</span><span class=\"pill\">Best " + (sk.bestStreak || 0) + "</span></div>";
-      html += '<div class="rg-share-grid" id="rg-share-grid">' +
-        '<div class="rg-sg-k">Share grid</div>' +
-        '<div class="rg-sg-title">Rungaroo #' + outcome.puzzleNo + " · " + E.prettyDate(new Date()) + "</div>" +
-        '<p class="rg-sg-meta">Daily ' + g.len + " · " + g.moves.length + "/" + g.par + " · " + vsPar + "</p>" +
-        '<div class="rg-sg-emojis" aria-label="Spoiler-free share grid">' + gridEmojis + "</div>" +
-        '<div class="rg-sg-actions"><button type="button" class="btn" id="rg-share-grid-btn">Share</button><button type="button" class="btn ghost" id="rg-share-grid-copy">Copy</button></div>' +
-      "</div>" +
-      '<button type="button" class="rg-ch-btn" id="rg-challenge-friend">Challenge a friend</button>';
-    }
-
+    html += '<div class="rg-streak-badge" id="rg-win-streak"><span class="rg-fire" aria-hidden="true">\uD83D\uDD25</span><span>' + streakLabel + "</span></div>";
     if (h2h) {
       html += '<div class="rg-h2h" id="rg-h2h-banner"><b>' + h2h.headline + "</b><span>" + h2h.subline + "</span></div>";
     }
@@ -5305,10 +5281,12 @@ body[data-mscreen="game"] .rg-embed-box{display:none!important}
       "</div>" +
       '<a class="rg-wa-btn" id="m-wa-share" href="' + wa.href + '" target="_blank" rel="noopener noreferrer">' +
         SHARE_ICONS.whatsapp + "<span>Share Ladder on WhatsApp</span></a>" +
-      '<button type="button" class="rg-ch-btn" id="m-challenge-link">Challenge a Friend · Beat ' + g.moves.length + " Rungs</button>" +
-      '<div class="rg-ch-copied" id="rg-ch-copied" hidden></div>';
+      '<div class="rg-win-actions">' +
+        '<button type="button" class="btn ghost" id="m-copy-result">Copy result</button>' +
+        '<button type="button" class="btn ghost" id="rg-challenge-friend">Challenge a friend</button>' +
+      "</div>";
 
-      html += '<details class="rg-win-details"><summary>Your climb, score &amp; RUNGO</summary><div class="rg-win-details-body">' +
+      html += '<details class="rg-win-details"><summary>Your climb &amp; score</summary><div class="rg-win-details-body">' +
         ladderRecap(words) +
         (g.breakdown && g.breakdown.allHints ? '<p class="lede center">The hints did the climbing. Try it yourself tomorrow!</p>' : "") +
         (g.breakdown ? scoreRows(g.breakdown) : "") +
@@ -5359,33 +5337,20 @@ body[data-mscreen="game"] .rg-embed-box{display:none!important}
       });
     }
 
-    if ($("m-challenge-link")) {
-      $("m-challenge-link").addEventListener("click", function () {
-        var ok = copyText(challengeUrl);
-        if (window.RungarooViral && !kidMode) {
-          window.RungarooViral.recordEvent("classic", "challenge_link_copied", outcome.puzzleNo, "copy_link", {
-            fingerprintId: wa ? wa.fingerprint.id : undefined
-          });
-        }
-        $("m-challenge-link").textContent = "Challenge Link Copied! (" + g.moves.length + " rungs pre-filled)";
-        var box = $("rg-ch-copied");
-        if (box) {
-          box.textContent = "Pre-fills your " + g.moves.length + "-rung target (par " + g.par + "): " + challengeUrl;
-          box.hidden = false;
-        }
-        H.toast(ok ? "Challenge link copied! Friend sees your " + g.moves.length + "-rung target." : "Challenge link ready below.", 2400);
-      });
-    }
-
-    if ($("rg-share-grid-btn")) $("rg-share-grid-btn").addEventListener("click", function () { shareGridNow(g, "share"); });
-    if ($("rg-share-grid-copy")) $("rg-share-grid-copy").addEventListener("click", function () { shareGridNow(g, "clipboard"); });
+    if ($("m-copy-result")) $("m-copy-result").addEventListener("click", function () { shareGridNow(g, "clipboard"); });
     if ($("rg-challenge-friend")) {
       $("rg-challenge-friend").addEventListener("click", function () {
         var url = friendChallengeUrlFor(g);
         var ok = copyText(url);
         if (window.WLga) window.WLga("challenge_create", { steps: g.moves.length, len: g.len });
+        if (window.RungarooViral && !kidMode) {
+          window.RungarooViral.recordEvent("classic", "challenge_link_copied", outcome.puzzleNo, "copy_link", {
+            refCode: wa ? (wa.refCode || undefined) : undefined,
+            fingerprintId: wa ? wa.fingerprint.id : undefined
+          });
+        }
         $("rg-challenge-friend").textContent = ok ? "Challenge link copied" : "Challenge a friend";
-        H.toast(ok ? "Challenge link copied." : url, 2400);
+        H.toast(ok ? "Challenge link copied! Friend sees your " + g.moves.length + "-rung target." : url, 2400);
       });
     }
     $("m-share").addEventListener("click", function () { openShare(g); });
